@@ -2,76 +2,770 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Portfólio de Thyfani Xavier, analista de dados com projetos em BI, SQL, ETL, SSIS e IA aplicada." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thyfani Xavier: workshops de IA em Lagoa Santa e região e online</title>
+  <meta name="description" content="Workshops práticos de inteligência artificial com Thyfani Xavier: online para todo o Brasil ou presenciais em Lagoa Santa, Pedro Leopoldo, Matozinhos, Capim Branco e Prudente de Morais, MG." />
   <meta name="goatcounter-code" content="thyfani" />
-  <meta property="og:title" content="Thyfani Xavier | Data Analyst Portfolio" />
-  <meta property="og:description" content="Do dado bruto ao dashboard, da regra de negócio à solução com IA." />
-  <meta property="og:image" content="https://media.licdn.com/dms/image/v2/D4D03AQHQVKSP62zfww/profile-displayphoto-crop_800_800/B4DZtav37JKAAM-/0/1766754058844?e=1773273600&v=beta&t=nEi2XgB4F4idExoF12gXCXjKYz4wpXlD-rHe1l3GPTU" />
-  <title>Thyfani Xavier — Data Analyst</title>
+  <link rel="canonical" href="https://thyfani.com.br/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://thyfani.com.br/" />
+  <meta property="og:title" content="Thyfani Xavier: workshops de IA e análise de dados" />
+  <meta property="og:description" content="Workshops de IA do básico ao avançado, currículo, projetos e artigos." />
+  <meta property="og:image" content="https://thyfani.com.br/assets/sobre/thyfani-xavier.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Space+Mono&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css" />
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Person",
+   "@id": "https://thyfani.com.br/#thyfani",
+   "name": "Thyfani Xavier",
+   "url": "https://thyfani.com.br/",
+   "image": "https://thyfani.com.br/assets/sobre/thyfani-xavier.jpg",
+   "jobTitle": "Analista de Dados",
+   "worksFor": {
+    "@type": "Organization",
+    "name": "VMI Médica"
+   },
+   "alumniOf": [
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "Centro Universitário Una"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "Descomplica"
+    },
+    {
+     "@type": "CollegeOrUniversity",
+     "name": "FAAL"
+    }
+   ],
+   "knowsAbout": [
+    "Inteligência artificial",
+    "Engenharia de prompt",
+    "Análise de dados",
+    "Power BI",
+    "SQL Server",
+    "SSIS",
+    "Excel",
+    "Administração"
+   ],
+   "sameAs": [
+    "https://www.linkedin.com/in/thyfani-xavier-4b6904142/",
+    "https://github.com/thyfanixs",
+    "https://medium.com/@thyfanixavier.321"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://thyfani.com.br/#site",
+   "url": "https://thyfani.com.br/",
+   "name": "Thyfani Xavier",
+   "inLanguage": "pt-BR",
+   "publisher": {
+    "@id": "https://thyfani.com.br/#thyfani"
+   }
+  },
+  {
+   "@type": "Course",
+   "name": "Workshop prático de Inteligência Artificial: Básico",
+   "description": "Para quem nunca usou ou usa só para perguntar coisas soltas. Você mexe no ChatGPT, no Claude ou no Gemini desde o primeiro minuto. Você sai com a ferramenta configurada e com uma tarefa sua resolvida.",
+   "url": "https://thyfani.com.br/#workshops",
+   "inLanguage": "pt-BR",
+   "educationalLevel": "Básico",
+   "teaches": [
+    "Configurar a ferramenta do seu jeito, com instruções, memória e privacidade",
+    "Fazer pedidos com contexto e corrigir a rota até o resultado ficar bom",
+    "Subir PDF, planilha e foto e tirar respostas deles",
+    "Pesquisar na internet com a IA e conferir as fontes",
+    "Criar um documento, uma planilha e uma apresentação do zero"
+   ],
+   "provider": {
+    "@id": "https://thyfani.com.br/#thyfani"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "category": "Paid",
+     "name": "Por pessoa, a partir de duas pessoas",
+     "price": "120",
+     "priceCurrency": "BRL",
+     "url": "https://thyfani.com.br/#inscricao"
+    },
+    {
+     "@type": "Offer",
+     "category": "Paid",
+     "name": "Individual",
+     "price": "150",
+     "priceCurrency": "BRL",
+     "url": "https://thyfani.com.br/#inscricao"
+    }
+   ],
+   "hasCourseInstance": [
+    {
+     "@type": "CourseInstance",
+     "courseMode": "Online",
+     "courseWorkload": "PT3H",
+     "instructor": {
+      "@id": "https://thyfani.com.br/#thyfani"
+     }
+    },
+    {
+     "@type": "CourseInstance",
+     "courseMode": "Onsite",
+     "courseWorkload": "PT3H",
+     "instructor": {
+      "@id": "https://thyfani.com.br/#thyfani"
+     },
+     "location": [
+      {
+       "@type": "Place",
+       "name": "Lagoa Santa, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Lagoa Santa",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Pedro Leopoldo, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Pedro Leopoldo",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Matozinhos, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Matozinhos",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Capim Branco, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Capim Branco",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Prudente de Morais, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Prudente de Morais",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "@type": "Course",
+   "name": "Workshop prático de Inteligência Artificial: Intermediário",
+   "description": "Para quem já usa no dia a dia e quer parar de repetir o mesmo pedido toda vez. Você sai com um assistente funcionando e um aplicativo simples feito por você.",
+   "url": "https://thyfani.com.br/#workshops",
+   "inLanguage": "pt-BR",
+   "educationalLevel": "Intermediário",
+   "teaches": [
+    "Montar um projeto com os arquivos e as regras do seu trabalho",
+    "Criar um assistente que faz uma tarefa sua sempre no mesmo padrão",
+    "Analisar uma base de dados e gerar gráficos e relatório",
+    "Conectar a IA ao seu e-mail, à sua agenda e aos seus arquivos",
+    "Criar uma página ou um aplicativo simples só conversando"
+   ],
+   "provider": {
+    "@id": "https://thyfani.com.br/#thyfani"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "category": "Paid",
+     "name": "Por pessoa, a partir de duas pessoas",
+     "price": "290",
+     "priceCurrency": "BRL",
+     "url": "https://thyfani.com.br/#inscricao"
+    },
+    {
+     "@type": "Offer",
+     "category": "Paid",
+     "name": "Individual",
+     "price": "360",
+     "priceCurrency": "BRL",
+     "url": "https://thyfani.com.br/#inscricao"
+    }
+   ],
+   "hasCourseInstance": [
+    {
+     "@type": "CourseInstance",
+     "courseMode": "Online",
+     "courseWorkload": "PT6H",
+     "instructor": {
+      "@id": "https://thyfani.com.br/#thyfani"
+     }
+    },
+    {
+     "@type": "CourseInstance",
+     "courseMode": "Onsite",
+     "courseWorkload": "PT6H",
+     "instructor": {
+      "@id": "https://thyfani.com.br/#thyfani"
+     },
+     "location": [
+      {
+       "@type": "Place",
+       "name": "Lagoa Santa, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Lagoa Santa",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Pedro Leopoldo, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Pedro Leopoldo",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Matozinhos, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Matozinhos",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Capim Branco, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Capim Branco",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Prudente de Morais, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Prudente de Morais",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "@type": "Course",
+   "name": "Workshop prático de Inteligência Artificial: Avançado",
+   "description": "Para quem já domina as ferramentas e quer criar as próprias soluções. Você sai com um projeto seu funcionando.",
+   "url": "https://thyfani.com.br/#workshops",
+   "inLanguage": "pt-BR",
+   "educationalLevel": "Avançado",
+   "teaches": [
+    "Automatizar um processo de ponta a ponta",
+    "Construir um agente que usa ferramentas e executa várias etapas",
+    "Criar uma IA que responde com base nos seus documentos e mostra a fonte",
+    "Ligar a IA a um banco de dados e rodar um modelo no seu computador",
+    "Desenvolver o seu projeto com o Claude Code, do início ao fim"
+   ],
+   "provider": {
+    "@id": "https://thyfani.com.br/#thyfani"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "category": "Paid",
+     "name": "Por pessoa, a partir de duas pessoas",
+     "price": "690",
+     "priceCurrency": "BRL",
+     "url": "https://thyfani.com.br/#inscricao"
+    },
+    {
+     "@type": "Offer",
+     "category": "Paid",
+     "name": "Individual",
+     "price": "860",
+     "priceCurrency": "BRL",
+     "url": "https://thyfani.com.br/#inscricao"
+    }
+   ],
+   "hasCourseInstance": [
+    {
+     "@type": "CourseInstance",
+     "courseMode": "Online",
+     "courseWorkload": "PT12H",
+     "instructor": {
+      "@id": "https://thyfani.com.br/#thyfani"
+     }
+    },
+    {
+     "@type": "CourseInstance",
+     "courseMode": "Onsite",
+     "courseWorkload": "PT12H",
+     "instructor": {
+      "@id": "https://thyfani.com.br/#thyfani"
+     },
+     "location": [
+      {
+       "@type": "Place",
+       "name": "Lagoa Santa, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Lagoa Santa",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Pedro Leopoldo, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Pedro Leopoldo",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Matozinhos, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Matozinhos",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Capim Branco, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Capim Branco",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      },
+      {
+       "@type": "Place",
+       "name": "Prudente de Morais, MG",
+       "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Prudente de Morais",
+        "addressRegion": "MG",
+        "addressCountry": "BR"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://thyfani.com.br/#perguntas",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "O workshop é prático ou teórico?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "É prático. Você passa o workshop usando a IA em tarefas suas, e a teoria aparece no meio, quando ajuda a entender o que está acontecendo. Por isso, é bom ter um notebook à mão."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Onde acontecem os workshops de IA?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Presencialmente, em Lagoa Santa, Pedro Leopoldo, Matozinhos, Capim Branco e Prudente de Morais, em Minas Gerais. Para qualquer outra cidade, o workshop é online. A data é combinada com cada pessoa ou grupo."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Quanto custa um workshop de inteligência artificial?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "O Básico custa R$ 120 por pessoa para quem vem com um amigo, ou R$ 150 individual. O Intermediário custa R$ 290 ou R$ 360, e o Avançado, R$ 690 ou R$ 860."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Preciso saber programar?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Não para o Básico e o Intermediário, que são feitos para quem quer usar IA no trabalho, nos estudos e na rotina. Para o Avançado, o ideal é já dominar as ferramentas."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Qual nível eu devo escolher?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Se você nunca usou IA ou só faz perguntas soltas, comece pelo Básico. Se já usa no dia a dia e quer criar assistentes para a sua rotina, vá para o Intermediário. Se quer criar automações, agentes e ferramentas próprias, o seu é o Avançado."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Você dá workshop de IA em empresas e escolas?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Sim. O conteúdo pode ser adaptado para a rotina da equipe ou da turma, e o valor é combinado conforme o tamanho do grupo."
+     }
+    }
+   ]
+  }
+ ]
+}
+  </script>
 </head>
-<body data-page="home">
-  <div class="cursor" id="cursor"></div>
-  <div class="cursor-ring" id="cursorRing"></div>
-
-  <header class="site-nav">
-    <a class="nav-logo" href="index.html">ThyfaniXavier<span>.data</span></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navLinks">menu</button>
-    <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
-      <a data-nav="home" href="index.html">Início</a>
-      <a data-nav="sobre" href="sobre.html">Sobre</a>
-      <a data-nav="laboratorio" href="laboratorio.html">Laboratório</a>
-      <a data-nav="curriculo" href="curriculo.html">Currículo</a>
-      <a data-nav="artigos" href="artigos.html">Artigos</a>
-      <a data-nav="contato" href="contato.html">Contato</a>
+<body>
+  <header class="topo">
+    <a class="marca" href="#inicio">Thyfani Xavier</a>
+    <nav aria-label="Nesta página">
+      <a href="#sobre">Sobre</a>
+      <a href="#curriculo">Currículo</a>
+      <a href="#workshops">Workshops</a>
+      <a href="#projetos">Projetos</a>
+      <a href="#artigos">Artigos</a>
+      <a href="#contato">Contato</a>
     </nav>
   </header>
 
-  <main class="home-main">
-    <section class="home-stage" id="inicio">
-      <canvas class="data-canvas" id="dataCanvas" aria-hidden="true"></canvas>
-      <div class="home-stage-grid" aria-hidden="true"></div>
-      <div class="home-stage-content">
-        <span class="home-kicker"><i></i> dados · negócio · inteligência artificial</span>
-        <h1>Thyfani<br /><span>Xavier</span></h1>
-        <p>Analista de Dados que transforma regras de negócio em pipelines, dashboards e soluções com IA aplicada.</p>
-        <div class="home-actions">
-          <a class="btn-primary" href="laboratorio.html">Explorar laboratório</a>
-          <a class="home-text-link" href="sobre.html">Conhecer minha trajetória <span aria-hidden="true">↗</span></a>
-        </div>
+  <main>
+    <section class="abertura" id="inicio">
+      <div>
+        <h1>Thyfani Xavier</h1>
+        <p>Analista de dados. Cuido do caminho inteiro da informação, do SQL ao painel no Power BI, com IA onde ela ajuda.</p>
       </div>
-      <div class="home-signal" aria-label="Resumo do portfólio">
-        <div><strong>9</strong><span>projetos publicados</span></div>
-        <div><strong>4</strong><span>e-books disponíveis</span></div>
-        <div><strong>3+</strong><span>anos com dados</span></div>
-        <div class="visitor-stat" data-visitor-stat hidden><strong data-visitor-count>0</strong><span>visitas ao site</span></div>
-      </div>
-      <a class="home-scroll" href="#caminhos" aria-label="Ir para os caminhos do portfólio"><span></span> explorar</a>
+      <img src="assets/sobre/thyfani-xavier.jpg" width="600" height="800" alt="Thyfani Xavier sorrindo, em seu ambiente de trabalho" />
     </section>
 
-    <section class="home-paths" id="caminhos">
-      <header>
-        <span class="section-num">por onde começar.</span>
-        <h2>Escolha o que quer conhecer</h2>
-      </header>
-      <nav class="home-path-list" aria-label="Caminhos do portfólio">
-        <a href="laboratorio.html"><span>01</span><strong>Laboratório</strong><p>Projetos reais, e-books e experimentos com dados e IA.</p><i aria-hidden="true">↗</i></a>
-        <a href="sobre.html"><span>02</span><strong>Sobre</strong><p>Minha trajetória entre Administração, tecnologia e ensino.</p><i aria-hidden="true">↗</i></a>
-        <a href="contato.html"><span>03</span><strong>Vamos construir</strong><p>Sites, soluções de dados e novas oportunidades.</p><i aria-hidden="true">↗</i></a>
-      </nav>
+    <section class="sobre" id="sobre">
+      <h2>Sobre mim</h2>
+      <div class="historia">
+        <p>Eu vim da Administração. Comecei como estagiária numa fundição em Matozinhos, me formei em 2020 e depois fui para o DVG Grupo, onde ajudei a criar um setor do zero. Foi lá que os processos e as planilhas me levaram para o BI. Hoje sou analista de dados na VMI Médica, com pós em Análise de Dados e em Inteligência Artificial, e Administração continua sendo um dos assuntos de que mais gosto de falar.</p>
+        <p>No dia a dia, gosto de conversar com quem tem o problema até entender o que a pessoa realmente precisa, e depois explicar a solução de um jeito que todo mundo consiga acompanhar. Dar aulas e workshops me deixou à vontade para falar em público e me ensinou a perceber quando alguém não entendeu, mas ficou com vergonha de perguntar. Também gosto de organizar o que está bagunçado e de começar coisas do zero, mesmo quando ainda não existe um processo pronto para seguir.</p>
+        <p>Fora do trabalho, eu torço para o Cruzeiro, o que já me ensinou bastante sobre sofrer, esperar e voltar para a primeira divisão. Também gosto muito de histórias em que gente improvável acaba salvando o mundo, e por isso Harry Potter, Nárnia e Tolkien têm lugar garantido. Se quiser me ver falar sem parar, pergunte quem é o verdadeiro herói de O Senhor dos Anéis ou em que ordem se deve ler As Crônicas de Nárnia.</p>
+      </div>
     </section>
-    <section class="page-thought"><span>uma ideia que me acompanha.</span><blockquote>“A aventura está lá fora!”</blockquote><cite>— Up: Altas Aventuras</cite></section>
-</main>
 
-  <footer class="site-footer">
-    <p>© 2026 <span class="accent">Thyfani Xavier</span> — feito com dados, curiosidade e café</p>
-    <p><a href="https://github.com/thyfanixs" target="_blank" rel="noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/thyfani-xavier-4b6904142/" target="_blank" rel="noreferrer">LinkedIn</a></p>
+    <section class="curriculo" id="curriculo">
+      <h2>Currículo</h2>
+
+      <div class="bloco">
+        <h3>Experiência</h3>
+        <ol class="empregos">
+          <li>
+            <time>Fev 2026 até hoje</time>
+            <div>
+              <h4>Analista de Dados</h4>
+              <p class="onde">VMI Médica, Lagoa Santa, MG</p>
+              <p>Dashboards no Power BI para KPIs estratégicos, extração via SQL Server integrado ao ERP Protheus/TOTVS e apoio à estruturação de indicadores corporativos.</p>
+            </div>
+          </li>
+          <li>
+            <time>Out 2024 a fev 2026</time>
+            <div>
+              <h4>Analista de BI</h4>
+              <p class="onde">DVG Grupo, Pedro Leopoldo, MG</p>
+              <p>Ponto focal de BI. Ciclo completo com SQL Server, Power Query e Power BI, centralizando dados, painéis e ferramentas de gestão.</p>
+            </div>
+          </li>
+          <li>
+            <time>Jul 2021 a out 2024</time>
+            <div>
+              <h4>Assistente de Informações Pessoais</h4>
+              <p class="onde">DVG Grupo, Pedro Leopoldo, MG</p>
+              <p>Criação de setor, fluxos, planilhas, procedimentos e governança de dados de colaboradores no TOTVS/Datasul, com foco em confiabilidade da informação.</p>
+            </div>
+          </li>
+          <li>
+            <time>Out 2018 a set 2020</time>
+            <div>
+              <h4>Estagiária de Administração</h4>
+              <p class="onde">BR Matozinhos Fundições, Matozinhos, MG</p>
+              <p>Apoio ao go-live do módulo de Medicina do Trabalho no TOTVS Datasul, organização de rotina administrativa e dashboards em Excel.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="bloco">
+        <h3>Ferramentas</h3>
+        <dl class="ferramentas">
+          <div><dt>BI e visualização</dt><dd>Power BI, DAX, Power Query, indicadores e storytelling</dd></div>
+          <div><dt>Banco e ETL</dt><dd>SQL Server, SSIS, validação, carga e transformação</dd></div>
+          <div><dt>Negócio e ERP</dt><dd>Administração, processos, TOTVS Protheus e Datasul</dd></div>
+          <div><dt>IA aplicada</dt><dd>Prompts, automações, LLMs locais, APIs e protótipos</dd></div>
+        </dl>
+      </div>
+
+      <div class="bloco">
+        <h3>Formação</h3>
+        <ul class="linhas">
+          <li><strong>Pós-graduação em Inteligência Artificial</strong><span>FAAL Goiás</span><time>2026</time></li>
+          <li><strong>Pós-graduação em Análise de Dados</strong><span>Descomplica</span><time>2025</time></li>
+          <li><strong>Bacharelado em Administração</strong><span>Centro Universitário Una</span><time>2017 a 2020</time></li>
+        </ul>
+      </div>
+
+      <div class="bloco">
+        <h3>Certificações</h3>
+        <ul class="linhas">
+          <li><strong>SSIS, ETL Avançado</strong><span>Udemy</span><time>2026</time></li>
+          <li><strong>Prompt Engineering Mastery</strong><span>NORAI</span><time>2025</time></li>
+          <li><strong>Google Data Analytics</strong><span>Coursera / Google</span><time>2025</time></li>
+          <li><strong>Excel Avançado</strong><span>UAITEC Lab</span><time>2020</time></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="workshops" id="workshops">
+      <h2>Aprenda IA comigo</h2>
+      <div class="intro">
+        <p><strong>Aqui você aprende fazendo.</strong> São workshops práticos de inteligência artificial: você usa a ferramenta o tempo todo, com tarefas suas, e eu explico a teoria no meio do caminho, na hora em que ela faz sentido.</p>
+        <p>São três níveis e 15 práticas. Dá para fazer o caminho inteiro ou entrar direto no nível que combina com você, online ou presencialmente em Lagoa Santa, Pedro Leopoldo, Matozinhos, Capim Branco e Prudente de Morais.</p>
+      </div>
+      <div class="caminho">
+        <article class="nivel">
+          <header>
+            <h3>Básico</h3>
+            <p class="preco">R$ 120</p>
+            <p>por pessoa, vindo com um amigo</p>
+            <p class="sozinho">ou R$ 150 só você</p>
+            <p>3 horas, em 1 encontro</p>
+          </header>
+          <div>
+            <h4>Dominar a ferramenta</h4>
+            <p>Para quem nunca usou ou usa só para perguntar coisas soltas. Você mexe no ChatGPT, no Claude ou no Gemini desde o primeiro minuto.</p>
+            <ol start="1" style="counter-reset: etapa 0">
+              <li>Configurar a ferramenta do seu jeito, com instruções, memória e privacidade</li>
+              <li>Fazer pedidos com contexto e corrigir a rota até o resultado ficar bom</li>
+              <li>Subir PDF, planilha e foto e tirar respostas deles</li>
+              <li>Pesquisar na internet com a IA e conferir as fontes</li>
+              <li>Criar um documento, uma planilha e uma apresentação do zero</li>
+            </ol>
+            <p class="sai">Você sai com a ferramenta configurada e com uma tarefa sua resolvida.</p>
+            <a class="quero" href="#inscricao" data-nivel="Básico">Quero esse workshop</a>
+          </div>
+        </article>
+        <article class="nivel">
+          <header>
+            <h3>Intermediário</h3>
+            <p class="preco">R$ 290</p>
+            <p>por pessoa, vindo com um amigo</p>
+            <p class="sozinho">ou R$ 360 só você</p>
+            <p>6 horas, em 2 encontros</p>
+          </header>
+          <div>
+            <h4>Colocar a IA na sua rotina</h4>
+            <p>Para quem já usa no dia a dia e quer parar de repetir o mesmo pedido toda vez.</p>
+            <ol start="6" style="counter-reset: etapa 5">
+              <li>Montar um projeto com os arquivos e as regras do seu trabalho</li>
+              <li>Criar um assistente que faz uma tarefa sua sempre no mesmo padrão</li>
+              <li>Analisar uma base de dados e gerar gráficos e relatório</li>
+              <li>Conectar a IA ao seu e-mail, à sua agenda e aos seus arquivos</li>
+              <li>Criar uma página ou um aplicativo simples só conversando</li>
+            </ol>
+            <p class="sai">Você sai com um assistente funcionando e um aplicativo simples feito por você.</p>
+            <a class="quero" href="#inscricao" data-nivel="Intermediário">Quero esse workshop</a>
+          </div>
+        </article>
+        <article class="nivel">
+          <header>
+            <h3>Avançado</h3>
+            <p class="preco">R$ 690</p>
+            <p>por pessoa, vindo com um amigo</p>
+            <p class="sozinho">ou R$ 860 só você</p>
+            <p>12 horas, em 4 encontros</p>
+          </header>
+          <div>
+            <h4>Construir com IA</h4>
+            <p>Para quem já domina as ferramentas e quer criar as próprias soluções.</p>
+            <ol start="11" style="counter-reset: etapa 10">
+              <li>Automatizar um processo de ponta a ponta</li>
+              <li>Construir um agente que usa ferramentas e executa várias etapas</li>
+              <li>Criar uma IA que responde com base nos seus documentos e mostra a fonte</li>
+              <li>Ligar a IA a um banco de dados e rodar um modelo no seu computador</li>
+              <li>Desenvolver o seu projeto com o Claude Code, do início ao fim</li>
+            </ol>
+            <p class="sai">Você sai com um projeto seu funcionando.</p>
+            <a class="quero" href="#inscricao" data-nivel="Avançado">Quero esse workshop</a>
+          </div>
+        </article>
+      </div>
+      <p class="combinar"><strong>Chame um amigo e fica mais barato para os dois.</strong> O valor menor é por pessoa e vale a partir de duas. Se você prefere fazer só você, também dá. Para empresas e escolas, <a href="#contato">me chama e a gente conversa</a>.</p>
+      <div class="perguntas">
+        <h3 class="sub">Perguntas frequentes</h3>
+        <dl>
+          <div><dt>O workshop é prático ou teórico?</dt><dd>É prático. Você passa o workshop usando a IA em tarefas suas, e a teoria aparece no meio, quando ajuda a entender o que está acontecendo. Por isso, é bom ter um notebook à mão.</dd></div>
+          <div><dt>Onde acontecem os workshops de IA?</dt><dd>Presencialmente, em Lagoa Santa, Pedro Leopoldo, Matozinhos, Capim Branco e Prudente de Morais, em Minas Gerais. Para qualquer outra cidade, o workshop é online. A data é combinada com cada pessoa ou grupo.</dd></div>
+          <div><dt>Quanto custa um workshop de inteligência artificial?</dt><dd>O Básico custa R$ 120 por pessoa para quem vem com um amigo, ou R$ 150 individual. O Intermediário custa R$ 290 ou R$ 360, e o Avançado, R$ 690 ou R$ 860.</dd></div>
+          <div><dt>Preciso saber programar?</dt><dd>Não para o Básico e o Intermediário, que são feitos para quem quer usar IA no trabalho, nos estudos e na rotina. Para o Avançado, o ideal é já dominar as ferramentas.</dd></div>
+          <div><dt>Qual nível eu devo escolher?</dt><dd>Se você nunca usou IA ou só faz perguntas soltas, comece pelo Básico. Se já usa no dia a dia e quer criar assistentes para a sua rotina, vá para o Intermediário. Se quer criar automações, agentes e ferramentas próprias, o seu é o Avançado.</dd></div>
+          <div><dt>Você dá workshop de IA em empresas e escolas?</dt><dd>Sim. O conteúdo pode ser adaptado para a rotina da equipe ou da turma, e o valor é combinado conforme o tamanho do grupo.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="inscricao" id="inscricao">
+      <div>
+        <h2>Bora aprender IA?</h2>
+        <p>Deixe seu contato e eu te chamo para combinar data, formato e pagamento. Se vier com um amigo, fica mais barato para os dois. Não precisa pagar nada agora.</p>
+      </div>
+      <form action="https://formspree.io/f/mbdvogez" method="POST" data-sucesso="Recebi seu contato! Vou te chamar no WhatsApp para combinar o seu workshop.">
+        <input type="hidden" name="_subject" value="Interesse em workshop de IA pelo thyfani.com.br" />
+        <input type="hidden" name="assunto" value="Workshop de IA" />
+        <label>Nome<input type="text" name="nome" autocomplete="name" required /></label>
+        <label>WhatsApp<input type="tel" name="telefone" autocomplete="tel" required /></label>
+        <label>E-mail<input type="email" name="email" autocomplete="email" required /></label>
+        <label>Nível
+          <select name="nivel" id="nivel" required>
+            <option value="">Selecione</option>
+            <option>Básico</option>
+            <option>Intermediário</option>
+            <option>Avançado</option>
+            <option>Caminho completo</option>
+            <option>Ainda não sei</option>
+          </select>
+        </label>
+        <label>Quer fazer
+          <select name="modalidade" required>
+            <option value="">Selecione</option>
+            <option>Com um amigo ou em grupo</option>
+            <option>Só eu</option>
+            <option>Tanto faz</option>
+          </select>
+        </label>
+        <label>Prefere
+          <select name="formato" required>
+            <option value="">Selecione</option>
+            <option>Online</option>
+            <option>Presencial</option>
+            <option>Tanto faz</option>
+          </select>
+        </label>
+        <label class="inteira">O que você quer resolver com IA? (opcional)<textarea name="objetivo" rows="3"></textarea></label>
+        <button type="submit">Quero participar</button>
+        <p class="aviso" role="status"></p>
+      </form>
+    </section>
+
+    <section id="aulas">
+      <h2>Aulas que já dei</h2>
+      <p class="intro">Workshops de IA e de Excel e aulas de Administração, sempre sem transformar assunto complexo em conversa complicada.</p>
+      <div class="fotos">
+        <figure><img src="assets/sobre/workshop-ia.jpg" width="600" height="800" loading="lazy" alt="Thyfani com microfone na mão, apresentando um workshop de inteligência artificial" /><figcaption>Workshop de Inteligência Artificial</figcaption></figure>
+        <figure><img src="assets/sobre/workshop-excel.jpg" width="450" height="800" loading="lazy" alt="Thyfani conduzindo um workshop de Excel" /><figcaption>Workshop de Excel</figcaption></figure>
+        <figure><img src="assets/sobre/professora-administracao.jpg" width="600" height="800" loading="lazy" alt="Thyfani com uma turma de Administração" /><figcaption>Turma de Administração</figcaption></figure>
+        <figure class="larga"><img src="assets/sobre/aula-administracao.jpg" width="800" height="600" loading="lazy" alt="Registro de uma aula de Administração" /><figcaption>Aula de Administração</figcaption></figure>
+        <figure class="larga"><img src="assets/sobre/atividade-comunitaria.jpg" width="800" height="533" loading="lazy" alt="Thyfani com a equipe em uma atividade comunitária" /><figcaption>Atividade comunitária</figcaption></figure>
+      </div>
+
+      <h3 class="sub" id="ebooks">Para ir adiantando: meus e-books são de graça</h3>
+      <div class="ebooks">
+        <a href="ebooks/volume-1-inteligencia-artificial.pdf"><img src="assets/ebooks/volume-1.jpg" loading="lazy" alt="" /><strong>Inteligência Artificial</strong><span>Os fundamentos e as possibilidades no trabalho e no dia a dia.</span></a>
+        <a href="ebooks/volume-2-a-arte-do-prompt.pdf"><img src="assets/ebooks/volume-2.jpg" loading="lazy" alt="" /><strong>A Arte do Prompt</strong><span>Como escrever instruções claras e receber respostas melhores.</span></a>
+        <a href="ebooks/volume-3-o-ringue-das-ias.pdf"><img src="assets/ebooks/volume-3.jpg" loading="lazy" alt="" /><strong>O Ringue das IAs</strong><span>Qual IA escolher para cada desafio.</span></a>
+        <a href="ebooks/a-barra-magica-claude-code.pdf"><img src="assets/ebooks/barra-magica.jpg" loading="lazy" alt="" /><strong>A Barra Mágica</strong><span>101 comandos do Claude Code explicados em português.</span></a>
+      </div>
+    </section>
+
+    <section id="projetos">
+      <h2>Projetos</h2>
+      <ul class="projetos">
+        <li><h3><a href="https://github.com/thyfanixs/finly">Finly</a></h3><p>Analista financeiro pessoal com LLM local: categoriza extratos e responde perguntas em português sem enviar dados para a nuvem.</p><span>Python, Ollama, Streamlit</span></li>
+        <li><h3><a href="https://github.com/thyfanixs/IA-SQL">IA-SQL</a></h3><p>Dashboard de faturamento que junta SQL Server e Streamlit, com análise feita por um LLM local.</p><span>SQL Server, Python, Llama 3</span></li>
+        <li><h3><a href="https://github.com/thyfanixs/Matriz_RFM">Matriz RFM</a></h3><p>Segmentação de clientes por recência, frequência e valor monetário. Também virou artigo no Medium.</p><span>Power BI</span></li>
+        <li><h3>Power BI DAX Agent</h3><p>Agente especializado em DAX e modelagem semântica, integrado ao Power BI Modeling MCP para inspecionar e validar modelos.</p><span>Power BI, DAX, MCP</span></li>
+        <li><h3><a href="https://quintaldaspretas.com.br">Quintal das Pretas</a></h3><p>Site de um espaço de cultura, ancestralidade e arte no interior de Minas Gerais.</p><span>Site</span></li>
+        <li><h3><a href="https://github.com/thyfanixs/obsidian-project-os">Obsidian Project OS</a></h3><p>Método para organizar projetos no Obsidian e entregar contexto confiável a agentes de IA.</p><span>Obsidian, PARA</span></li>
+        <li><h3><a href="https://github.com/thyfanixs/pipeline-de-prospeccao">Pipeline de Prospecção</a></h3><p>Automação para organizar, priorizar e analisar leads comerciais.</p><span>Python</span></li>
+        <li><h3><a href="https://github.com/thyfanixs/fluxo-aprovacao-investimento">Aprovação de Investimento</a></h3><p>Sistema de análise e aprovação de investimentos com regras de negócio estruturadas.</p><span>JavaScript</span></li>
+        <li><h3><a href="https://github.com/thyfanixs/Performance-Ranking">Performance Ranking</a></h3><p>Ranking visual para comparar métricas de equipes ou produtos.</p><span>Power BI</span></li>
+        <li><h3><a href="https://thyfanixs.github.io/conta-comigo/">Conta Comigo</a></h3><p>Jogo de matemática para crianças que respondem mostrando os dedos para a câmera. Roda direto no navegador.</p><span>Visão computacional</span></li>
+      </ul>
+    </section>
+
+    <section id="artigos">
+      <h2>Artigos</h2>
+      <ul class="artigos">
+        <li><a href="https://medium.com/@thyfanixavier.321/pare-de-dizer-que-dados-s%C3%A3o-o-novo-petr%C3%B3leo-e8aa7d525865">Pare de dizer que dados são o novo petróleo</a><span>Medium</span></li>
+        <li><a href="https://medium.com/@thyfanixavier.321/como-montar-uma-an%C3%A1lise-rfm-no-power-bi-5ab33e99b1c9">Como montar uma análise RFM no Power BI</a><span>Medium, mai 2025</span></li>
+        <li><a href="https://medium.com/@thyfanixavier.321/a-magia-da-simplicidade-396d8e8dcd5b">A magia da simplicidade: começando com o que você já tem</a><span>Medium, out 2024</span></li>
+        <li><a href="https://medium.com/@thyfanixavier.321/a-dieta-da-informa%C3%A7%C3%A3o-o-que-comemos-e-o-que-deixamos-de-lado-nos-dados-945bd2306d53">A dieta da informação nos dados</a><span>Medium, set 2024</span></li>
+        <li><a href="https://www.linkedin.com/posts/davigirundi_apontamento-of-legends-ugcPost-7470160742869086208-D-L4">Apontamento of Legends</a><span>LinkedIn</span></li>
+        <li><a href="https://www.linkedin.com/posts/thyfani-xavier-4b6904142_inovaaexaeto-lideranaexa-transformaaexaetodigital-activity-7238185839501971456-NhlR">Inovação, liderança e transformação digital</a><span>LinkedIn</span></li>
+        <li><a href="https://www.linkedin.com/posts/thyfani-xavier-4b6904142_inovaaexaeto-transformaaexaetodigital-inteligaeanciaartificial-activity-7234198389146492928-Z3cE">Transformação digital e inteligência artificial</a><span>LinkedIn</span></li>
+        <li><a href="https://www.linkedin.com/posts/thyfani-xavier-4b6904142_mulheresnalideranaexa-empoderamentofeminino-activity-7173626126173364224-ytzi">Mulheres na liderança</a><span>LinkedIn</span></li>
+      </ul>
+    </section>
+
+    <section class="contato" id="contato">
+      <div>
+        <h2>Vamos conversar?</h2>
+        <p>Me conta o que você precisa: uma solução de dados, um site, um workshop ou uma oportunidade de trabalho.</p>
+        <ul>
+          <li><a href="https://www.linkedin.com/in/thyfani-xavier-4b6904142/">LinkedIn</a></li>
+          <li><a href="https://github.com/thyfanixs">GitHub</a></li>
+          <li><a href="https://medium.com/@thyfanixavier.321">Medium</a></li>
+        </ul>
+      </div>
+      <form action="https://formspree.io/f/mbdvogez" method="POST" data-sucesso="Recebi sua mensagem! Respondo assim que puder.">
+        <input type="hidden" name="_subject" value="Novo contato pelo thyfani.com.br" />
+        <label>Nome<input type="text" name="nome" autocomplete="name" required /></label>
+        <label>E-mail<input type="email" name="email" autocomplete="email" required /></label>
+        <label>WhatsApp ou telefone<input type="tel" name="telefone" autocomplete="tel" required /></label>
+        <label>Assunto
+          <select name="assunto" required>
+            <option value="">Selecione</option>
+            <option value="Workshop para grupo">Workshop para empresa ou grupo</option>
+            <option value="Dados e IA">Solução de dados ou IA</option>
+            <option value="Criacao de site">Quero montar um site</option>
+            <option value="Oportunidade profissional">Oportunidade profissional</option>
+            <option value="Outro">Outro assunto</option>
+          </select>
+        </label>
+        <label class="inteira">Mensagem<textarea name="mensagem" rows="5" required></textarea></label>
+        <button type="submit">Enviar mensagem</button>
+        <p class="aviso" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>“Eu sou o caminho, a verdade e a vida.” João 14:6</p>
+    <p>© 2026 Thyfani Xavier</p>
   </footer>
-
   <script src="assets/site.js"></script>
 </body>
 </html>

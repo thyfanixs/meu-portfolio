@@ -1,0 +1,5 @@
+# Buscadores e assistentes de IA podem ler o site inteiro.
+User-agent: *
+Allow: /
+
+Sitemap: https://thyfani.com.br/sitemap.xml
