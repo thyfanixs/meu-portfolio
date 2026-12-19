@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA para quem usa Protheus</title>
+<meta name="claude:search" content="Página de oferta de serviços de inteligência artificial para empresas que usam o ERP Protheus. Mostra um analista de dados virtual respondendo perguntas sobre faturamento, as soluções com links para projetos do portfólio e como funciona um primeiro projeto. Visual escuro com grade verde neon e títulos grandes, no mesmo estilo do portfólio thyfani.com.br.">
+<link rel="canonical" href="https://thyfani.com.br/protheus/">
+<meta name="description" content="Analista de dados virtual, dashboards em Power BI e relatórios automáticos para empresas que usam Protheus. Por Thyfani Xavier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Space+Mono&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fundo:#0a0a0f;--linha:#2a2a3a;--verde:#00f5a0;--texto:#e8e8f0;--suave:#a9a9c2;--painel:#12121a;--margem:clamp(1.25rem,5vw,5rem);--titulo:"Syne",sans-serif;--mono:"Space Mono",monospace}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--fundo);scroll-behavior:smooth;scroll-padding-top:3.7rem}
+body{margin:0;color:var(--texto);font:1.0625rem/1.6 "Instrument Sans",sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,245,160,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,160,.06) 1px,transparent 1px);background-size:40px 40px}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-underline-offset:.2em}
+a:hover{color:var(--verde)}
+:focus-visible{outline:2px solid var(--verde);outline-offset:4px}
+h1,h2{font-family:var(--titulo);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(2.2rem,5vw,3.75rem);line-height:1.05;margin-bottom:2.5rem}
+p{text-wrap:pretty}
+
+.topo{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;padding:1rem var(--margem);background:var(--fundo);border-bottom:1px solid var(--linha)}
+.topo a{text-decoration:none}
+.topo nav{display:flex;gap:1.6rem;font-size:.95rem;color:var(--suave)}
+.marca{font-family:var(--titulo);font-weight:800;color:var(--verde);white-space:nowrap}
+
+main>section{padding:clamp(3.5rem,8vw,6.5rem) var(--margem)}
+main>section+section{border-top:1px solid var(--linha)}
+
+.abertura{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:center}
+h1{color:var(--verde);font-size:clamp(2.6rem,6.5vw,5.6rem);line-height:.95;letter-spacing:-.03em}
+.abertura .lead{max-width:36rem;margin-top:1.75rem;font-size:clamp(1.1rem,1.6vw,1.35rem);line-height:1.5}
+.acoes{display:flex;flex-wrap:wrap;gap:1rem 1.75rem;align-items:center;margin-top:2rem}
+.quero{display:inline-block;padding:.85rem 1.6rem;background:var(--verde);color:var(--fundo);font-weight:600;text-decoration:none;border:2px solid var(--verde)}
+.quero:hover{background:var(--fundo);color:var(--verde)}
+.sec{font-weight:600;text-decoration-color:var(--verde);text-decoration-thickness:2px}
+
+.chat{background:var(--painel);border:1px solid var(--linha);padding:1.5rem}
+.chat .cab{font-family:var(--mono);font-size:.85rem;color:var(--suave);padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--linha)}
+.chat .cab b{color:var(--verde);font-weight:400}
+.msg{padding:.8rem 1rem;margin-bottom:.9rem;max-width:90%}
+.q{margin-left:auto;background:var(--verde);color:var(--fundo);font-weight:600}
+.a{border-left:4px solid var(--verde);background:var(--fundo)}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.2em;gap:.75rem;align-items:center;font-size:.95rem;margin:.45rem 0}
+.row i{display:block;height:.7rem;background:var(--suave)}
+.row:first-child i{background:var(--verde)}
+.row b{font-family:var(--mono);font-weight:400;font-size:.85rem;text-align:right}
+.fonte,.nota{font-family:var(--mono);font-size:.8rem;color:var(--suave)}
+.fonte{margin-top:.6rem}
+
+.dores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:2rem 2.5rem}
+.dores li{border-top:4px solid var(--verde);padding-top:1rem}
+.dores strong{display:block;font-size:1.35rem;font-weight:600;line-height:1.3;margin-bottom:.35rem}
+.dores span{color:var(--suave)}
+
+.solucoes li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 15rem;gap:.5rem 2.5rem;align-items:baseline;padding:1.5rem 0;border-top:1px solid var(--linha)}
+.solucoes h3{font-size:clamp(1.3rem,2.2vw,1.75rem);font-weight:600;line-height:1.2}
+.solucoes p{color:var(--suave)}
+.solucoes .ver{font-family:var(--mono);font-size:.85rem;color:var(--suave);display:grid;gap:.3rem}
+.solucoes .ver a{color:var(--texto);text-decoration-color:var(--verde);text-decoration-thickness:2px}
+
+.passos{border-left:4px solid var(--verde);padding-left:clamp(1.25rem,4vw,3.5rem);max-width:56rem;counter-reset:etapa}
+.passos li{counter-increment:etapa;display:grid;grid-template-columns:2.5rem minmax(0,1fr);align-items:baseline;padding:1rem 0;border-bottom:1px solid var(--linha)}
+.passos li::before{content:counter(etapa);font-family:var(--mono);font-size:.9rem;color:var(--verde)}
+.passos strong{display:block;font-size:1.2rem;font-weight:600}
+.passos span{color:var(--suave)}
+.seguro{margin-top:2rem;max-width:44rem;color:var(--suave)}
+.seguro strong{color:var(--verde);font-weight:600}
+
+main>.chamada{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem clamp(2rem,7vw,7rem);align-items:end;background:var(--verde);color:var(--fundo);border-top:0}
+.chamada h2{margin-bottom:1.25rem}
+.chamada p{max-width:30rem;font-size:1.15rem}
+.chamada .quero{background:var(--fundo);color:var(--verde);border-color:var(--fundo);justify-self:start}
+.chamada .quero:hover{background:transparent;color:var(--fundo)}
+.chamada :focus-visible{outline-color:var(--fundo)}
+
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;padding:2rem var(--margem);color:var(--suave)}
+
+@media(max-width:860px){
+  .topo nav{gap:1.1rem}
+  .abertura,main>.chamada{grid-template-columns:minmax(0,1fr)}
+  .solucoes li{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px){
+  body{font-size:1rem}
+  .marca{display:none}
+  .topo{padding-block:.4rem}
+  .topo nav{width:100%;justify-content:space-between;gap:.2rem;font-size:.8rem}
+  .topo nav a{padding:.65rem 0}
+  h1{font-size:min(12vw,3.6rem)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <a class="marca" href="https://thyfani.com.br/">Thyfani Xavier</a>
+  <nav aria-label="Nesta página">
+    <a href="#problema">O problema</a>
+    <a href="#solucoes">Soluções</a>
+    <a href="#como">Como funciona</a>
+    <a href="https://thyfani.com.br/#projetos">Portfólio</a>
+    <a href="#contato">Contato</a>
+  </nav>
+</header>
+
+<main>
+  <section class="abertura">
+    <div>
+      <h1>IA para quem usa Protheus</h1>
+      <p class="lead">Pergunte aos dados do seu ERP em português e receba a resposta na hora. Analista de dados virtual, dashboards e relatórios automáticos em cima do que sua empresa já tem no Protheus.</p>
+      <div class="acoes">
+        <a class="quero" href="https://thyfani.com.br/#projetos">Ver as soluções no portfólio</a>
+        <a class="sec" href="#como">Como funciona</a>
+      </div>
+    </div>
+    <div class="chat" aria-label="Exemplo de conversa com o analista virtual">
+      <p class="cab"><b>●</b> analista virtual · Protheus</p>
+      <p class="msg q">Quanto faturamos por filial em novembro?</p>
+      <div class="msg a">
+        <p>Faturamento de novembro, por filial:</p>
+        <div id="barras"></div>
+        <p class="fonte">fonte: notas fiscais de saída, nov</p>
+      </div>
+      <p class="msg q">E quais clientes têm título vencido há mais de 30 dias?</p>
+      <p class="nota">Exemplo ilustrativo, com números fictícios.</p>
+    </div>
+  </section>
+
+  <section id="problema">
+    <h2>Os dados estão no Protheus. O difícil é chegar neles.</h2>
+    <ul class="dores">
+      <li><strong>Fila de relatório</strong><span>Todo relatório novo depende de TI ou de consultoria.</span></li>
+      <li><strong>Tabelas que ninguém entende</strong><span>SA1, SC5, SE1, SD2: nomes que só especialista conhece.</span></li>
+      <li><strong>Planilha para todo lado</strong><span>Cada área exporta à mão e chega na reunião com um número diferente.</span></li>
+      <li><strong>Decisão atrasada</strong><span>A empresa decide olhando o dado do mês passado.</span></li>
+    </ul>
+  </section>
+
+  <section id="solucoes">
+    <h2>O que eu entrego</h2>
+    <ul class="solucoes">
+      <li>
+        <h3>Analista de dados virtual</h3>
+        <p>Um assistente com IA que responde perguntas em português sobre os dados do Protheus, com número, tabela ou gráfico, e mostra de onde o dado saiu.</p>
+        <div class="ver">no portfólio:<a href="https://github.com/thyfanixs/IA-SQL">IA-SQL</a><a href="https://github.com/thyfanixs/finly">Finly</a></div>
+      </li>
+      <li>
+        <h3>Dashboards em Power BI</h3>
+        <p>Vendas, financeiro, estoque, compras e RH ligados direto à base do Protheus, atualizando sozinhos.</p>
+        <div class="ver">no portfólio:<a href="https://github.com/thyfanixs/Matriz_RFM">Matriz RFM</a><a href="https://github.com/thyfanixs/Performance-Ranking">Performance Ranking</a><a href="https://thyfani.com.br/#projetos">Power BI DAX Agent</a></div>
+      </li>
+      <li>
+        <h3>Relatórios automáticos</h3>
+        <p>Aquele relatório que alguém monta toda semana passa a sair pronto, por e-mail ou no Teams.</p>
+        <div class="ver">no portfólio:<a href="https://github.com/thyfanixs/pipeline-de-prospeccao">Pipeline de Prospecção</a><a href="https://github.com/thyfanixs/fluxo-aprovacao-investimento">Aprovação de Investimento</a></div>
+      </li>
+    </ul>
+  </section>
+
+  <section id="como">
+    <h2>Como funciona o primeiro projeto</h2>
+    <ol class="passos">
+      <li><div><strong>Conversa inicial</strong><span>Entendemos quais perguntas e relatórios mais custam tempo hoje.</span></div></li>
+      <li><div><strong>Diagnóstico dos dados</strong><span>Vejo quais módulos e tabelas do Protheus respondem a essas perguntas.</span></div></li>
+      <li><div><strong>Piloto em uma área</strong><span>Financeiro ou vendas, por exemplo, com dashboard e analista virtual funcionando.</span></div></li>
+      <li><div><strong>Avaliação juntos</strong><span>Se gerou valor, levamos para as outras áreas.</span></div></li>
+    </ol>
+    <p class="seguro"><strong>Seus dados seguros.</strong> O acesso ao banco do Protheus é só de leitura: nada é alterado no ERP.</p>
+  </section>
+
+  <section class="chamada" id="contato">
+    <div>
+      <h2>Qual relatório mais dá trabalho na sua empresa?</h2>
+      <p>Me conte e eu mostro como ele ficaria com IA. Sou analista de dados, com pós em Análise de Dados e em Inteligência Artificial, e trabalho do SQL do Protheus ao painel no Power BI.</p>
+    </div>
+    <a class="quero" href="https://thyfani.com.br/#contato">Falar comigo</a>
+  </section>
+</main>
+
+<footer>
+  <p>“Eu sou o caminho, a verdade e a vida.” João 14:6</p>
+  <p>© 2026 Thyfani Xavier</p>
+</footer>
+
+<script>
+{
+  const dados = [["Matriz", 1840000], ["Filial SP", 1210000], ["Filial MG", 760000], ["Filial BA", 430000]];
+  const max = Math.max(...dados.map(d => d[1]));
+  const fmt = v => "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " mi";
+  document.getElementById("barras").innerHTML = dados.map(([n, v]) =>
+    `<div class="row"><span>${n}</span><i style="width:${(v / max * 100).toFixed(1)}%"></i><b>${fmt(v)}</b></div>`).join("");
+}
+</script>
+</body>
+</html>
