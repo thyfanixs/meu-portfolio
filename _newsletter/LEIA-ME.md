@@ -27,7 +27,7 @@ Fontes: [Brevo, planos](https://www.brevo.com/pt/precos/todas-as-funcionalidades
 
 ## Serviço escolhido: Brevo
 
-Thyfani escolheu o Brevo em 30/12/2026. A conta e um primeiro formulário existem. O endereço do formulário já está no site, mas o cadastro segue desativado: no Brevo ainda faltam o campo de nome, a autorização e a confirmação dupla.
+Thyfani escolheu o Brevo em 30/12/2026. A conta e um primeiro formulário existem. O endereço do formulário já está no site, mas o cadastro segue desativado: falta ligar a confirmação dupla, que o Brevo só libera depois de confirmar o telefone no perfil.
 
 É gratuito para começar, tem opção em português, cobra em real se um dia precisar do plano pago e guarda bem mais contatos que o MailerLite. O limite é de 300 e-mails por dia: acima disso, a edição precisa ser reenviada no dia seguinte para o restante. A marca do Brevo aparece no rodapé. Para tirá-la, o plano Standard custa R$ 81 por mês.
 
@@ -48,8 +48,8 @@ O consentimento precisa ser livre, informado e fácil de retirar, e quem guarda 
 
 ## Para ligar o cadastro
 
-1. Thyfani cria a conta, uma lista e um formulário com confirmação dupla.
-2. Em `index.html`, na seção `newsletter`, colocar no `action` o endereço do formulário e trocar os `name` pelos do serviço. O navegador segue para a página do serviço, que mostra o resultado real.
+1. Thyfani confirma o telefone no perfil do Brevo. Depois, nas Configurações do formulário, marcar “E-mail duplo de confirmação”.
+2. Conferir se o endereço em `action` e os campos `NOME`, `EMAIL` e `OPT_IN` de `index.html` continuam iguais aos do Brevo. O navegador segue para a página do serviço, que mostra o resultado real.
 3. Tirar o `disabled` do `fieldset` e o aviso “As inscrições ainda não abriram”.
 4. Em `newsletter/index.html`, tirar o aviso de que as inscrições não abriram.
 5. Autenticar o domínio no DNS e testar com um e-mail próprio: cadastro, confirmação, recebimento e saída.
