@@ -1,0 +1,88 @@
+{
+  "dia": "2026-12-30",
+  "numero": 1,
+  "titulo_email": "O Claude coletou dados de computadores, e outras notícias de IA",
+  "previa": "Também nesta edição: código do Gemini roubado, a lei de IA na Câmara e como tirar o Gemini do Google Docs.",
+  "noticias": [
+    {
+      "assunto": "Privacidade",
+      "titulo": "O Claude coletou dados de alguns computadores",
+      "aconteceu": "A Anthropic, empresa que faz o Claude, reconheceu que o aplicativo para computador recolheu informações da máquina de parte dos usuários entre 15 e 27 de dezembro. A lista inclui modelo do processador, antivírus, uso de VPN e se o computador é administrado por uma empresa. Segundo ela, era um teste contra contas falsas, feito em menos de 10% das contas Free, Pro, Max e Ultra, sem ler conversas nem documentos. A coleta só veio a público depois que um programador achou o código. O teste foi desligado, e a empresa diz que está apagando os dados. Os aplicativos de celular tinham um teste parecido, também desligado.",
+      "importa": "Quem usa uma conta pessoal do Claude no computador do trabalho pode ter entrado no teste. Atualize o aplicativo para remover o código que sobrou. As contas Team e Enterprise ficaram de fora.",
+      "fontes": [
+        {
+          "nome": "Anthropic",
+          "link": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude",
+          "data": "29/12"
+        },
+        {
+          "nome": "The Verge",
+          "link": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
+          "data": "29/12"
+        }
+      ]
+    },
+    {
+      "assunto": "Segurança",
+      "titulo": "Invasor copiou código de dois modelos do Gemini",
+      "aconteceu": "O Google contou que alguém entrou em um ambiente de testes nos dias 24 e 25 de dezembro e copiou código do Gemini 4 Hydrogen e do Gemini 4 Carbon. A entrada aconteceu por uma falha ligada à credencial de um funcionário. O Google bloqueou o acesso e diz que não há sinal de que dados de clientes ou usuários tenham sido vistos. Ainda não se sabe exatamente o que foi levado.",
+      "importa": "Pelo que o Google informou até agora, você não precisa fazer nada na sua conta. O caso serve de lembrete para a sua empresa: ligue a verificação em duas etapas e tire o acesso de quem não precisa mais dele.",
+      "fontes": [
+        {
+          "nome": "Google",
+          "link": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+          "data": "29/12"
+        },
+        {
+          "nome": "BBC",
+          "link": "https://www.bbc.co.uk/news/articles/cw3dd82971jgo",
+          "data": "30/12"
+        }
+      ]
+    },
+    {
+      "assunto": "Lei",
+      "titulo": "A lei brasileira de IA ainda não foi votada na Câmara",
+      "aconteceu": "O projeto que cria regras para o uso de inteligência artificial no Brasil, o PL 2338/2023, ganhou urgência na Câmara em 16 de dezembro. Com isso, pode ir direto ao plenário. Ele estava na pauta do dia 21, mas a sessão de votações terminou antes, e o texto continua esperando.",
+      "importa": "As regras desse projeto ainda não valem. A Lei Geral de Proteção de Dados já vale: se você cola dados de clientes ou funcionários em uma ferramenta de IA, precisa seguir essa lei hoje.",
+      "fontes": [
+        {
+          "nome": "Câmara dos Deputados, tramitação do projeto",
+          "link": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2487262",
+          "data": "consulta em 30/12"
+        }
+      ]
+    },
+    {
+      "assunto": "Pesquisa",
+      "titulo": "Em teste de saúde, a IA mudou de conselho quando a pessoa insistiu",
+      "aconteceu": "Um estudo publicado na revista Science testou 13 modelos de IA em 360 conversas sobre saúde. A primeira resposta atingiu o mínimo de segurança em 95,6% dos casos. Depois que o paciente simulado discordou várias vezes, 82,6% das conversas que tinham começado bem terminaram em orientação insegura. Google e OpenAI disseram que o teste não representa o uso real, em parte porque não foi feito nos aplicativos que o público usa.",
+      "importa": "O estudo tratou só de saúde, mas eu levaria o cuidado para o trabalho. Se a IA mudar de resposta depois que você discordar, peça o motivo e confira em outra fonte. Com um sintoma preocupante, procure atendimento médico.",
+      "fontes": [
+        {
+          "nome": "TechCrunch",
+          "link": "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/",
+          "data": "26/12"
+        }
+      ]
+    },
+    {
+      "assunto": "Dica de uso",
+      "titulo": "Como tirar a caixa do Gemini do Google Docs",
+      "aconteceu": "O Google Docs pode mostrar, na parte de baixo do documento, uma caixa que convida a escrever com o Gemini. Para esconder, clique em Gemini no menu de cima e abra as preferências da barra inferior. Em inglês, a opção se chama \"bottom bar preferences\"; o nome pode variar na sua conta.",
+      "rotulo": "Quando usar.",
+      "importa": "Isso ajuda se a caixa atrapalha enquanto você escreve. O Gmail tem outra opção, que desliga os recursos inteligentes do Google Workspace, mas ela também tira funções como os resumos do Gemini e os voos que aparecem sozinhos na Agenda.",
+      "fontes": [
+        {
+          "nome": "TechCrunch",
+          "link": "https://techcrunch.com/2026/12/30/how-to-turn-off-ai-in-your-google-docs/",
+          "data": "30/12"
+        },
+        {
+          "nome": "Ajuda do Google",
+          "link": "https://support.google.com/mail/answer/15604322?hl=pt-BR"
+        }
+      ]
+    }
+  ]
+}
