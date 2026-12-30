@@ -25,7 +25,9 @@ Consulta feita em 30/12/2026, nas páginas oficiais.
 
 Fontes: [Brevo, planos](https://www.brevo.com/pt/precos/todas-as-funcionalidades/), [Brevo, limites do grátis](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan), [Brevo, formulário](https://help.brevo.com/hc/en-us/articles/208771869-Create-a-sign-up-form-in-Brevo), [Brevo, remetente](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email), [Brevo, descadastro](https://help.brevo.com/hc/en-us/articles/209553645-Insert-a-custom-unsubscribe-link-in-your-emails), [Brevo, local dos dados](https://help.brevo.com/hc/en-us/articles/360001005510-Data-storage-location), [MailerLite, planos](https://www.mailerlite.com/pricing), [MailerLite, idioma](https://www.mailerlite.com/help/how-to-change-your-account-language-settings), [MailerLite, formulário](https://www.mailerlite.com/help/how-to-create-an-embedded-form), [Kit, planos](https://kit.com/pricing), [Kit, confirmação](https://help.kit.com/en/articles/2971364-the-all-important-double-opt-in), [Resend, planos](https://resend.com/pricing), [Resend, descadastro](https://resend.com/docs/dashboard/contacts/managing-unsubscribe-list), [Formspree, planos](https://formspree.io/plans).
 
-## Recomendação: Brevo
+## Serviço escolhido: Brevo
+
+Thyfani escolheu o Brevo em 30/12/2026. A conta ainda não foi criada.
 
 É gratuito para começar, tem opção em português, cobra em real se um dia precisar do plano pago e guarda bem mais contatos que o MailerLite. O limite é de 300 e-mails por dia: acima disso, a edição precisa ser reenviada no dia seguinte para o restante. A marca do Brevo aparece no rodapé. Para tirá-la, o plano Standard custa R$ 81 por mês.
 
@@ -49,13 +51,13 @@ O consentimento precisa ser livre, informado e fácil de retirar, e quem guarda 
 1. Thyfani cria a conta, uma lista e um formulário com confirmação dupla.
 2. Em `index.html`, na seção `newsletter`, colocar no `action` o endereço do formulário e trocar os `name` pelos do serviço. O navegador segue para a página do serviço, que mostra o resultado real.
 3. Tirar o `disabled` do `fieldset` e o aviso “As inscrições ainda não abriram”.
-4. Em `newsletter/index.html`, informar o serviço e onde ele guarda os dados.
+4. Em `newsletter/index.html`, tirar o aviso de que as inscrições não abriram.
 5. Autenticar o domínio no DNS e testar com um e-mail próprio: cadastro, confirmação, recebimento e saída.
 
 ## Para montar uma edição
 
 1. Copie `modelo.html` e troque o assunto (`<title>`), a frase de prévia, o título e o texto.
-2. No Brevo, troque `[[LINK_SAIR]]` por `{{ unsubscribe }}` e `[[LINK_NAVEGADOR]]` por `{{ mirror }}`.
+2. Não apague `{{ unsubscribe }}` nem `{{ mirror }}`: o Brevo troca esses códigos pelos links de saída e de leitura no navegador.
 3. Cole no editor de HTML e mande um teste para você. Abra no Gmail do computador e do celular.
 
 A imagem do topo só aparece depois que `assets/newsletter-topo.png` estiver no site. O Gmail costuma trocar as fontes do site por Arial; por isso o nome no topo é uma imagem.
