@@ -27,7 +27,7 @@ Fontes: [Brevo, planos](https://www.brevo.com/pt/precos/todas-as-funcionalidades
 
 ## Serviço escolhido: Brevo
 
-Thyfani escolheu o Brevo em 30/12/2026. A conta ainda não foi criada.
+Thyfani escolheu o Brevo em 30/12/2026. A conta e um primeiro formulário existem. O endereço do formulário já está no site, mas o cadastro segue desativado: no Brevo ainda faltam o campo de nome, a autorização e a confirmação dupla.
 
 É gratuito para começar, tem opção em português, cobra em real se um dia precisar do plano pago e guarda bem mais contatos que o MailerLite. O limite é de 300 e-mails por dia: acima disso, a edição precisa ser reenviada no dia seguinte para o restante. A marca do Brevo aparece no rodapé. Para tirá-la, o plano Standard custa R$ 81 por mês.
 
