@@ -151,15 +151,15 @@ figcaption { margin-top: 0.6rem; color: var(--suave); font-size: 0.95rem; }
 .artigos a { font-size: 1.2rem; }
 .artigos span { white-space: nowrap; }
 
-main > .inscricao, main > .contato {
+main > .inscricao, main > .newsletter, main > .contato {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 2.5rem clamp(2rem, 7vw, 7rem);
 }
 main > .inscricao { background: var(--verde); color: var(--fundo); }
-main > .contato { border-top: 1px solid var(--linha); }
-.inscricao h2, .contato h2 { margin-bottom: 1.25rem; }
-.inscricao p, .contato p { max-width: 28rem; font-size: 1.15rem; }
+main > .newsletter, main > .contato { border-top: 1px solid var(--linha); }
+.inscricao h2, .newsletter h2, .contato h2 { margin-bottom: 1.25rem; }
+.inscricao p, .newsletter p, .contato p { max-width: 28rem; font-size: 1.15rem; }
 .contato ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.75rem; font-weight: 600; }
 .inscricao :focus-visible { outline-color: var(--fundo); }
 form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
@@ -183,6 +183,16 @@ button { justify-self: start; padding: 0.85rem 1.6rem; border: 2px solid var(--v
 button:hover { background: var(--fundo); color: var(--verde); }
 .inscricao button { background: var(--fundo); color: var(--verde); border-color: var(--fundo); }
 .inscricao button:hover { background: transparent; color: var(--fundo); }
+fieldset { display: contents; }
+fieldset:disabled label { opacity: 0.6; }
+.aceite { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: start; font-weight: 400; }
+.aceite input { width: 1.35rem; height: 1.35rem; min-height: 0; margin: 0.15rem 0 0; accent-color: var(--verde); }
+.newsletter .detalhe { max-width: none; color: var(--suave); font-size: 1rem; }
+.newsletter a, .dados a { text-decoration-color: var(--verde); text-decoration-thickness: 2px; }
+.dados h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); line-height: 1; margin-bottom: 2.5rem; }
+.dados h2 { font-size: 1.6rem; line-height: 1.2; margin: 2.5rem 0 0.75rem; }
+.dados p { max-width: 44rem; }
+.dados p + p { margin-top: 1rem; }
 form .aviso { grid-column: 1 / -1; max-width: none; font-weight: 600; }
 .aviso:empty { display: none; }
 button:disabled { opacity: 0.6; cursor: default; }
@@ -195,7 +205,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.
   .bloco { grid-template-columns: 1fr; }
   .projetos li { grid-template-columns: 1fr; }
   .ebooks { grid-template-columns: 1fr 1fr; }
-  main > .inscricao, main > .contato, .nivel { grid-template-columns: 1fr; }
+  main > .inscricao, main > .newsletter, main > .contato, .nivel { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 620px) {
@@ -206,6 +216,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.
   .topo nav { width: 100%; justify-content: space-between; gap: 0.2rem; font-size: 0.8rem; }
   .topo nav a { padding: 0.65rem 0; }
   h1 { font-size: min(14.5vw, 4.5rem); }
+  .newsletter h2 { font-size: min(2.2rem, 10vw); }
   .empregos li, .linhas li, .ferramentas, form { grid-template-columns: 1fr; }
   .fotos figure { grid-column: span 3; }
   .fotos figure:first-child, .fotos .larga { grid-column: 1 / -1; }
