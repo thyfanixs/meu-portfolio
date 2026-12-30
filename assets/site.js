@@ -48,6 +48,29 @@ document.querySelectorAll("form[data-sucesso]").forEach((form) => {
   });
 });
 
+// Cadastro da newsletter no Brevo. Sem JavaScript, o formulário abre a página do próprio Brevo.
+document.querySelectorAll("form[data-newsletter]").forEach((form) => {
+  const botao = form.querySelector("button");
+  const aviso = form.querySelector(".aviso");
+
+  form.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    botao.disabled = true;
+    aviso.textContent = "Enviando...";
+    try {
+      const resposta = await fetch(`${form.action}?isAjax=1`, { method: "POST", body: new FormData(form) });
+      const resultado = await resposta.json();
+      if (!resultado.success) throw new Error("O Brevo recusou o cadastro");
+      form.reset();
+      aviso.textContent = "Falta um passo: abra o e-mail que acabei de enviar e clique no link para confirmar. Se não achar, veja no spam.";
+    } catch {
+      aviso.textContent = "Não consegui fazer o cadastro. Confira o e-mail e tente de novo.";
+    } finally {
+      botao.disabled = false;
+    }
+  });
+});
+
 // Pontinhos que se ligam e fogem do mouse na abertura.
 function initDataCanvas() {
   const canvas = document.getElementById("dataCanvas");

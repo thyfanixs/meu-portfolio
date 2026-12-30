@@ -733,16 +733,16 @@
 
     <!--
       Cadastro da newsletter, ligado ao formulário do Brevo (campos NOME, EMAIL e OPT_IN).
-      O <fieldset disabled> impede o envio até a confirmação dupla estar ligada no Brevo.
-      Para abrir: tire o "disabled" e o parágrafo de aviso, aqui e em newsletter/index.html.
+      O envio está em assets/site.js. O Brevo manda um e-mail e só põe na lista quem clica no link.
+      Para fechar as inscrições: ponha "disabled" no fieldset e um aviso no último parágrafo.
     -->
     <section class="newsletter" id="newsletter">
       <div>
         <h2>Receba minha newsletter</h2>
         <p>Uma vez por mês, um e-mail sobre IA e dados com exemplos para usar no trabalho. No fim, conto quais serviços eu ofereço.</p>
       </div>
-      <form action="https://c9cad8b0.sibforms.com/serve/MUIFAGq9Ulh6OGNQayt9xS4bHCqrfbKLrebMASdnS64klrA04VD-VRSQKq0QgK1ZdaMFwnoSYmp28BteG_jkFhfktCu-5fH3Iv7JjfjSjI_55x8Zs8Zf8g9ZEtfL4qx5ZA8SzItFaynaQdrlAX1_eUR4hBzFXxHljIsiECXaj3-0f9eG3sGwy4ESUf1ILvJklmizsfUwTm33w1R4Cw==" method="POST">
-        <fieldset disabled aria-describedby="newsletter-aviso">
+      <form data-newsletter action="https://c9cad8b0.sibforms.com/serve/MUIFAGq9Ulh6OGNQayt9xS4bHCqrfbKLrebMASdnS64klrA04VD-VRSQKq0QgK1ZdaMFwnoSYmp28BteG_jkFhfktCu-5fH3Iv7JjfjSjI_55x8Zs8Zf8g9ZEtfL4qx5ZA8SzItFaynaQdrlAX1_eUR4hBzFXxHljIsiECXaj3-0f9eG3sGwy4ESUf1ILvJklmizsfUwTm33w1R4Cw==" method="POST">
+        <fieldset>
           <label>Nome<input type="text" name="NOME" maxlength="200" autocomplete="given-name" required /></label>
           <label>E-mail<input type="email" name="EMAIL" autocomplete="email" required /></label>
           <label class="inteira aceite"><input type="checkbox" name="OPT_IN" value="1" required /><span>Quero receber por e-mail a newsletter de Thyfani Xavier, com conteúdo sobre IA e dados e divulgação dos serviços.</span></label>
@@ -751,7 +751,7 @@
           <input type="hidden" name="locale" value="pt" />
           <button type="submit">Quero receber</button>
         </fieldset>
-        <p class="aviso" id="newsletter-aviso">As inscrições ainda não abriram.</p>
+        <p class="aviso" role="status"></p>
       </form>
     </section>
 
@@ -791,6 +791,6 @@
     <p>“Eu sou o caminho, a verdade e a vida.” João 14:6</p>
     <p>© 2026 Thyfani Xavier</p>
   </footer>
-  <script src="assets/site.js?v=20261230a"></script>
+  <script src="assets/site.js?v=20261230b"></script>
 </body>
 </html>

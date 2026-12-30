@@ -27,7 +27,7 @@ Fontes: [Brevo, planos](https://www.brevo.com/pt/precos/todas-as-funcionalidades
 
 ## Serviço escolhido: Brevo
 
-Thyfani escolheu o Brevo em 30/12/2026. A conta e um primeiro formulário existem. O endereço do formulário já está no site, mas o cadastro segue desativado: falta ligar a confirmação dupla, que o Brevo só libera depois de confirmar o telefone no perfil.
+Thyfani escolheu o Brevo em 30/12/2026. O formulário pede nome, e-mail e autorização, com confirmação dupla ligada. O cadastro está pronto na branch; falta publicar e testar com um e-mail próprio.
 
 É gratuito para começar, tem opção em português, cobra em real se um dia precisar do plano pago e guarda bem mais contatos que o MailerLite. O limite é de 300 e-mails por dia: acima disso, a edição precisa ser reenviada no dia seguinte para o restante. A marca do Brevo aparece no rodapé. Para tirá-la, o plano Standard custa R$ 81 por mês.
 
@@ -39,20 +39,19 @@ Thyfani escolheu o Brevo em 30/12/2026. A conta e um primeiro formulário existe
 ### Conferir ao criar a conta
 
 - Se o editor de HTML está liberado no plano grátis. A ajuda descreve o editor, mas não diz em quais planos.
-- Se o formulário em HTML simples funciona com a confirmação por e-mail. Esse formato não aceita a proteção contra robôs do Brevo.
 - O endereço de resposta. `thyfani.com.br` ainda não tem caixa de e-mail; dá para enviar com ele, mas as respostas precisam ir para outro endereço, como o Gmail.
 
 ## LGPD
 
 O consentimento precisa ser livre, informado e fácil de retirar, e quem guarda os dados precisa conseguir provar que ele foi dado ([Lei 13.709, art. 8º](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)). Por isso a caixa começa desmarcada, a finalidade está escrita ao lado dela e o cadastro deve usar confirmação por e-mail. Os contatos da prospecção não se cadastraram e não entram na lista.
 
-## Para ligar o cadastro
+## Como o cadastro funciona
 
-1. Thyfani confirma o telefone no perfil do Brevo. Depois, nas Configurações do formulário, marcar “E-mail duplo de confirmação”.
-2. Conferir se o endereço em `action` e os campos `NOME`, `EMAIL` e `OPT_IN` de `index.html` continuam iguais aos do Brevo. O navegador segue para a página do serviço, que mostra o resultado real.
-3. Tirar o `disabled` do `fieldset` e o aviso “As inscrições ainda não abriram”.
-4. Em `newsletter/index.html`, tirar o aviso de que as inscrições não abriram.
-5. Autenticar o domínio no DNS e testar com um e-mail próprio: cadastro, confirmação, recebimento e saída.
+1. A pessoa preenche o formulário do site, e `assets/site.js` envia os campos `NOME`, `EMAIL` e `OPT_IN` ao Brevo.
+2. O Brevo manda um e-mail com um link. Só entra na lista quem clicar nele.
+3. Se o formulário do Brevo for trocado, atualize o endereço em `action` e os nomes dos campos em `index.html`.
+
+Falta autenticar o domínio no DNS e testar com um e-mail próprio: cadastro, confirmação, recebimento e saída.
 
 ## Para montar uma edição
 
