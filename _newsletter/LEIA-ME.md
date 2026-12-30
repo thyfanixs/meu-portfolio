@@ -63,7 +63,9 @@ A imagem do topo só aparece depois que `assets/newsletter-topo.png` estiver no 
 
 ## Frequência e primeiros temas
 
-Uma edição por mês, por exemplo na segunda terça-feira. Reserve uma ou duas horas em um fim de semana para escrever e meia hora para revisar e agendar. Depois de quatro edições, dá para decidir se cabe passar para duas por mês. Nesse caso, mude o “Uma vez por mês” do site.
+Thyfani escolheu uma edição por dia, com o que é preciso saber sobre inteligência artificial e novidades do mercado. No plano grátis do Brevo são 300 e-mails por dia, somando edições e confirmações de cadastro. Perto desse número de inscritos, será preciso mudar de plano.
+
+Os temas abaixo servem para dias sem novidade importante.
 
 1. Como pedir uma fórmula para a IA e receber a certa (pronta de exemplo).
 2. Como arrumar uma planilha bagunçada antes de fazer um painel: datas, nomes repetidos e colunas misturadas.

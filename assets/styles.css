@@ -199,8 +199,10 @@ button:disabled { opacity: 0.6; cursor: default; }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding: 2rem var(--margem); color: var(--suave); }
 
+@media (max-width: 960px) { .marca span { display: none; } }
+
 @media (max-width: 860px) {
-  .topo nav { gap: 1.1rem; }
+  .topo nav { gap: 0.8rem; }
   main > .sobre { grid-template-columns: 1fr; }
   .bloco { grid-template-columns: 1fr; }
   .projetos li { grid-template-columns: 1fr; }
@@ -210,13 +212,13 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.
 
 @media (max-width: 620px) {
   body { font-size: 1rem; }
-  html { scroll-padding-top: 3.5rem; }
+  html { scroll-padding-top: 5.25rem; }
   .marca { display: none; }
   .topo { padding-block: 0.4rem; }
-  .topo nav { width: 100%; justify-content: space-between; gap: 0.2rem; font-size: 0.8rem; }
-  .topo nav a { padding: 0.65rem 0; }
+  .topo nav { width: 100%; flex-wrap: wrap; gap: 0 1.1rem; font-size: 0.85rem; }
+  .topo nav a { padding: 0.45rem 0; }
   h1 { font-size: min(14.5vw, 4.5rem); }
-  .newsletter h2 { font-size: min(2.2rem, 10vw); }
+  .newsletter h2, .contato h2 { font-size: min(2.2rem, 9.6vw); }
   .empregos li, .linhas li, .ferramentas, form { grid-template-columns: 1fr; }
   .fotos figure { grid-column: span 3; }
   .fotos figure:first-child, .fotos .larga { grid-column: 1 / -1; }
