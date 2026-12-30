@@ -133,7 +133,7 @@ main > .workshops { border-top: 1px solid var(--linha); }
 .combinar a { text-decoration-color: var(--verde); text-decoration-thickness: 2px; }
 
 .intro { max-width: 40rem; font-size: 1.2rem; margin-top: -1rem; margin-bottom: 2.5rem; }
-.fotos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+.fotos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.75rem 1rem; max-width: 46rem; }
 .fotos figure { grid-column: span 2; }
 .fotos .larga { grid-column: span 3; }
 .fotos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
@@ -218,8 +218,13 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.
   h1 { font-size: min(14.5vw, 4.5rem); }
   .newsletter h2 { font-size: min(2.2rem, 10vw); }
   .empregos li, .linhas li, .ferramentas, form { grid-template-columns: 1fr; }
+  .fotos { gap: 1.25rem 0.75rem; max-width: 26rem; }
   .fotos figure { grid-column: span 3; }
-  .fotos figure:first-child, .fotos .larga { grid-column: 1 / -1; }
+  .fotos figure:nth-child(3) { grid-column: span 2; }
+  .fotos figure:nth-child(3) img { aspect-ratio: 7 / 10; }
+  .fotos figure:nth-child(4) { grid-column: span 4; }
+  .fotos figure:last-child { grid-column: 1 / -1; }
+  .fotos figcaption { font-size: 0.8rem; line-height: 1.4; }
   .artigos li { flex-direction: column; }
 }
 
