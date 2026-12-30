@@ -1,5 +1,5 @@
 // Marca no menu a seção que está na tela.
-const links = [...document.querySelectorAll(".topo nav a")];
+const links = [...document.querySelectorAll('.topo nav a[href^="#"]')];
 const secoes = links.map((link) => document.querySelector(link.hash));
 
 function marcarSecao() {
@@ -15,12 +15,10 @@ window.addEventListener("scroll", marcarSecao, { passive: true });
 window.addEventListener("resize", marcarSecao);
 marcarSecao();
 
-// O botão de cada workshop já escolhe o nível no formulário de inscrição.
-document.querySelectorAll("[data-nivel]").forEach((botao) => {
-  botao.addEventListener("click", () => {
-    document.querySelector("#nivel").value = botao.dataset.nivel;
-  });
-});
+// O botão de cada workshop abre a inscrição com o nível já escolhido (inscricao.html?nivel=...).
+const nivel = document.querySelector("#nivel");
+const nivelPedido = new URLSearchParams(location.search).get("nivel");
+if (nivel && [...nivel.options].some((opcao) => opcao.value === nivelPedido)) nivel.value = nivelPedido;
 
 // Envia os formulários sem sair do site e confirma em português.
 document.querySelectorAll("form[data-sucesso]").forEach((form) => {

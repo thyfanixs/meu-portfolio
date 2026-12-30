@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inscrição nos workshops de IA | Thyfani Xavier</title>
+  <meta name="description" content="Deixe seu contato para combinar data, formato e pagamento do workshop de inteligência artificial." />
+  <meta name="goatcounter-code" content="thyfani" />
+  <link rel="canonical" href="https://thyfani.com.br/inscricao.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://thyfani.com.br/inscricao.html" />
+  <meta property="og:title" content="Bora aprender IA?" />
+  <meta property="og:description" content="Deixe seu contato para combinar data, formato e pagamento do workshop de inteligência artificial." />
+  <meta property="og:image" content="https://thyfani.com.br/assets/compartilhar.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Space+Mono&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/assets/icone.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/icone.png" />
+  <link rel="stylesheet" href="/assets/styles.css?v=20261230g" />
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/" aria-label="Thyfani Xavier, início"><img src="/assets/logo.svg" width="24" height="30" alt="" /><span>Thyfani Xavier</span></a>
+    <nav aria-label="Site">
+      <a href="/#sobre">Sobre</a>
+      <a href="/curriculo.html">Currículo</a>
+      <a href="/#workshops">Workshops</a>
+      <a href="/#projetos">Projetos</a>
+      <a href="/#artigos">Artigos</a>
+      <a href="/#newsletter">Newsletter</a>
+      <a href="/#contato">Contato</a>
+    </nav>
+  </header>
+  <main>
+    <section class="inscricao">
+      <div>
+        <h1>Bora aprender IA?</h1>
+        <p>Deixe seu contato e eu te chamo para combinar data, formato e pagamento. Se vier com um amigo, fica mais barato para os dois. Não precisa pagar nada agora.</p>
+      </div>
+      <form action="https://formspree.io/f/mbdvogez" method="POST" data-sucesso="Recebi seu contato! Vou te chamar no WhatsApp para combinar o seu workshop.">
+        <input type="hidden" name="_subject" value="Interesse em workshop de IA pelo thyfani.com.br" />
+        <input type="hidden" name="assunto" value="Workshop de IA" />
+        <label>Nome<input type="text" name="nome" autocomplete="name" required /></label>
+        <label>WhatsApp<input type="tel" name="telefone" autocomplete="tel" required /></label>
+        <label>E-mail<input type="email" name="email" autocomplete="email" required /></label>
+        <label>Nível
+          <select name="nivel" id="nivel" required>
+            <option value="">Selecione</option>
+            <option>Básico</option>
+            <option>Intermediário</option>
+            <option>Avançado</option>
+            <option>Caminho completo</option>
+            <option>Ainda não sei</option>
+          </select>
+        </label>
+        <label>Quer fazer
+          <select name="modalidade" required>
+            <option value="">Selecione</option>
+            <option>Com um amigo ou em grupo</option>
+            <option>Só eu</option>
+            <option>Tanto faz</option>
+          </select>
+        </label>
+        <label>Prefere
+          <select name="formato" required>
+            <option value="">Selecione</option>
+            <option>Online</option>
+            <option>Presencial</option>
+            <option>Tanto faz</option>
+          </select>
+        </label>
+        <label class="inteira">O que você quer resolver com IA? (opcional)<textarea name="objetivo" rows="3"></textarea></label>
+        <button type="submit">Quero participar</button>
+        <p class="aviso" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <footer><p>© 2026 Thyfani Xavier</p></footer>
+  <script src="/assets/site.js?v=20261230d"></script>
+</body>
+</html>
