@@ -234,11 +234,15 @@ def nomes(item):
     return {sem_acento(n) for n in achados} - VAZIAS
 
 
+def mesmo_titulo(a, b):
+    a, b = palavras(a), palavras(b)
+    return bool(a and b) and len(a & b) / len(a | b) >= 0.4
+
+
 def mesma_noticia(a, b, frequencia, raro=6):
     if a["link"] == b["link"]:
         return True
-    pa, pb = palavras(a["titulo"]), palavras(b["titulo"])
-    if pa and pb and len(pa & pb) / len(pa | pb) >= 0.4:
+    if mesmo_titulo(a["titulo"], b["titulo"]):
         return True
     # Entre idiomas sobram os nomes próprios. "Google" sozinho não basta: conta mais o nome raro no dia.
     comuns = nomes(a) & nomes(b)

@@ -23,6 +23,7 @@ import verificacao
 SAIDA = Path(__file__).resolve().parent / "saida"
 BRASILIA = ZoneInfo("America/Sao_Paulo")
 MINIMO, MAXIMO, POR_FONTE, POR_NOME, CANDIDATAS = 4, 6, 2, 2, 35
+JA_SAIU = Path(__file__).resolve().parent / "ja_saiu.json"  # links e frases que não podem voltar, postos à mão
 INOVACOES = 2  # no máximo, por edição, e só depois das notícias de IA
 
 
@@ -82,7 +83,16 @@ def escrever(modelo, item, registro, tentativas=2, ditas=()):
     return None, []
 
 
-def produzir(modelo, lista, agora, registro, provas):
+def ja_ditas(historico):
+    """Títulos e frases que saíram nos últimos sete dias. O histórico guarda também os links e o nome do desenho."""
+    recentes = [texto for dia in {"0000-00-00", *sorted(historico)[-7:]} & set(historico) for texto in historico[dia]]
+    return [t for t in recentes if " " in t]
+
+
+def produzir(modelo, lista, agora, registro, provas, ditas=()):
+    ditas = list(ditas)
+    # A mesma história com outro título ou em outro site também é repetição.
+    lista = [i for i in lista if not verificacao.repetida(i["titulo"], ditas) and not any(coleta.mesmo_titulo(i["titulo"], d) for d in ditas)]
     curtas = [i for i in lista if len(i["titulo"]) <= verificacao.TITULO_MAXIMO and not verificacao.SUSPEITO.search(i["titulo"])]
     curtas = [i for i in curtas if not i.get("inovacao")][:CANDIDATAS] + [i for i in curtas if i.get("inovacao")][:4 * INOVACOES]
     if len(curtas) < MINIMO:
@@ -90,7 +100,7 @@ def produzir(modelo, lista, agora, registro, provas):
     for item, nota in zip(curtas, modelo.escolher(curtas)):
         item["utilidade"] = nota
     curtas = sorted((i for i in curtas if i["utilidade"] >= 2), key=lambda i: (bool(i.get("inovacao")), -(i["nota"] + 2 * i["utilidade"])))
-    noticias, usadas, nomes, ditas = [], {}, [], []
+    noticias, usadas, nomes = [], {}, []
     for item in curtas:
         if len(noticias) == MAXIMO:
             break
@@ -120,7 +130,7 @@ def produzir(modelo, lista, agora, registro, provas):
 
 def fechar(modelo, lista, agora, registro, provas, historico):
     """Produz, confere a edição inteira outra vez e monta a página. Devolve (edição, página) ou (None, None)."""
-    edicao = produzir(modelo, lista, agora, registro, provas)
+    edicao = produzir(modelo, lista, agora, registro, provas, ja_ditas(historico))
     if not edicao:
         return None, None
     edicao["ilustracao"] = montagem.proxima_ilustracao(edicao["noticias"][0]["assunto"], historico)
@@ -148,6 +158,8 @@ def principal():
         sobra.unlink()
     arquivo_historico = pasta / "historico.json"
     historico = json.loads(arquivo_historico.read_text(encoding="utf-8")) if arquivo_historico.exists() else {}
+    if not op.simular:
+        historico = {"0000-00-00": json.loads(JA_SAIU.read_text(encoding="utf-8")), **historico}
     usados = {link for d, links in historico.items() if d != dia for link in links}
 
     avisos, registro, provas = [], [], []
@@ -185,6 +197,8 @@ def principal():
     (pasta / f"{dia}.json").write_text(json.dumps(edicao, ensure_ascii=False, indent=2), encoding="utf-8")
     (pasta / f"{dia}.previa.html").write_text(montagem.previa(pagina), encoding="utf-8")
     historico[dia] = [f["link"] for n in edicao["noticias"] for f in n["fontes"]] + [edicao["ilustracao"]]
+    historico[dia] += [t for n in edicao["noticias"] for t in (n["titulo"], *verificacao.frases_de(n["aconteceu"]))]
+    historico.pop("0000-00-00", None)
     arquivo_historico.write_text(json.dumps(dict(sorted(historico.items())[-30:]), indent=2), encoding="utf-8")
     print(f"Edição pronta: {pasta / (dia + '.html')}")
     return 0

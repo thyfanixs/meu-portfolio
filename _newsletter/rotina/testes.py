@@ -226,6 +226,20 @@ class Fluxo(unittest.TestCase):
         self.assertEqual([n["fontes"][0]["link"] for n in pronta["noticias"]], [f"https://exemplo.com/{i}" for i in range(5)])
         self.assertEqual((pronta["noticias"][0]["titulo"], pronta["noticias"][0]["fontes"][0]["data"]), ("Acme muda regra do assistente de IA", "30/12"))
 
+    def test_nao_volta_historia_de_outro_dia(self):
+        antes = {"2026-12-29": ["https://outro.com/x", "newsletter-lei.png", "Hacker invade nuvem do Google e rouba código do Gemini"]}
+        ditas = rotina.ja_ditas(antes)
+        self.assertEqual(len(ditas), 1)  # link e desenho não são frases
+        lista = self.itens(4) + [item(n=9, fonte="F9", titulo="Hacker invade Google e rouba código do Gemini", nota=9.0, confirmada_por=[])]
+        self.deixa_repetir()
+        vistos = []
+        modelo = ModeloFalso()
+        original = modelo.escolher
+        modelo.escolher = lambda itens: vistos.extend(i["titulo"] for i in itens) or original(itens)
+        rotina.produzir(modelo, lista, AGORA, [], [], ditas)
+        self.assertEqual(len(vistos), 4)
+        self.assertNotIn(lista[-1]["titulo"], vistos)
+
     def test_inovacao_vem_depois_e_no_maximo_duas(self):
         self.deixa_repetir()
         self.addCleanup(setattr, rotina, "POR_NOME", rotina.POR_NOME)
