@@ -105,6 +105,14 @@ class Coleta(unittest.TestCase):
             self.assertFalse(coleta.serve(item(titulo=titulo)), titulo)
         self.assertTrue(coleta.serve(item()))
 
+    def test_reconhece_lancamento_de_modelo(self):
+        def item(titulo):
+            return {"titulo": titulo, "texto": "O modelo chegou.", "so_ia": False}
+        for titulo in ("DeepSeek lança modelo aberto para programar", "Alibaba apresenta o Qwen 4", "Novo modelo de IA da Naver chega ao Brasil"):
+            self.assertEqual((coleta.assunto(item(titulo)), coleta.prazo(item(titulo), 48)), ("Modelos", 72), titulo)
+        for titulo in ("Hacker invade Google e rouba código do Gemini 4", "Meta lança novos óculos", "Gemini 4 erra conta simples"):
+            self.assertNotEqual(coleta.assunto(item(titulo)), "Modelos", titulo)
+
     def test_inovacao_completa_a_edicao(self):
         comum = dict(so_ia=False, texto="Uma equipe mostrou o equipamento em um laboratório. " * 40)
         robo = item("Cientistas criam robô que colhe morangos", n=8, **comum)

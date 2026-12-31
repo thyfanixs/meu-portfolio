@@ -22,7 +22,7 @@ import verificacao
 
 SAIDA = Path(__file__).resolve().parent / "saida"
 BRASILIA = ZoneInfo("America/Sao_Paulo")
-MINIMO, MAXIMO, POR_FONTE, POR_NOME, CANDIDATAS = 4, 6, 2, 2, 25
+MINIMO, MAXIMO, POR_FONTE, POR_NOME, CANDIDATAS = 4, 6, 2, 2, 35
 INOVACOES = 2  # no máximo, por edição, e só depois das notícias de IA
 
 
@@ -135,7 +135,7 @@ def fechar(modelo, lista, agora, registro, provas, historico):
 def principal():
     opcoes = argparse.ArgumentParser()
     opcoes.add_argument("--fornecedor", help="nome em ia.json; sem isto, vale a linha 'usar'")
-    opcoes.add_argument("--horas", type=int, default=30)
+    opcoes.add_argument("--horas", type=int, default=48)
     opcoes.add_argument("--so-coletar", action="store_true")
     opcoes.add_argument("--simular", action="store_true", help="notícias e respostas inventadas, para testar o caminho")
     op = opcoes.parse_args()

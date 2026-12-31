@@ -24,7 +24,7 @@ FALA_DE_IA = re.compile(
 )
 PROPAGANDA = re.compile(r"\bcupom\b|\boferta\b|% OFF|\bmais barato\b|\bpromo[çc][ãa]o\b|\bpatrocinad|\bpubli\b|R\$ ?\d+.*\b(Amazon|Magalu|Mercado Livre)\b", re.I)
 # Jogos ficam fora do tema. Retrospectiva, rumor e assunto pesado pedem julgamento de gente; a rotina deixa de fora.
-DEIXAR_DE_FORA = re.compile(r"retrospectiva|\bem 20\d\d:|\brumor|\bvazamento mostra|\bpode ganhar\b|\bpode lan[çc]ar\b|suic[íi]d|estupr|abuso sexual|\bnud[ez]|retardad|\bmorte\b|\bmorre|\bjogos\b|\bgames?\b|\bgamer|placas? de v[íi]deo|\bDLSS\b|\bFSR\b|upscaling|PlayStation|\bXbox\b|Nintendo", re.I)
+DEIXAR_DE_FORA = re.compile(r"retrospectiva|retrovisor|\brelembre|\bem 20\d\d:|\brumor|\bvazamento mostra|\bpode ganhar\b|\bpode lan[çc]ar\b|suic[íi]d|estupr|abuso sexual|\bnud[ez]|retardad|\bmorte\b|\bmorre|\bjogos\b|\bgames?\b|\bgamer|placas? de v[íi]deo|\bDLSS\b|\bFSR\b|upscaling|PlayStation|\bXbox\b|Nintendo", re.I)
 # Completam a edição quando faltam notícias de IA. Vale só o título, para não trazer assunto solto.
 INOVACAO = re.compile(
     r"\brob[ôo]s?\b|rob[óo]tic|humanoide|qu[âa]ntic|exoesqueleto|pr[óo]tese|implante cerebral|chip cerebral|Neuralink|impress[ãa]o 3D|impressora 3D|nanotecnolog|biotecnolog|"
@@ -32,6 +32,10 @@ INOVACAO = re.compile(
     r"\binven[çct]|prot[óo]tipo|nova tecnologia|(cientistas|pesquisadores|engenheiros) (criam|desenvolvem|constroem)", re.I
 )
 FORA_DA_INOVACAO = re.compile(r"guerra|bombarde|m[íi]ssil|\barmas?\b|\bmilitar|celular|smartphone|\biPhone|Galaxy|notebook|processador|monitor|fone de ouvido|\bTVs?\b|a[çc][õo]es|bolsa|bitcoin|cripto", re.I)
+# Lançamento de modelo: vale o título, que precisa dizer que algo saiu e de qual modelo se trata.
+SAIU = r"\b(lan[çc]a\w*|lan[çc]ou|apresent\w+|anunci\w+|liber\w+|estrei\w+|cheg\w+|disponibiliz\w+|revel\w+|nov[oa]s?|abre|abriu)\b"
+MODELO = (r"\bmodelos? (de (IA|linguagem|intelig[êe]ncia|racioc[íi]nio|v[íi]deo|imagem|voz)|abertos?|open)|\bLLMs?\b|\bGPT-?\d|\bGemini \d|\bGemma\b|\bClaude (Opus|Sonnet|Haiku|Fable|\d)|"
+          r"\b(Opus|Sonnet|Haiku) \d|\bGrok \d|\bLlama \d|\bMistral\b|\bDeepSeek\b|\bQwen|\bKimi\b|\bGLM\b|\bErnie\b|\bMiniMax\b|\bHunyuan\b|\bDoubao\b|\bExaone\b|\bSolar Pro\b|\bPhi-?\d")
 TRABALHO = re.compile(
     r"\btrabalh|\bempresa|\bemprego|\bprofission|\bplanilha|\bExcel\b|\bWord\b|\bPowerPoint\b|\bDocs\b|\bGmail\b|\bWorkspace\b|"
     r"\bprivacidade|\bdados pessoais|\bLGPD\b|\bseguran[çc]a|\blei\b|\bprojeto de lei|\bgolpe|\bferramenta|\brecurso|\bwork|\bprivacy|\bsecurity|\bjobs?\b", re.I
@@ -43,6 +47,7 @@ ASSUNTOS = [
     ("Trabalho", r"demiss|demit|funcion[áa]ri|\bemprego|\bsal[áa]rio|sindicato|carteira assinada"),
     ("Lei", r"projeto de lei|\blei\b|regulament|Congresso|Senado|C[âa]mara dos|tribunal|Justi[çc]a"),
     ("Pesquisa", r"estudo|pesquisador|cientista"),
+    ("Modelos", rf"(?=.*{SAIU})(?=.*({MODELO}))"),
     ("Ferramentas", r"ChatGPT|Gemini|Claude|Copilot|recurso|ferramenta|aplicativo|\bapps?\b"),
 ]
 VAZIAS = set("""a o as os um uma de do da dos das em no na nos nas por para com sem que se e ou ao aos mais menos como sobre apos ate the a an of
@@ -175,11 +180,19 @@ def coletar(agora, horas, avisos):
         if isinstance(lidos, Exception):
             avisos.append(f"{fonte['nome']}: não foi lido ({type(lidos).__name__})")
             continue
-        # Uma inovação não envelhece em um dia, e são poucas: vale a dos últimos três.
-        recentes = [i for i in lidos if timedelta(0) <= agora - i["data"] <= timedelta(hours=max(horas, 72) if e_inovacao(i) else horas)]
-        avisos.append(f"{fonte['nome']}: {len(recentes)} de {len(lidos)} itens nas últimas {horas} horas")
+        recentes = [i for i in lidos if timedelta(0) <= agora - i["data"] <= timedelta(hours=prazo(i, horas))]
+        avisos.append(f"{fonte['nome']}: {len(recentes)} de {len(lidos)} itens no prazo")
         itens += recentes
     return itens
+
+
+def prazo(item, horas):
+    """Lançamento de modelo e inovação são poucos e não envelhecem em um dia: valem os dos últimos três."""
+    return max(horas, 72) if e_inovacao(item) or e_modelo(item) else horas
+
+
+def e_modelo(item):
+    return bool(re.search(SAIU, item["titulo"], re.I) and re.search(MODELO, item["titulo"], re.I))
 
 
 def e_inovacao(item):
@@ -205,6 +218,8 @@ def assunto(item):
         return "Inovação"
     for trecho in (item["titulo"], item["texto"][:500]):
         for nome, padrao in ASSUNTOS:
+            if nome == "Modelos" and trecho != item["titulo"]:  # no texto, citar um modelo lançado é comum
+                continue
             if re.search(padrao, trecho, re.I):
                 return nome
     return "Mercado"
@@ -261,6 +276,6 @@ def candidatas(itens, ja_usados, agora):
         outras = {i["fonte"] for i in grupo} - {principal["fonte"]}
         horas = (agora - principal["data"]).total_seconds() / 3600
         trabalho = len(set(m.lower() for m in TRABALHO.findall(principal["titulo"] + " " + principal["texto"][:1200])))
-        nota = principal["peso"] + 3 * len(outras) + min(trabalho, 4) - horas / 24
+        nota = principal["peso"] + 3 * len(outras) + min(trabalho, 4) + 3 * e_modelo(principal) - horas / 24
         prontas.append({**principal, "confirmada_por": sorted(outras), "inovacao": e_inovacao(principal), "nota": round(nota, 2)})
     return sorted(prontas, key=lambda i: -i["nota"])

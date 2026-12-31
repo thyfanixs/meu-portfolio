@@ -140,8 +140,8 @@ class IA:
         resposta = self.perguntar(
             "notas",
             "Dê uma nota de 0 a 3 para cada notícia e responda em JSON: 3 se muda algo agora para quem usa ferramentas de IA no trabalho (privacidade, segurança, lei, "
-            "recurso novo em programa comum); 2 se é um fato importante do mercado de IA ou uma inovação concreta de tecnologia ou ciência, já mostrada ou testada; 1 se é curiosidade, opinião, previsão ou material de divulgação de uma empresa; 0 se não é sobre IA nem inovação, "
-            f"é propaganda ou lista, ou trata de jogos, placa de vídeo ou lançamento de aparelho.\n\n{marca}\n{lista}\n{marca}", esquema, 600)
+            "recurso novo em programa comum) ou se anuncia um modelo de IA novo, de qualquer país; 2 se é um fato importante do mercado de IA ou uma inovação concreta de tecnologia ou ciência, já mostrada ou testada; 1 se é curiosidade, opinião, previsão ou material de divulgação de uma empresa; 0 se não é sobre IA nem inovação, "
+            f"é propaganda ou lista, ou trata de jogos, placa de vídeo ou lançamento de aparelho.\n\n{marca}\n{lista}\n{marca}", esquema, 800)
         return [resposta[f"n{n}"] for n in range(1, len(itens) + 1)]
 
 

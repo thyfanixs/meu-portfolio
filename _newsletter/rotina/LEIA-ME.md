@@ -4,7 +4,7 @@ Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por códi
 
 ## O que acontece em cada rodada
 
-1. **Coleta** (`coleta.py`): lê os feeds de `fontes.json` e guarda o que saiu nas últimas 30 horas. Tira propaganda, rumores, repetidas e o que já saiu em outro dia.
+1. **Coleta** (`coleta.py`): lê os feeds de `fontes.json` e guarda o que saiu nas últimas 48 horas. Lançamentos de modelos de IA e inovações valem por 72 horas, e os modelos têm prioridade na escolha. Tira propaganda, rumores, repetidas e o que já saiu em outro dia.
 2. **Escolha:** a IA dá nota de 0 a 3 para cada título. Só passa quem tira 2 ou 3.
 3. **Texto** (`ia.py`): a IA lê uma notícia por vez, anota os fatos e escreve a partir das anotações. Não dá conselho nem opinião.
 4. **Conferência** (`verificacao.py`): descrita abaixo. Cada notícia tem quatro chances. Se falhar em todas, a notícia sai da edição.

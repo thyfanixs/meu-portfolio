@@ -29,6 +29,7 @@ ILUSTRACOES = {assunto: [(f"newsletter-{nome}.png", "Ilustração de " + texto) 
     "Pesquisa": [("pesquisa", "um microscópio que amplia quadradinhos"), ("pesquisa2", "frascos de laboratório com bolhas quadradas")],
     "Ferramentas": [("ferramentas", "uma chave de boca e uma chave de fenda cruzadas sobre uma engrenagem"), ("ferramentas2", "um celular cheio de quadradinhos, com um cursor")],
     "Mercado": [("mercado", "um gráfico de barras que sobem e descem"), ("mercado2", "pilhas de moedas")],
+    "Modelos": [("inovacao2", "uma lâmpada com um circuito dentro"), ("pesquisa", "um microscópio que amplia quadradinhos")],
     "Inovação": [("inovacao", "um braço de robô empilhando quadradinhos"), ("inovacao2", "uma lâmpada com um circuito dentro")],
 }.items()}
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
