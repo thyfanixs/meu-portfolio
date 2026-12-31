@@ -1,5 +1,5 @@
 {
-  "explicacao": "texto=completo: em português e com texto suficiente para resumir; o título é copiado daqui. texto=curto: em inglês ou com pouco texto, só confirma que outro veículo deu a mesma notícia.",
+  "explicacao": "texto=completo: em português e com texto suficiente para resumir; o título é copiado daqui. idioma=en: a rotina traduz e confere com o original. uso=true: ensina um jeito de usar IA. texto=curto: com pouco texto, só confirma que outro veículo deu a mesma notícia.",
   "fontes": [
     {"nome": "Tecnoblog", "url": "https://tecnoblog.net/feed/", "sites": ["tecnoblog.net"], "texto": "completo", "so_ia": false, "peso": 2, "ignorar_caminhos": ["/achados/", "/publieditoriais/", "/guias/", "/responde/"]},
     {"nome": "Canaltech", "url": "https://canaltech.com.br/rss/", "sites": ["canaltech.com.br"], "texto": "completo", "so_ia": false, "peso": 1, "ignorar_caminhos": ["/ofertas/", "/games/", "/entretenimento/", "/carros/", "/esports/"]},
@@ -25,6 +25,13 @@
     {"nome": "IT Forum", "url": "https://itforum.com.br/feed/", "sites": ["itforum.com.br"], "texto": "completo", "so_ia": false, "peso": 1, "ignorar_caminhos": []},
     {"nome": "Câmara dos Deputados", "url": "https://www.camara.leg.br/noticias/rss/ultimas-noticias", "sites": ["camara.leg.br"], "texto": "completo", "so_ia": false, "peso": 3, "ignorar_caminhos": []},
     {"nome": "Agência Senado", "url": "https://www12.senado.leg.br/noticias/feed/todasnoticias/RSS", "sites": ["senado.leg.br"], "texto": "completo", "so_ia": false, "peso": 3, "ignorar_caminhos": []},
+    {"nome": "Pandaily, em inglês", "url": "https://pandaily.com/feed", "sites": ["pandaily.com"], "texto": "completo", "idioma": "en", "uso": false, "so_ia": false, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "Analytics India Magazine, em inglês", "url": "https://analyticsindiamag.com/feed/", "sites": ["analyticsindiamag.com"], "texto": "completo", "idioma": "en", "uso": false, "so_ia": false, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "dev.to, em inglês", "url": "https://dev.to/feed/tag/claudecode", "sites": ["dev.to"], "texto": "completo", "idioma": "en", "uso": true, "so_ia": true, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "dev.to, em inglês", "url": "https://dev.to/feed/tag/obsidian", "sites": ["dev.to"], "texto": "completo", "idioma": "en", "uso": true, "so_ia": false, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "Addy Osmani, em inglês", "url": "https://addyo.substack.com/feed", "sites": ["addyo.substack.com"], "texto": "completo", "idioma": "en", "uso": true, "so_ia": true, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "One Useful Thing, em inglês", "url": "https://www.oneusefulthing.org/feed", "sites": ["oneusefulthing.org"], "texto": "completo", "idioma": "en", "uso": true, "so_ia": true, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "Martin Fowler, em inglês", "url": "https://martinfowler.com/feed.atom", "sites": ["martinfowler.com"], "texto": "completo", "idioma": "en", "uso": true, "so_ia": false, "peso": 0, "ignorar_caminhos": []},
     {"nome": "MIT Technology Review", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed/", "sites": ["technologyreview.com"], "texto": "curto", "so_ia": true, "peso": 0, "ignorar_caminhos": []},
     {"nome": "The Verge", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "sites": ["theverge.com"], "texto": "curto", "so_ia": true, "peso": 0, "ignorar_caminhos": []},
     {"nome": "Ars Technica", "url": "https://arstechnica.com/ai/feed/", "sites": ["arstechnica.com"], "texto": "curto", "so_ia": true, "peso": 0, "ignorar_caminhos": []},

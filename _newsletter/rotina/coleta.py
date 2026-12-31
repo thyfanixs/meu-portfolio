@@ -24,7 +24,7 @@ FALA_DE_IA = re.compile(
 )
 PROPAGANDA = re.compile(r"\bcupom\b|\boferta\b|% OFF|\bmais barato\b|\bpromo[çc][ãa]o\b|\bpatrocinad|\bpubli\b|R\$ ?\d+.*\b(Amazon|Magalu|Mercado Livre)\b", re.I)
 # Jogos ficam fora do tema. Retrospectiva, rumor e assunto pesado pedem julgamento de gente; a rotina deixa de fora.
-DEIXAR_DE_FORA = re.compile(r"retrospectiva|retrovisor|\brelembre|\bem 20\d\d:|\brumor|\bvazamento mostra|\bpode ganhar\b|\bpode lan[çc]ar\b|suic[íi]d|estupr|abuso sexual|\bnud[ez]|retardad|\bmorte\b|\bmorre|\bjogos\b|\bgames?\b|\bgamer|placas? de v[íi]deo|\bDLSS\b|\bFSR\b|upscaling|PlayStation|\bXbox\b|Nintendo", re.I)
+DEIXAR_DE_FORA = re.compile(r"retrospectiva|retrovisor|\brelembre|\bem 20\d\d:|\brumor|\bvazamento mostra|\brumou?rs?\b|\bdeals?\b|\bcoupon|year in review|suicide|sexual|\bnude|\bdeath\b|\bpode ganhar\b|\bpode lan[çc]ar\b|suic[íi]d|estupr|abuso sexual|\bnud[ez]|retardad|\bmorte\b|\bmorre|\bjogos\b|\bgames?\b|\bgamer|placas? de v[íi]deo|\bDLSS\b|\bFSR\b|upscaling|PlayStation|\bXbox\b|Nintendo", re.I)
 # Completam a edição quando faltam notícias de IA. Vale só o título, para não trazer assunto solto.
 INOVACAO = re.compile(
     r"\brob[ôo]s?\b|rob[óo]tic|humanoide|qu[âa]ntic|exoesqueleto|pr[óo]tese|implante cerebral|chip cerebral|Neuralink|impress[ãa]o 3D|impressora 3D|nanotecnolog|biotecnolog|"
@@ -33,8 +33,8 @@ INOVACAO = re.compile(
 )
 FORA_DA_INOVACAO = re.compile(r"guerra|bombarde|m[íi]ssil|\barmas?\b|\bmilitar|celular|smartphone|\biPhone|Galaxy|notebook|processador|monitor|fone de ouvido|\bTVs?\b|a[çc][õo]es|bolsa|bitcoin|cripto", re.I)
 # Lançamento de modelo: vale o título, que precisa dizer que algo saiu e de qual modelo se trata.
-SAIU = r"\b(lan[çc]a\w*|lan[çc]ou|apresent\w+|anunci\w+|liber\w+|estrei\w+|cheg\w+|disponibiliz\w+|revel\w+|nov[oa]s?|abre|abriu)\b"
-MODELO = (r"\bmodelos? (de (IA|linguagem|intelig[êe]ncia|racioc[íi]nio|v[íi]deo|imagem|voz)|abertos?|open)|\bLLMs?\b|\bGPT-?\d|\bGemini \d|\bGemma\b|\bClaude (Opus|Sonnet|Haiku|Fable|\d)|"
+SAIU = r"\b(lan[çc]a\w*|lan[çc]ou|apresent\w+|anunci\w+|liber\w+|estrei\w+|cheg\w+|disponibiliz\w+|revel\w+|nov[oa]s?|abre|abriu|releas\w+|launch\w*|unveil\w*|introduc\w+|open-sourc\w+|debuts?|new)\b"
+MODELO = (r"\bmodelos? (de (IA|linguagem|intelig[êe]ncia|racioc[íi]nio|v[íi]deo|imagem|voz)|abertos?|open)|\b(AI|language|reasoning|image|video|open(-source)?) models?\b|\bLLMs?\b|\bGPT-?\d|\bGemini \d|\bGemma\b|\bClaude (Opus|Sonnet|Haiku|Fable|\d)|"
           r"\b(Opus|Sonnet|Haiku) \d|\bGrok \d|\bLlama \d|\bMistral\b|\bDeepSeek\b|\bQwen|\bKimi\b|\bGLM\b|\bErnie\b|\bMiniMax\b|\bHunyuan\b|\bDoubao\b|\bExaone\b|\bSolar Pro\b|\bPhi-?\d")
 TRABALHO = re.compile(
     r"\btrabalh|\bempresa|\bemprego|\bprofission|\bplanilha|\bExcel\b|\bWord\b|\bPowerPoint\b|\bDocs\b|\bGmail\b|\bWorkspace\b|"
@@ -141,7 +141,7 @@ def ler_feed(conteudo, fonte):
         data = ler_data(campos.get("pubDate") or campos.get("published") or campos.get("updated") or campos.get("date"))
         if titulo and link and data:
             itens.append({"titulo": titulo, "texto": max(textos, key=len)[:MAXIMO_TEXTO], "link": link, "data": data, "fonte": fonte["nome"],
-                          "completo": fonte["texto"] == "completo", "peso": fonte["peso"], "so_ia": fonte["so_ia"], "ignorar": fonte["ignorar_caminhos"]})
+                          "completo": fonte["texto"] == "completo", "peso": fonte["peso"], "so_ia": fonte["so_ia"], "idioma": fonte.get("idioma", "pt"), "uso": fonte.get("uso", False), "ignorar": fonte["ignorar_caminhos"]})
     return itens
 
 
@@ -188,6 +188,8 @@ def coletar(agora, horas, avisos):
 
 def prazo(item, horas):
     """Lançamento de modelo e inovação são poucos e não envelhecem em um dia: valem os dos últimos três."""
+    if item.get("uso"):  # um jeito de usar IA não envelhece em uma semana
+        return max(horas, 168)
     return max(horas, 72) if e_inovacao(item) or e_modelo(item) else horas
 
 
@@ -216,6 +218,8 @@ def serve(item):
 def assunto(item):
     if item.get("inovacao"):
         return "Inovação"
+    if item.get("uso"):
+        return "Jeitos de usar"
     for trecho in (item["titulo"], item["texto"][:500]):
         for nome, padrao in ASSUNTOS:
             if nome == "Modelos" and trecho != item["titulo"]:  # no texto, citar um modelo lançado é comum
@@ -269,7 +273,10 @@ def agrupar(itens):
 
 
 def candidatas(itens, ja_usados, agora):
-    grupos = agrupar([i for i in itens if serve(i)])
+    bons = [i for i in itens if serve(i)]
+    # Dois relatos que citam o Claude Code não são a mesma notícia.
+    usos = {i["link"]: i for i in bons if i.get("uso")}
+    grupos = agrupar([i for i in bons if not i.get("uso")]) + [[i] for i in usos.values()]
     prontas = []
     for grupo in grupos:
         principal = grupo[0]

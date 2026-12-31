@@ -16,7 +16,11 @@ Cada edição leva de quatro a seis notícias. Se faltarem notícias de IA, até
 
 ## Como a rotina evita invenção
 
-Título, link, nome da fonte e data são copiados do feed. A IA não escreve nenhum deles. Por isso só fontes em português viram notícia; as estrangeiras servem para confirmar.
+Link, nome da fonte e data são copiados do feed. A IA não escreve nenhum deles. O título também é copiado quando a fonte é em português.
+
+Nas fontes em inglês, a IA traduz título e texto, e o código recusa a tradução com número ou nome que não está no original. Depois de escrita, cada frase precisa de duas provas: uma na tradução e outra no texto em inglês. As duas vão no e-mail de aprovação. Outras línguas ficam de fora porque o código não consegue conferir números e nomes nelas.
+
+O assunto **Jeitos de usar** traz no máximo um relato por edição sobre formas novas de usar IA (Obsidian, especificação, hooks, skills), de até sete dias atrás. As fontes dele têm `"uso": true` em `fontes.json`.
 
 A IA trabalha em duas etapas: primeiro lê a notícia e anota os fatos; depois escreve só com o título e as anotações, sem ver a notícia. Assim o texto não fica colado no original.
 

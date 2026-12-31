@@ -110,7 +110,7 @@ def email_de_aprovacao(edicao, relatorio, rodada, placar, modo):
     for n in relatorio["provas"]:
         provas += paragrafo(f'<a href="{montagem.link(n["link"])}" style="color:#00f5a0">{seguro(n["titulo"])}</a>')
         for f in n["frases"]:
-            provas += paragrafo(f'{seguro(f["frase"])}<br><span style="color:#a9a9c2">{seguro("Na fonte: " + f["prova"])}</span>')
+            provas += paragrafo(f'{seguro(f["frase"])}<br><span style="color:#a9a9c2">{seguro("Na fonte: " + f["prova"])}{"<br>" + seguro("No original: " + f["original"]) if f.get("original") else ""}</span>')
     inicio = pagina.index(">", pagina.index("<body")) + 1
     fim = pagina.index("</body>")
     return pagina[:inicio] + caixa(topo) + pagina[inicio:fim] + caixa(provas) + pagina[fim:]

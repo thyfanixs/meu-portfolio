@@ -179,6 +179,26 @@ class Verificacao(unittest.TestCase):
         self.assertEqual("", testa("A Sigma diz que o robô da Beta copiou respostas.", quem))
         self.assertIn("nega", testa("A Beta vai mudar o robô.", "A Beta não vai mudar o robô"))
 
+    def test_confere_a_traducao(self):
+        original = {"titulo": "Acme releases Zeta 2.5 model", "texto": "Acme released Zeta 2.5 on Monday. It cost $5 billion and has 12,000 users, two of them in South Korea. Ana Lima did not say when it ends."}
+        certa = {"titulo": "Acme lança o modelo Zeta 2.5", "texto": "A Acme lançou o Zeta 2.5 na segunda-feira. Ele custou US$ 5 bilhões e tem 12 mil usuários, dois deles na Coreia do Sul. Ana Lima não disse quando ele acaba."}
+        self.assertEqual(verificacao.conferir_traducao(certa, original), [])
+        for de, para in (("5 bilhões", "5 milhões"), ("12 mil", "12"), ("Ana Lima", "Ana Souza"), ("na Coreia", "na Rússia"), ("US$", "R$"), ("2.5 na", "2.6 na")):
+            self.assertTrue(verificacao.conferir_traducao({**certa, "texto": certa["texto"].replace(de, para)}, original), para)
+        self.assertTrue(verificacao.conferir_traducao({**certa, "texto": "A Acme lançou o Zeta 2.5."}, original))
+
+    def test_a_frase_tambem_precisa_de_prova_em_ingles(self):
+        original = {"titulo": "Zeta", "texto": "Ana Lima did not say when it ends. Acme may release two models. It has 12,000 users."}
+        def testa(frase, prova):
+            return verificacao.falha_no_original({"frase": frase, "prova": prova, "situacao": "confirma"}, original)
+        self.assertIsNone(testa("Ana Lima não disse quando acaba.", "Ana Lima did not say when it ends"))
+        self.assertIsNone(testa("O Zeta tem 12 mil usuários.", "It has 12,000 users"))
+        self.assertIsNone(testa("A Acme pode lançar 2 modelos.", "Acme may release two models"))
+        self.assertIsNotNone(testa("Ana Lima disse quando acaba.", "Ana Lima did not say when it ends"))
+        self.assertIsNotNone(testa("A Acme lançou 2 modelos.", "Acme may release two models"))
+        self.assertIsNotNone(testa("O Zeta tem 13 mil usuários.", "It has 12,000 users"))
+        self.assertIsNotNone(testa("O Zeta é o melhor.", "Zeta is the best model"))
+
     def test_resta_saber_e_o_mesmo_que_nao_se_sabe(self):
         prova = "Resta saber como a empresa vai lidar com as cotas de uso gratuito"
         item = {"titulo": "Teste", "texto": prova + "."}
@@ -225,6 +245,25 @@ class Fluxo(unittest.TestCase):
         pronta = rotina.produzir(ModeloFalso(), self.itens(5), AGORA, [], [])
         self.assertEqual([n["fontes"][0]["link"] for n in pronta["noticias"]], [f"https://exemplo.com/{i}" for i in range(5)])
         self.assertEqual((pronta["noticias"][0]["titulo"], pronta["noticias"][0]["fontes"][0]["data"]), ("Acme muda regra do assistente de IA", "30/12"))
+
+    def test_traduz_guarda_o_original_e_so_leva_um_jeito_de_usar(self):
+        self.deixa_repetir()
+        self.addCleanup(setattr, rotina, "POR_NOME", rotina.POR_NOME)
+        rotina.POR_NOME = 9
+        self.addCleanup(setattr, verificacao, "conferir_traducao", verificacao.conferir_traducao)
+        verificacao.conferir_traducao = lambda traducao, original: []
+        self.addCleanup(setattr, verificacao, "falha_no_original", verificacao.falha_no_original)
+        verificacao.falha_no_original = lambda r, original: None
+        modelo = ModeloFalso()
+        modelo.traduzir = lambda item, correcao=None: {"titulo": "Acme muda regra do assistente de IA", "texto": TEXTO}
+        usos = [item(n=20 + i, fonte=f"U{i}", titulo=f"Acme rule {i}", idioma="en", uso=True, nota=9.0, confirmada_por=[]) for i in range(3)]
+        achadas = []
+        pronta = rotina.produzir(modelo, usos + self.itens(8), AGORA, [], achadas)
+        self.assertEqual([n["assunto"] == "Jeitos de usar" for n in pronta["noticias"]], [False] * 5 + [True])
+        self.assertEqual((pronta["noticias"][-1]["titulo"], pronta["noticias"][-1]["fontes"][0]["link"]), ("Acme muda regra do assistente de IA", usos[0]["link"]))
+        self.assertEqual(usos[0]["original"]["titulo"], "Acme rule 0")
+        self.assertIn("original", achadas[-1]["frases"][0])
+        self.assertEqual(verificacao.conferir_edicao(pronta, usos + self.itens(8), 4, rotina.data_curta), [])
 
     def test_nao_volta_historia_de_outro_dia(self):
         antes = {"2026-12-29": ["https://outro.com/x", "newsletter-lei.png", "Hacker invade nuvem do Google e rouba código do Gemini"]}
@@ -381,7 +420,7 @@ class Ilustracoes(unittest.TestCase):
             self.assertLess(arquivo.stat().st_size, 100_000, arquivo.name)
 
     def test_todo_assunto_reveza_dois_desenhos(self):
-        for assunto in [nome for nome, _ in coleta.ASSUNTOS] + ["Mercado", "Inovação"]:
+        for assunto in [nome for nome, _ in coleta.ASSUNTOS] + ["Mercado", "Inovação", "Jeitos de usar"]:
             a, b = (arquivo for arquivo, _ in montagem.ILUSTRACOES[assunto])
             escolhe = lambda historico: montagem.proxima_ilustracao(assunto, historico)
             self.assertEqual((escolhe({}), escolhe({"2027-01-01": ["https://exemplo.com/1", a]})), (a, b))

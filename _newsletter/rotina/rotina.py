@@ -74,6 +74,8 @@ def escrever(modelo, item, registro, tentativas=2, ditas=()):
                 if fica:
                     provas = [provas[n] for n in fica]
                     problemas = conferir(resumo) + verificacao.conferir_revisao(provas, resumo, item)
+                if not problemas and item.get("original"):
+                    problemas = no_original(modelo, item, provas)
         except (ValueError, KeyError, TypeError, IndexError) as erro:
             problemas = [f"resposta inválida ({type(erro).__name__})"]
         registro.append({"titulo": item["titulo"], "fonte": item["fonte"], "tentativa": tentativa, "resumo": resumo, "cortadas": cortadas, "problemas": problemas})
@@ -89,22 +91,62 @@ def ja_ditas(historico):
     return [t for t in recentes if " " in t]
 
 
+def no_original(modelo, item, provas):
+    """Confere as frases outra vez, agora com o texto em inglês, e guarda essa prova para quem aprova."""
+    original, frases = item["original"], [p["frase"] for p in provas]
+    achadas = modelo.revisar(original, frases)
+    ruins = [n for n, r in enumerate(achadas) if verificacao.falha_no_original(r, original)]
+    if ruins:
+        for n, nova in zip(ruins, modelo.revisar(original, [frases[n] for n in ruins], True)):
+            achadas[n] = nova
+    for p, r in zip(provas, achadas):
+        p["original"] = r["prova"]
+    return [f"{motivo}: {r['frase']}" + verificacao.na_fonte(r["prova"] if verificacao.prova_existe(r["prova"], original) else "")
+            for r in achadas if (motivo := verificacao.falha_no_original(r, original))]
+
+
+def traduzir(modelo, item, registro, tentativas=3):
+    """Troca título e texto pela tradução e guarda o original. Link, data e nome da fonte continuam os do feed."""
+    original, problemas = {"titulo": item["titulo"], "texto": item["texto"][:4500]}, None
+    for tentativa in range(1, tentativas + 1):
+        try:
+            traducao = modelo.traduzir(item, problemas)
+            problemas = verificacao.conferir_traducao(traducao, original)
+        except (ValueError, KeyError, TypeError, IndexError) as erro:
+            traducao, problemas = None, [f"resposta inválida ({type(erro).__name__})"]
+        if not problemas:
+            item.update(titulo=" ".join(traducao["titulo"].split()).rstrip("."), texto=coleta.limpar(traducao["texto"]), original=original)
+            return True
+        registro.append({"titulo": item["titulo"], "fonte": item["fonte"], "tentativa": f"tradução {tentativa}", "resumo": traducao, "cortadas": [], "problemas": problemas})
+    return False
+
+
 def produzir(modelo, lista, agora, registro, provas, ditas=()):
     ditas = list(ditas)
     # A mesma história com outro título ou em outro site também é repetição.
-    lista = [i for i in lista if not verificacao.repetida(i["titulo"], ditas) and not any(coleta.mesmo_titulo(i["titulo"], d) for d in ditas)]
+    def ja_saiu(titulo):
+        return verificacao.repetida(titulo, ditas) or any(coleta.mesmo_titulo(titulo, d) for d in ditas)
+    lista = [i for i in lista if not ja_saiu(i["titulo"])]
     curtas = [i for i in lista if len(i["titulo"]) <= verificacao.TITULO_MAXIMO and not verificacao.SUSPEITO.search(i["titulo"])]
-    curtas = [i for i in curtas if not i.get("inovacao")][:CANDIDATAS] + [i for i in curtas if i.get("inovacao")][:4 * INOVACOES]
+    comuns = [i for i in curtas if not i.get("inovacao") and not i.get("uso")]
+    curtas = comuns[:CANDIDATAS] + [i for i in curtas if i.get("uso")][:12] + [i for i in curtas if i.get("inovacao")][:4 * INOVACOES]
     if len(curtas) < MINIMO:
         return None
     for item, nota in zip(curtas, modelo.escolher(curtas)):
         item["utilidade"] = nota
-    curtas = sorted((i for i in curtas if i["utilidade"] >= 2), key=lambda i: (bool(i.get("inovacao")), -(i["nota"] + 2 * i["utilidade"])))
-    noticias, usadas, nomes = [], {}, []
+    curtas = sorted((i for i in curtas if i["utilidade"] >= 2), key=lambda i: (bool(i.get("inovacao")), bool(i.get("uso")), -(i["nota"] + 2 * i["utilidade"])))
+    noticias, usadas, nomes, vaga_de_uso = [], {}, [], any(i.get("uso") for i in curtas)
     for item in curtas:
         if len(noticias) == MAXIMO:
             break
         if usadas.get(item["fonte"], 0) >= POR_FONTE or (item.get("inovacao") and sum(n["assunto"] == "Inovação" for n in noticias) >= INOVACOES):
+            continue
+        if item.get("uso"):
+            if any(n["assunto"] == "Jeitos de usar" for n in noticias):
+                continue
+        elif len(noticias) == MAXIMO - 1 and vaga_de_uso and not any(n["assunto"] == "Jeitos de usar" for n in noticias):
+            continue  # guarda o último lugar para um jeito de usar IA
+        if item.get("idioma", "pt") != "pt" and (not traduzir(modelo, item, registro) or ja_saiu(item["titulo"])):
             continue
         if any(nomes.count(n) >= POR_NOME for n in nomes_do_titulo(item)):
             continue

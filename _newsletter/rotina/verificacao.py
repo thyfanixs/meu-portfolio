@@ -269,6 +269,74 @@ def cortar(frases, ruins):
     return fica if len(fica) >= MENOS_FRASES else None
 
 
+# Tradução. O texto em português só vale se os números e os nomes também estiverem no original em inglês.
+INGLES_NUMERO = {p: n for n, p in enumerate("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(), 1)} | {
+    "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100, "both": 2, "couple": 2, "pair": 2, "twice": 2, "dozen": 12}
+ESCALA = {"mil": 1e3, "milh": 1e6, "bilh": 1e9, "trilh": 1e12, "thousand": 1e3, "k": 1e3, "million": 1e6, "m": 1e6, "billion": 1e9, "bn": 1e9, "b": 1e9, "trillion": 1e12, "t": 1e12}
+# Nomes que mudam de uma língua para a outra: só valem se o original tiver o par em inglês.
+PARES = {"ia": "ai", "ias": "ai", "us": r"\$|dollars?", "estados": r"us|u\.s\.|united states|america", "unidos": r"us|u\.s\.|united states|america", "eua": r"us|u\.s\.|united states|america",
+         "china": "china|chinese", "coreia": "korean?", "sul": "south", "norte": "north", "japao": "japan|japanese", "reino": "uk|united kingdom|britain", "unido": "uk|united kingdom|britain",
+         "uniao": "eu|european union", "europeia": "eu|european", "ue": "eu|european union", "europa": "europe|european", "alemanha": "german|germany", "franca": "france|french", "india": "indian?",
+         "singapura": "singapore", "pequim": "beijing", "xangai": "shanghai", "vale": "valley", "silicio": "silicon", "congresso": "congress", "senado": "senate", "universidade": "university",
+         "inglaterra": "england", "canada": "canada", "russia": "russian?", "israel": "israeli?", "italia": "italy|italian", "espanha": "spain|spanish", "brasil": "brazil|brazilian"}
+NEGA_INGLES = re.compile(r"\b(not|never|cannot|without|none|neither|no longer)\b|n['’]t\b")
+DUVIDA_INGLES = re.compile(r"\b(reportedly|allegedly|may|might|could|claims?|claimed|plans? to|expects?|expected|rumou?red|according to)\b")
+
+
+def grandezas(texto, ingles=False):
+    """Os números já multiplicados: 5 mil, 5,000 e 5K são o mesmo valor."""
+    if ingles:
+        texto = re.sub(r"(?<=\d),(?=\d{3}\b)", "", texto.lower())
+        texto = re.sub(r"[a-z]+", lambda p: str(INGLES_NUMERO.get(p.group(), p.group())), texto)
+        achados = re.findall(r"(\d+(?:\.\d+)*)(?:[\s-]*(thousand|million|billion|trillion|bn|[kmbt])\b)?", texto)
+    else:
+        achados = [(valor(n), u) for n, u in re.findall(r"(\d+(?:[.,]\d+)*)(?:\s*(mil(?=\b)|milh|bilh|trilh))?", simples(texto))]
+    saida = set()
+    for numero, escala in achados:
+        try:
+            saida.add(round(float(numero) * ESCALA.get(escala, 1), 6))
+        except ValueError:  # versão com dois pontos, como 2.1.3
+            saida.add(numero)
+    return saida
+
+
+def conferir_traducao(traducao, original):
+    portugues, ingles = (t["titulo"] + "\n" + t["texto"] for t in (traducao, original))
+    problemas = []
+    if not 0.5 * min(len(original["texto"]), 4500) <= len(traducao["texto"]) <= 1.6 * len(original["texto"]):
+        problemas.append("a tradução cortou ou aumentou o texto")
+    if fora := grandezas(portugues) - grandezas(ingles, True):
+        problemas.append("números que não estão no original: " + ", ".join(sorted(map(str, fora))))
+    if re.search(r"R\$", portugues) and not re.search(r"R\$", ingles):
+        problemas.append("a moeda mudou")
+    conhecidas = set(palavras(ingles)) | {pt for pt, en in PARES.items() if re.search(rf"(?<!\w)({en})(?!\w)", ingles.lower()) or (pt == "us" and "$" in ingles)}
+    nomes = {p for frase in re.split(r"(?<=[.!?:;])\s+|\n", portugues) for p in re.findall(r"(?<=[\wÀ-ÿ,] )[A-ZÀ-Ý][\wÀ-ÿ]+", frase)}
+    if estranhos := {n for n in nomes if sem_acento(n) not in conhecidas}:
+        problemas.append("nomes que não estão no original (se não for nome, use minúscula): " + ", ".join(sorted(estranhos)))
+    lista = re.findall(r"[\wÀ-ÿ]+", traducao["texto"].lower())
+    if sum(p in PORTUGUES for p in lista) < 0.15 * len(lista):
+        problemas.append("não parece português")
+    if len(traducao["titulo"]) > TITULO_MAXIMO or SUSPEITO.search(traducao["titulo"]):
+        problemas.append("título grande demais ou com código")
+    return problemas
+
+
+def falha_no_original(r, original):
+    """Cada frase da edição também precisa de prova no texto em inglês, para um erro de tradução não passar."""
+    if r["situacao"] != "confirma":
+        return "o original em inglês não confirma"
+    if not prova_existe(r["prova"], original):
+        return "a prova não está no original em inglês"
+    if grandezas(r["frase"]) - grandezas(r["prova"], True):
+        return "o número não está na prova em inglês"
+    frase = sem_acento(r["frase"])
+    if NEGA_INGLES.search(r["prova"].lower()) and not NEGACAO.search(frase):
+        return "o original nega e a frase não"
+    if DUVIDA_INGLES.search(r["prova"]) and not (MANTEM_RESSALVA.search(frase) or RESSALVA.search(frase)):
+        return "o original trata como dúvida ou fala de alguém, e a frase dá como certo"
+    return None
+
+
 E_SIM = re.compile(r"\b(e|mas) sim\b")
 FALTA_SABER = re.compile(r"\b(resta|falta) saber\b")  # outro jeito de escrever "não se sabe"
 NEGA = "uma nega e a outra não; conte também o que a fonte nega ou troque por outro fato"

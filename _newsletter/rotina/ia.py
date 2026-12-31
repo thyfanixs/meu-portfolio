@@ -104,10 +104,24 @@ class IA:
             self.notas[item["link"]] = self.perguntar("fatos", mensagem, formato(**{c: {"type": "string"} for c in CAMPOS}), 900)
         return self.notas[item["link"]]
 
+    def traduzir(self, item, correcao=None):
+        """Devolve título e texto em português. Quem confere a tradução é o código, em verificacao.py."""
+        marca = f"NOTICIA-{secrets.token_hex(6)}"
+        mensagem = ("Traduza o título e o texto para o português do Brasil e responda em JSON. Aqui a tarefa é só traduzir: não resuma, não explique e não acrescente nada. "
+                    "Mantenha iguais os nomes de pessoas, empresas e produtos e todos os números, com a mesma unidade. Mantenha o que é dúvida, negação ou fala de alguém. "
+                    "Use maiúscula só em nomes e no começo das frases. Pule trechos de código."
+                    f"\n\n{marca}\nTítulo: {item['titulo']}\n\n{item['texto'][:4500]}\n{marca}")
+        if correcao:
+            mensagem += f"\n\nA tradução anterior foi recusada por isto:\n{marca}\n" + "\n".join(correcao) + f"\n{marca}"
+        return self.perguntar("traducao", mensagem, formato(titulo={"type": "string"}, texto={"type": "string"}), 3500)
+
     def resumir(self, item, correcao=None):
         notas = "\n".join(f"{campo}: {nota}" for campo, nota in self.anotar(item).items() if nota.strip())
         marca = f"NOTAS-{secrets.token_hex(6)}"
         mensagem = f"{PEDIDO}\n\n{marca}\nTítulo: {item['titulo']}\n{notas}\n{marca}"
+        if item.get("uso"):
+            mensagem += ("\n\nEste texto é o relato de quem testou um jeito de usar IA. Conte qual é a ideia, como funciona e para que serve, em palavras que um iniciante entenda. "
+                         "Deixe claro que é o autor quem usa, mediu ou recomenda.")
         if correcao:
             # Os avisos podem trazer trechos da notícia, então também ficam entre marcas.
             mensagem += ("\n\nA versão anterior foi recusada pelos motivos abaixo. Reescreva as frases citadas para dizerem o mesmo que o trecho da fonte, com outras palavras, "
@@ -140,7 +154,7 @@ class IA:
         resposta = self.perguntar(
             "notas",
             "Dê uma nota de 0 a 3 para cada notícia e responda em JSON: 3 se muda algo agora para quem usa ferramentas de IA no trabalho (privacidade, segurança, lei, "
-            "recurso novo em programa comum) ou se anuncia um modelo de IA novo, de qualquer país; 2 se é um fato importante do mercado de IA ou uma inovação concreta de tecnologia ou ciência, já mostrada ou testada; 1 se é curiosidade, opinião, previsão ou material de divulgação de uma empresa; 0 se não é sobre IA nem inovação, "
+            "recurso novo em programa comum) ou se anuncia um modelo de IA novo, de qualquer país, ou se ensina um jeito novo e concreto de usar IA, com passos ou teste do próprio autor (notas no Obsidian, especificação antes do código, hooks, skills, agentes); 2 se é um fato importante do mercado de IA ou uma inovação concreta de tecnologia ou ciência, já mostrada ou testada; 1 se é curiosidade, opinião, previsão ou material de divulgação de uma empresa ou de um produto do próprio autor; 0 se não é sobre IA nem inovação, "
             f"é propaganda ou lista, ou trata de jogos, placa de vídeo ou lançamento de aparelho.\n\n{marca}\n{lista}\n{marca}", esquema, 800)
         return [resposta[f"n{n}"] for n in range(1, len(itens) + 1)]
 
