@@ -7,7 +7,7 @@ Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por códi
 1. **Coleta** (`coleta.py`): lê os feeds de `fontes.json` e guarda o que saiu nas últimas 30 horas. Tira propaganda, rumores, repetidas e o que já saiu em outro dia.
 2. **Escolha:** a IA dá nota de 0 a 3 para cada título. Só passa quem tira 2 ou 3.
 3. **Texto** (`ia.py`): a IA lê uma notícia por vez, anota os fatos e escreve a partir das anotações. Não dá conselho nem opinião.
-4. **Conferência** (`verificacao.py`): descrita abaixo. Cada notícia tem três chances. Se falhar em todas, a notícia sai da edição.
+4. **Conferência** (`verificacao.py`): descrita abaixo. Cada notícia tem quatro chances. Se falhar em todas, a notícia sai da edição.
 5. **Montagem** (`montagem.py`): preenche `modelo.html`.
 6. **Rascunho e aviso** (`brevo.py`): cria o rascunho no Brevo e manda a edição só para Thyfani.
 7. **Aprovação e envio** (`aprovacao.py` e `brevo.py`): conforme o modo.
@@ -116,9 +116,9 @@ Se a chave vazar, apague no DeepSeek e crie outra.
 
 ## Ligada desde 30/12/2026
 
-Thyfani autorizou o horário das 7h17 no modo com aprovação. Os segredos `DEEPSEEK_API_KEY`, `BREVO_API_KEY`, `BREVO_LISTA_ID` e `AVISO_EMAIL` ficam em Settings > Secrets and variables > Actions. Nunca colar chave em conversa ou arquivo. O bloqueio de endereços desconhecidos do Brevo precisa continuar desligado, porque o endereço das máquinas do GitHub muda.
+Thyfani autorizou o horário das 7h17 no modo com aprovação. Quem chama é `.github/workflows/newsletter-horario.yml`: em 31/12 o GitHub pulou o horário, então há mais três, às 7h47, 8h47 e 9h47, que só valem se a newsletter ainda não rodou no dia. Os segredos `DEEPSEEK_API_KEY`, `BREVO_API_KEY`, `BREVO_LISTA_ID` e `AVISO_EMAIL` ficam em Settings > Secrets and variables > Actions. Nunca colar chave em conversa ou arquivo. O bloqueio de endereços desconhecidos do Brevo precisa continuar desligado, porque o endereço das máquinas do GitHub muda.
 
-Para parar: no GitHub, em Actions > Newsletter diária, abrir o menu de três pontos e escolher **Disable workflow**. Ou não aprovar: sem aprovação no mesmo dia, nada é enviado.
+Para parar: no GitHub, em Actions > Horário da newsletter, abrir o menu de três pontos e escolher **Disable workflow**. Ou não aprovar: sem aprovação no mesmo dia, nada é enviado.
 
 ## GitHub
 

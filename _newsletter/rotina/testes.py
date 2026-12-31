@@ -171,6 +171,14 @@ class Verificacao(unittest.TestCase):
         self.assertEqual("", testa("A Sigma diz que o robô da Beta copiou respostas.", quem))
         self.assertIn("nega", testa("A Beta vai mudar o robô.", "A Beta não vai mudar o robô"))
 
+    def test_resta_saber_e_o_mesmo_que_nao_se_sabe(self):
+        prova = "Resta saber como a empresa vai lidar com as cotas de uso gratuito"
+        item = {"titulo": "Teste", "texto": prova + "."}
+        def testa(frase):
+            return verificacao.falha({"frase": frase, "prova": prova, "situacao": "confirma"}, item)
+        self.assertIsNone(testa("Não se sabe como a empresa vai tratar os limites gratuitos."))
+        self.assertEqual(testa("A empresa vai tratar os limites gratuitos."), verificacao.NEGA)
+
     def test_conferencia_final_compara_com_o_feed(self):
         itens = [item(titulo=f"Notícia {n}", n=n) for n in range(3)]
         certa = edicao(3)
@@ -223,7 +231,7 @@ class Fluxo(unittest.TestCase):
         self.assertIsNone(rotina.produzir(ModeloFalso(revisao=provas(situacao="nao_diz")), self.itens(6), AGORA, [], []))
         modelo = ModeloFalso({"aconteceu": BOM["aconteceu"].replace("90", "45")})  # erro na abertura: não dá para cortar
         self.assertIsNone(rotina.produzir(modelo, self.itens(4), AGORA, [], []))
-        self.assertEqual(modelo.pedidos, 12)  # três tentativas para cada uma
+        self.assertEqual(modelo.pedidos, 16)  # quatro tentativas para cada uma
 
     def test_pede_de_novo_so_a_prova(self):
         class Distraido(ModeloFalso):

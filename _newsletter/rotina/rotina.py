@@ -98,7 +98,7 @@ def produzir(modelo, lista, agora, registro, provas):
             continue
         if any(nomes.count(n) >= POR_NOME for n in nomes_do_titulo(item)):
             continue
-        resumo, achadas = escrever(modelo, item, registro, 3, ditas)
+        resumo, achadas = escrever(modelo, item, registro, 4, ditas)
         if not resumo:
             continue
         nomes += nomes_do_titulo(item)

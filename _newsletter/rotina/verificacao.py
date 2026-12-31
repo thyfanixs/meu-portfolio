@@ -270,6 +270,8 @@ def cortar(frases, ruins):
 
 
 E_SIM = re.compile(r"\b(e|mas) sim\b")
+FALTA_SABER = re.compile(r"\b(resta|falta) saber\b")  # outro jeito de escrever "não se sabe"
+NEGA = "uma nega e a outra não; conte também o que a fonte nega ou troque por outro fato"
 SEM_PROVA = "a prova apontada não está na fonte"
 SEM_NUMERO = "o número da frase não está no trecho que serve de prova"
 
@@ -285,8 +287,9 @@ def falha(r, item):
         return SEM_NUMERO
     if RESSALVA.search(prova) and not MANTEM_RESSALVA.search(frase):
         return "a fonte atribui a alguém ou não dá como certo, e a frase dá"
+    prova = FALTA_SABER.sub("nao se sabe", prova)
     if (NEGACAO_FORTE.search(prova) and not NEGACAO.search(frase)) or (NEGACAO_FORTE.search(frase) and not NEGACAO.search(prova)):
-        return "uma nega e a outra não"
+        return NEGA
     if E_SIM.search(frase) and not E_SIM.search(prova):
         return "o contraste com 'e sim' muda o sentido da fonte"
     return None

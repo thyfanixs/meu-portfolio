@@ -33,13 +33,13 @@ ANOTAR = """Leia a notícia e faça anotações em JSON. São notas soltas, de p
 - numeros: até 3 números importantes, cada um com a unidade e o que ele mede.
 - contexto: até 2 fatos que ajudam a entender, em até 30 palavras.
 - quem_disse: o que é afirmação, suspeita, plano ou teste, e de quem.
-- nao_se_sabe: o que a notícia diz que não foi confirmado ou informado.
+- nao_se_sabe: só o que a notícia diz, com todas as letras, que não foi confirmado ou informado, e por quem. Até 15 palavras suas.
 Deixe o campo vazio quando a notícia não trouxer a informação."""
 
 PEDIDO = """Escreva a notícia a partir das anotações abaixo. Responda em JSON com um campo:
 - aconteceu: de 3 a 5 frases, com 300 a 600 caracteres no total. Cada frase tem um fato só e no máximo 22 palavras.
 Comece pelo fato principal, dizendo quem fez o quê. Repita o nome da empresa ou da pessoa em vez de começar a frase com ele, ela ou isso.
-Na primeira vez que citar uma pessoa, diga quem ela é. Quem lê não viu a notícia: ligue cada termo técnico ao fato principal e explique-o na mesma frase, e não escreva os episódios ou os casos sem dizer quais. Para o que falta saber, diga quem não informou ou não confirmou.
+Na primeira vez que citar uma pessoa, diga quem ela é. Quem lê não viu a notícia: ligue cada termo técnico ao fato principal e explique-o na mesma frase, e não escreva os episódios ou os casos sem dizer quais. Só conte o que falta saber se estiver em nao_se_sabe, e só diga que alguém não informou ou não confirmou se a anotação disser isso.
 Não precisa usar todas as anotações: escolha as mais importantes, mas sempre conte o que é suspeita ou não foi confirmado.
 Não dê conselho, lição nem opinião. Não fale sobre "o texto", "a notícia" ou "as anotações"."""
 
