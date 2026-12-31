@@ -3,7 +3,7 @@
 Esta pasta começa com `_`, então o GitHub Pages não a coloca no site. Se o repositório for público, ela ainda pode ser lida no GitHub. Não guarde aqui lista de contatos nem chaves.
 
 - `modelo.html`: base das edições, com visual de jornal e os quadradinhos do site
-- `edicoes/`: edições prontas. A primeira real é `2026-12-30`, à espera da aprovação de Thyfani
+- `edicoes/`: edições prontas. A primeira real é `2026-12-30`, aprovada por Thyfani em 30/12/2026 e ainda não enviada
 - `ilustracoes/`: desenhos próprios da manchete e o programa que gera os PNGs
 - `rotina/`: protótipo que monta, confere e prepara o envio da edição do dia pelo GitHub, desligado. Veja `rotina/LEIA-ME.md`
 - `edicao-01.html`: exemplo antigo, ainda no visual anterior
