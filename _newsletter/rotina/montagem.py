@@ -115,10 +115,29 @@ def noticia(item, manchete=False, desenho=None):
     return "\n".join(linhas)
 
 
+def quadro(item):
+    """Dica, explicação ou curiosidade. O texto vem pronto de quadros.json, já conferido; a IA da rotina não escreve nenhum."""
+    return (f'<p style="margin:0 0 8px;{SERIFA};font-style:italic;font-size:15px;line-height:20px;color:#00f5a0">&#9632; {seguro(item["tipo"])}</p>'
+            f'<h2 style="margin:0 0 10px;{TITULO};font-size:19px;line-height:24px;color:#00f5a0;word-wrap:break-word;overflow-wrap:break-word">{seguro(item["titulo"])}</h2>'
+            f'<p style="margin:0 0 12px;{SERIFA};font-size:16px;line-height:25px;color:#e8e8f0">{claro(seguro(item["texto"]))}</p>'
+            f'<p style="margin:0;{SERIFA};font-size:14px;line-height:21px;color:#a9a9c2">{claro("Para saber mais: ")}{fontes({"fontes": [item["fonte"]]})}</p>')
+
+
+def faixa_de_quadros(par):
+    fundo = "background-color:#0f1a1a;background-image:linear-gradient(#0f1a1a,#0f1a1a)"
+    celulas = "".join(
+        f'<td class="coluna{" segunda" if n else ""}" width="50%" valign="top" style="width:50%;{"border-left:" + LINHA + ";" if n else ""}padding:0"><div style="padding:18px 18px 20px">{quadro(q)}</div></td>'
+        for n, q in enumerate(par))
+    return (f'<tr><td style="padding:26px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0f1a1a" '
+            f'style="{fundo};border:1px solid #00f5a0"><tr>{celulas}</tr></table></td></tr>')
+
+
 def montar(edicao):
     pagina = MODELO.read_text(encoding="utf-8")
     manchete, *outras = edicao["noticias"]
     linhas = [f'<tr><td style="padding:26px 0 0">{noticia(manchete, True, edicao.get("ilustracao"))}</td></tr>']
+    if edicao.get("quadros"):  # logo depois da manchete, porque é a parte para quem está começando
+        linhas.append(faixa_de_quadros(edicao["quadros"]))
     for n in range(0, len(outras), 2):
         par = outras[n:n + 2]
         borda = "4px double #00f5a0" if n == 0 else LINHA
