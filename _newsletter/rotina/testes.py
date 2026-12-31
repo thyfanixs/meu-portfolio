@@ -186,7 +186,15 @@ class Fluxo(unittest.TestCase):
     def itens(self, n):
         return [item(n=i, fonte=f"F{i}", nota=1.0, confirmada_por=[]) for i in range(n)]
 
+    def deixa_repetir(self):
+        """As notícias destes testes têm o mesmo texto. Aqui o que se testa é outra coisa."""
+        original, verificacao.repetida = verificacao.repetida, lambda frase, ditas: None
+        self.addCleanup(setattr, verificacao, "repetida", original)
+
     def test_titulos_links_e_datas_vem_do_feed(self):
+        self.deixa_repetir()
+        self.addCleanup(setattr, rotina, "POR_NOME", rotina.POR_NOME)
+        rotina.POR_NOME = 9
         pronta = rotina.produzir(ModeloFalso(), self.itens(5), AGORA, [], [])
         self.assertEqual([n["fontes"][0]["link"] for n in pronta["noticias"]], [f"https://exemplo.com/{i}" for i in range(4)])
         self.assertEqual((pronta["noticias"][0]["titulo"], pronta["noticias"][0]["fontes"][0]["data"]), ("Acme muda regra do assistente de IA", "30/12"))
@@ -235,6 +243,40 @@ class Fluxo(unittest.TestCase):
         self.assertTrue(errada("A Acme reuniu sete lideranças em 16 de dezembro para discutir tendências de trabalho.", fonte))
         self.assertIsNone(errada("O material foi publicado pela Acme em 16 de dezembro.", fonte))
         self.assertIsNone(errada("O portal Beta descobriu a função na terça-feira (29) ao analisar o código.", fonte))
+
+    def test_data_certa_em_frase_com_dois_fatos(self):
+        fonte = "Segundo a companhia, o ataque ocorreu nos dias 24 e 25 de dezembro de 2026. A Acme divulgou o relatório em 16 de dezembro."
+        errada = verificacao.data_de_outro_fato
+        self.assertIsNone(errada("A Beta afirmou que o ataque ocorreu em 24 e 25 de dezembro de 2026 e que não há sinais de adulteração.", fonte))
+        # Só o nome da empresa em comum não basta.
+        self.assertTrue(errada("A Acme demitiu em 16 de dezembro.", fonte))
+
+    def test_nao_repete_fato_de_outra_noticia(self):
+        ditas = ["Um hacker não identificado invadiu um ambiente de testes na nuvem do Google e roubou código de 2 modelos Gemini."]
+        self.assertTrue(verificacao.repetida("O Google revelou o roubo de código de 2 modelos de IA da família Gemini.", ditas))
+        self.assertIsNone(verificacao.repetida("O Google desenvolve um modo do Gemini que roda no celular.", ditas))
+        registro = []
+        resumo, _ = rotina.escrever(ModeloFalso(), item(), registro, ditas=verificacao.frases_de(BOM["aconteceu"]))
+        self.assertIsNone(resumo)
+        self.assertIn("repete um fato", " ".join(registro[-1]["problemas"]))
+
+    def test_no_maximo_duas_noticias_da_mesma_empresa(self):
+        itens = [item(titulo=f"Zeta muda a regra número {n}", n=n, fonte=f"F{n}", nota=1.0, confirmada_por=[]) for n in range(5)]
+        self.deixa_repetir()
+        self.assertIsNone(rotina.produzir(ModeloFalso(), itens, AGORA, [], []))  # só duas entram, e o mínimo é três
+
+    def test_e_sim_nao_muda_o_sentido(self):
+        prova = "os autores não demonstraram que a Meta os escolheu por licença, em vez de se basear em desempenho"
+        fonte = item(texto=prova)
+        testa = lambda frase: verificacao.falha({"frase": frase, "prova": prova, "situacao": "confirma"}, fonte)
+        self.assertIn("e sim", testa("Os autores não mostraram que a Meta os escolheu por licença, e sim por desempenho."))
+        self.assertIsNone(testa("Os autores não provaram que a licença foi o motivo da escolha da Meta."))
+
+    def test_a_correcao_mostra_o_trecho_da_fonte(self):
+        fonte = item(texto="A Beta reconheceu que o código era amplo e que não coletou as senhas.")
+        frase = "A Beta reconheceu que o código era amplo."
+        problema, = verificacao.conferir_revisao([{"frase": frase, "prova": fonte["texto"], "situacao": "confirma"}], {"aconteceu": frase}, fonte)
+        self.assertIn("não coletou as senhas", problema)
 
     def test_corte_nao_deixa_nome_sem_apresentacao(self):
         frases = ["Um juiz negou o pedido contra a Meta.", "O juiz William Orrick decidiu em Oakland.", "A ação é de julho.", "A Meta tem 8 mil pessoas.", "Orrick falou em prova fraca."]

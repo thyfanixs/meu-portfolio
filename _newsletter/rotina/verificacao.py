@@ -185,13 +185,25 @@ def conferir_frases(tudo, item):
         problemas.append(f"trecho copiado da fonte: {copia}")
     for frase in frases_de(tudo):
         if data := data_de_outro_fato(frase, fonte):
-            problemas.append(f"a data {data} é de outro fato na fonte: {frase}")
+            problemas.append(f"a data {data} é de outro fato na fonte: {frase}" + na_fonte(" ".join(frases_com_data(data, fonte))))
     return problemas
 
 
+COMUNS = {p[:5] for p in "para como mais pelo pela pelos pelas entre sobre segundo disse afirmou informou empresa empresas modelo modelos também ainda foram estão seus suas esse essa".split()} | {"tambe", "estao"}
 MES = "janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro"
 DATA = re.compile(rf"\b(\d{{1,2}})o? de ({MES})\b|\((\d{{1,2}})(?:/\d{{1,2}})?\)")
 GRUDADAS = re.compile(r"\bnao[- ](identificad|autorizad)\w*")  # aqui o "não" faz parte do nome, não nega o fato
+
+
+def na_fonte(trecho):
+    """Mostra a quem escreve o trecho que contradiz a frase. Sem ele, a correção repetia o mesmo erro."""
+    return f" [na fonte: {trecho[:300]}]" if trecho else ""
+
+
+def frases_com_data(data, fonte):
+    dia, mes, solto = DATA.search(sem_acento(data)).groups()
+    alvo = rf"\b{dia}o?( (de|e|a) \d{{1,2}})? de {mes}\b|\b{dia} (e|a) \d{{1,2}} de {mes}\b" if mes else rf"\({solto}(/\d{{1,2}})?\)"
+    return [f for f in frases_de(fonte) if re.search(alvo, sem_acento(f))]
 
 
 def data_de_outro_fato(frase, fonte):
@@ -199,13 +211,29 @@ def data_de_outro_fato(frase, fonte):
     foi publicado não pode virar a data do que ele conta."""
     def raizes(t):
         return {p[:5] for p in palavras(DATA.sub(" ", sem_acento(t))) if len(p) > 3 and not p.isdigit()}
-    assunto = raizes(frase)
-    for achado in DATA.finditer(sem_acento(frase)):
-        dia, mes, solto = achado.groups()
-        alvo = rf"\b{dia}o?( (de|e|a) \d{{1,2}})? de {mes}\b|\b{dia} (e|a) \d{{1,2}} de {mes}\b" if mes else rf"\({solto}(/\d{{1,2}})?\)"
-        perto = [f for f in frases_de(fonte) if re.search(alvo, sem_acento(f))]
-        if not any(len(assunto & raizes(f)) >= 0.4 * len(assunto) for f in perto):
-            return achado.group()
+    proprios = {sem_acento(p)[:5] for p in re.findall(r"\b[A-ZÀ-Ý]\w+", frase)}
+    # Uma frase pode juntar dois fatos. A data só precisa combinar com o pedaço em que está.
+    for pedaco in re.split(r",? e que |, (?=(?:mas|e|enquanto)\b)|; ", frase):
+        assunto = raizes(pedaco)
+        if len(assunto) < 2:
+            assunto = raizes(frase)
+        for achado in DATA.finditer(sem_acento(pedaco)):
+            comuns = [assunto & raizes(f) for f in frases_com_data(achado.group(), fonte)]
+            # Só o nome da empresa em comum não prova que é o mesmo fato.
+            if not any(len(c) >= 0.4 * len(assunto) and c - proprios for c in comuns):
+                return achado.group()
+    return None
+
+
+def repetida(frase, ditas):
+    """A mesma informação já saiu em outra notícia da edição? Compara as palavras que carregam o fato."""
+    def raizes(t):
+        return {p[:5] for p in palavras(t) if len(p) > 3 or p.isdigit()} - COMUNS
+    a = raizes(frase)
+    for dita in ditas:
+        b = raizes(dita)
+        if len(a & b) >= 4 and len(a & b) >= 0.5 * min(len(a), len(b)):
+            return dita
     return None
 
 
@@ -235,6 +263,7 @@ def cortar(frases, ruins):
     return fica if len(fica) >= MENOS_FRASES else None
 
 
+E_SIM = re.compile(r"\b(e|mas) sim\b")
 SEM_PROVA = "a prova apontada não está na fonte"
 SEM_NUMERO = "o número da frase não está no trecho que serve de prova"
 
@@ -252,6 +281,8 @@ def falha(r, item):
         return "a fonte atribui a alguém ou não dá como certo, e a frase dá"
     if (NEGACAO_FORTE.search(prova) and not NEGACAO.search(frase)) or (NEGACAO_FORTE.search(frase) and not NEGACAO.search(prova)):
         return "uma nega e a outra não"
+    if E_SIM.search(frase) and not E_SIM.search(prova):
+        return "o contraste com 'e sim' muda o sentido da fonte"
     return None
 
 
@@ -264,7 +295,7 @@ def conferir_revisao(revisao, resumo, item):
     """A segunda leitura aponta as provas; aqui o código confere cada uma. Toda frase precisa de prova."""
     if [r["frase"] for r in revisao] != frases_de(resumo["aconteceu"]):
         return ["a revisão não cobriu todas as frases"]
-    return [f"{motivo}: {r['frase']}" for r in revisao if (motivo := falha(r, item))]
+    return [f"{motivo}: {r['frase']}" + na_fonte(r["prova"] if prova_existe(r["prova"], item) else "") for r in revisao if (motivo := falha(r, item))]
 
 
 def conferir_edicao(edicao, itens, minimo, data_curta):

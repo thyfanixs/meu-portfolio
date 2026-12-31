@@ -1,6 +1,5 @@
-# DESLIGADO. O GitHub só lê arquivos dentro de .github/workflows/.
-# Para ligar: siga "Para ligar" em _newsletter/rotina/LEIA-ME.md, com o "sim" de Thyfani.
-# Depois, copie para .github/workflows/newsletter.yml, na main. O nome do arquivo importa: aprovacao.py procura por ele.
+# Só roda pelo botão "Run workflow": o horário está desligado. Os passos que faltam estão em "Para ligar", em _newsletter/rotina/LEIA-ME.md.
+# O nome deste arquivo importa: aprovacao.py procura por ele.
 name: Newsletter diária
 on:
   workflow_dispatch:

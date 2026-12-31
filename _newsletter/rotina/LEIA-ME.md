@@ -118,13 +118,12 @@ Se a chave vazar, apague no DeepSeek e crie outra.
 
 Tudo aqui depende de Thyfani, nesta ordem:
 
-1. Publicar com o site as imagens `newsletter-*.png` de `assets/`: o topo, os quadradinhos e as ilustrações.
-2. Criar a chave do DeepSeek e guardar no segredo `DEEPSEEK_API_KEY`, como explicado acima.
-3. Criar uma chave de API no Brevo. Ela dá acesso à conta toda. O bloqueio de endereços desconhecidos do Brevo precisa ficar desligado, porque o endereço das máquinas do GitHub muda.
-4. No GitHub, em Settings > Secrets and variables > Actions, colar também os segredos `BREVO_API_KEY`, `BREVO_LISTA_ID` (número da lista de quem confirmou o cadastro) e `AVISO_EMAIL` (e-mail que recebe os avisos). Nunca colar chave em conversa ou arquivo.
-5. Em Settings > Environments, criar `newsletter-aprovar`, marcar **Required reviewers** com a própria conta e deixar **Prevent self-review** desmarcado. Sem isso, o envio é recusado.
-6. Autorizar a cópia de `agendar/github-actions.yml.desligado` para `.github/workflows/newsletter.yml`, na `main`, e rodar uma vez pelo botão **Run workflow**, com a lista só com e-mails próprios.
-7. Se der certo, autorizar o horário, tirando o `#` das três linhas.
+Já feito em 30/12/2026: as imagens estão no site, a chave do DeepSeek está guardada, a etapa de aprovação `newsletter-aprovar` existe (só a conta dona aprova, só a partir da `main`) e o fluxo está em `.github/workflows/newsletter.yml`, sem horário.
+
+1. Criar uma chave de API no Brevo. Ela dá acesso à conta toda. O bloqueio de endereços desconhecidos do Brevo precisa ficar desligado, porque o endereço das máquinas do GitHub muda.
+2. No GitHub, em Settings > Secrets and variables > Actions, colar os segredos `BREVO_API_KEY`, `BREVO_LISTA_ID` (número da lista de quem confirmou o cadastro) e `AVISO_EMAIL` (e-mail que recebe os avisos). Nunca colar chave em conversa ou arquivo.
+3. Rodar uma vez pelo botão **Run workflow**, com o número de uma lista que só tenha e-mails próprios.
+4. Se der certo, trocar para a lista de verdade e autorizar o horário, tirando o `#` das três linhas do fluxo.
 
 ## GitHub
 
@@ -141,6 +140,8 @@ Fontes: [cobrança](https://docs.github.com/en/billing/concepts/product-billing/
 - **Com notícias reais:** a coleta. As regras de texto também aceitaram três resumos antigos, feitos por uma IA local; a segunda leitura não foi repetida neles.
 
 - **Com o DeepSeek de verdade, no GitHub, em 30/12/2026:** 13 pedidos, 18.041 tokens lidos, 2.772 escritos, US$ 0,0044 e 19 segundos. De 8 textos, 6 foram recusados e só 2 notícias passaram; não houve edição. As regras foram ajustadas depois disso e ainda não rodaram com a IA real.
+
+- **Ajustes de 30/12/2026, depois de ler três rodadas reais:** a data é comparada só com o pedaço da frase em que está, e o nome da empresa sozinho não vale como prova. A correção leva o trecho da fonte que contradiz a frase. Um fato não sai em duas notícias, cada empresa aparece no título de no máximo duas, e "e sim" só passa se a fonte disser o mesmo.
 
 Não testado: chamada real ao Brevo, aprovação no GitHub e o e-mail no Gmail. Também não foi confirmado se o plano grátis do Brevo libera campanhas pela API.
 

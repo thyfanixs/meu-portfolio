@@ -109,7 +109,10 @@ class IA:
         marca = f"NOTAS-{secrets.token_hex(6)}"
         mensagem = f"{PEDIDO}\n\n{marca}\nTítulo: {item['titulo']}\n{notas}\n{marca}"
         if correcao:
-            mensagem += "\n\nA versão anterior foi recusada. Corrija: " + "; ".join(correcao)
+            # Os avisos podem trazer trechos da notícia, então também ficam entre marcas.
+            mensagem += ("\n\nA versão anterior foi recusada pelos motivos abaixo. Reescreva as frases citadas para dizerem o mesmo que o trecho da fonte, com outras palavras, "
+                         "sem perder o que ele nega ou trata como incerto. Se não der, troque a frase por outro fato das anotações. "
+                         f"Para apresentar alguém, escreva o nome e depois o cargo.\n\n{marca}\n" + "\n".join(correcao) + f"\n{marca}")
         resumo = self.perguntar("resumo", mensagem, formato(aconteceu={"type": "string"}), 900)
         return {campo: " ".join(texto.split()) for campo, texto in resumo.items()}
 

@@ -7,6 +7,7 @@ Saída 0: edição pronta em saida/. Saída 3: poucas notícias boas, nenhuma ed
 """
 import argparse
 import json
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -21,15 +22,27 @@ import verificacao
 
 SAIDA = Path(__file__).resolve().parent / "saida"
 BRASILIA = ZoneInfo("America/Sao_Paulo")
-MINIMO, MAXIMO, POR_FONTE, CANDIDATAS = 3, 4, 2, 15
+MINIMO, MAXIMO, POR_FONTE, POR_NOME, CANDIDATAS = 3, 4, 2, 2, 15
 
 
 def data_curta(item):
     return item["data"].astimezone(BRASILIA).strftime("%d/%m")
 
 
-def escrever(modelo, item, registro, tentativas=2):
-    """Tenta algumas vezes. Só volta um texto que passou em todas as conferências, com as provas."""
+def nomes_do_titulo(item):
+    """Empresas e pessoas do título. Serve para a edição não falar três vezes da mesma. Uma palavra comum que só
+    abre o título com maiúscula não conta: o nome precisa aparecer também no meio de uma frase do texto."""
+    achados = re.findall(r"\b[A-ZÀ-Ý][\wÀ-ÿ]{2,}", item["titulo"])
+    return {coleta.sem_acento(n) for n in achados if coleta.sem_acento(n) not in verificacao.COMECOS and re.search(rf"[a-zà-ÿ0-9,] {re.escape(n)}\b", item["texto"])}
+
+
+def escrever(modelo, item, registro, tentativas=2, ditas=()):
+    """Tenta algumas vezes. Só volta um texto que passou em todas as conferências, com as provas.
+    `ditas` são as frases das notícias que já entraram: nenhum fato sai duas vezes na mesma edição."""
+    def conferir(resumo):
+        return verificacao.conferir(resumo, item) + [f"repete um fato de outra notícia da edição, conte outro: {f}"
+                                                     for f in verificacao.frases_de(str(resumo.get("aconteceu"))) if verificacao.repetida(f, ditas)]
+
     correcao = None
     for tentativa in range(1, tentativas + 1):
         resumo, provas, cortadas = None, [], []
@@ -44,10 +57,10 @@ def escrever(modelo, item, registro, tentativas=2):
 
         try:
             resumo = modelo.resumir(item, correcao)
-            problemas = verificacao.conferir(resumo, item)
+            problemas = conferir(resumo)
             frases = verificacao.frases_de(resumo["aconteceu"])
-            if problemas and sem_as_ruins(frases, {n for n, f in enumerate(frases) if verificacao.conferir_frases(f, item)}):
-                problemas = verificacao.conferir(resumo, item)
+            if problemas and sem_as_ruins(frases, {n for n, f in enumerate(frases) if verificacao.conferir_frases(f, item) or verificacao.repetida(f, ditas)}):
+                problemas = conferir(resumo)
             if not problemas:
                 provas = modelo.revisar(item, verificacao.frases_de(resumo["aconteceu"]))
                 ruins = verificacao.sem_prova(provas, item)
@@ -58,7 +71,7 @@ def escrever(modelo, item, registro, tentativas=2):
                 fica = sem_as_ruins([p["frase"] for p in provas], {n for n, p in enumerate(provas) if verificacao.falha(p, item)})
                 if fica:
                     provas = [provas[n] for n in fica]
-                    problemas = verificacao.conferir(resumo, item) + verificacao.conferir_revisao(provas, resumo, item)
+                    problemas = conferir(resumo) + verificacao.conferir_revisao(provas, resumo, item)
         except (ValueError, KeyError, TypeError, IndexError) as erro:
             problemas = [f"resposta inválida ({type(erro).__name__})"]
         registro.append({"titulo": item["titulo"], "fonte": item["fonte"], "tentativa": tentativa, "resumo": resumo, "cortadas": cortadas, "problemas": problemas})
@@ -75,15 +88,19 @@ def produzir(modelo, lista, agora, registro, provas):
     for item, nota in zip(curtas, modelo.escolher(curtas)):
         item["utilidade"] = nota
     curtas = sorted((i for i in curtas if i["utilidade"] >= 2), key=lambda i: -(i["nota"] + 2 * i["utilidade"]))
-    noticias, usadas = [], {}
+    noticias, usadas, nomes, ditas = [], {}, [], []
     for posicao, item in enumerate(curtas):
         if len(noticias) == MAXIMO:
             break
         if usadas.get(item["fonte"], 0) >= POR_FONTE:
             continue
-        resumo, achadas = escrever(modelo, item, registro, 3 if posicao < 3 else 2)  # as três melhores ganham uma chance a mais
+        if any(nomes.count(n) >= POR_NOME for n in nomes_do_titulo(item)):
+            continue
+        resumo, achadas = escrever(modelo, item, registro, 3 if posicao < 3 else 2, ditas)  # as três melhores ganham uma chance a mais
         if not resumo:
             continue
+        nomes += nomes_do_titulo(item)
+        ditas += verificacao.frases_de(resumo["aconteceu"])
         usadas[item["fonte"]] = usadas.get(item["fonte"], 0) + 1
         provas.append({"titulo": item["titulo"], "link": item["link"], "frases": achadas})
         # Título, link, nome da fonte e data são copiados do feed. A IA não escreve nenhum deles.
