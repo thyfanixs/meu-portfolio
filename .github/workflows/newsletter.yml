@@ -1,13 +1,13 @@
-# Só roda pelo botão "Run workflow": o horário está desligado. Os passos que faltam estão em "Para ligar", em _newsletter/rotina/LEIA-ME.md.
+# Roda todo dia às 7h17 de Brasília e pelo botão "Run workflow". Só envia depois que Thyfani aprova. Para parar: veja _newsletter/rotina/LEIA-ME.md.
 # O nome deste arquivo importa: aprovacao.py procura por ele.
 name: Newsletter diária
 on:
   workflow_dispatch:
-  # Tire o # das três linhas para rodar todo dia. O DeepSeek cobra o dobro das 22h à 1h e das 3h às 7h
+  # O DeepSeek cobra o dobro das 22h à 1h e das 3h às 7h
   # (de segunda a sexta, pelo relógio UTC). Às 7h17 o preço já é o menor, mesmo se o GitHub atrasar.
-  # schedule:
-  #   - cron: "17 7 * * *"
-  #     timezone: "America/Sao_Paulo"
+  schedule:
+    - cron: "17 7 * * *"
+      timezone: "America/Sao_Paulo"
 permissions:
   contents: read
 # A edição de hoje derruba a de ontem que ficou sem resposta. Notícia velha não é enviada.

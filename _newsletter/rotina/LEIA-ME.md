@@ -1,6 +1,6 @@
 # Rotina da newsletter diária
 
-Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por código e monta a edição no visual de jornal. Roda no GitHub. Está desligada: não há horário ativo, chave cadastrada nem envio.
+Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por código e monta a edição no visual de jornal. Roda no GitHub. Roda todo dia às 7h17 e só envia depois que Thyfani aprova.
 
 ## O que acontece em cada rodada
 
@@ -114,16 +114,11 @@ Esta parte é de Thyfani. A chave funciona como uma senha: não mande em convers
 
 Se a chave vazar, apague no DeepSeek e crie outra.
 
-## Para ligar
+## Ligada desde 30/12/2026
 
-Tudo aqui depende de Thyfani, nesta ordem:
+Thyfani autorizou o horário das 7h17 no modo com aprovação. Os segredos `DEEPSEEK_API_KEY`, `BREVO_API_KEY`, `BREVO_LISTA_ID` e `AVISO_EMAIL` ficam em Settings > Secrets and variables > Actions. Nunca colar chave em conversa ou arquivo. O bloqueio de endereços desconhecidos do Brevo precisa continuar desligado, porque o endereço das máquinas do GitHub muda.
 
-Já feito em 30/12/2026: as imagens estão no site, a chave do DeepSeek está guardada, a etapa de aprovação `newsletter-aprovar` existe (só a conta dona aprova, só a partir da `main`) e o fluxo está em `.github/workflows/newsletter.yml`, sem horário.
-
-1. Criar uma chave de API no Brevo. Ela dá acesso à conta toda. O bloqueio de endereços desconhecidos do Brevo precisa ficar desligado, porque o endereço das máquinas do GitHub muda.
-2. No GitHub, em Settings > Secrets and variables > Actions, colar os segredos `BREVO_API_KEY`, `BREVO_LISTA_ID` (número da lista de quem confirmou o cadastro) e `AVISO_EMAIL` (e-mail que recebe os avisos). Nunca colar chave em conversa ou arquivo.
-3. Rodar uma vez pelo botão **Run workflow**, com o número de uma lista que só tenha e-mails próprios.
-4. Se der certo, trocar para a lista de verdade e autorizar o horário, tirando o `#` das três linhas do fluxo.
+Para parar: no GitHub, em Actions > Newsletter diária, abrir o menu de três pontos e escolher **Disable workflow**. Ou não aprovar: sem aprovação no mesmo dia, nada é enviado.
 
 ## GitHub
 
