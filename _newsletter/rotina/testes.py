@@ -41,7 +41,7 @@ def provas(**mudanca):
 
 class ModeloFalso:
     def __init__(self, resumo=BOM, revisao=None):
-        self.resumo, self.revisao, self.pedidos = resumo, revisao, 0
+        self.resumo, self.revisao, self.pedidos, self.notas = resumo, revisao, 0, {}
 
     def escolher(self, itens):
         return [3] * len(itens)
@@ -194,7 +194,7 @@ class Fluxo(unittest.TestCase):
     def test_sem_edicao_com_poucas_noticias_ou_reprovadas(self):
         self.assertIsNone(rotina.produzir(ModeloFalso(), self.itens(2), AGORA, [], []))
         self.assertIsNone(rotina.produzir(ModeloFalso(revisao=provas(situacao="nao_diz")), self.itens(6), AGORA, [], []))
-        modelo = ModeloFalso({**BOM, "aconteceu": BOM["aconteceu"] + " São 45 dias."})
+        modelo = ModeloFalso({"aconteceu": BOM["aconteceu"].replace("90", "45")})  # erro na abertura: não dá para cortar
         self.assertIsNone(rotina.produzir(modelo, self.itens(3), AGORA, [], []))
         self.assertEqual(modelo.pedidos, 9)  # as três melhores têm três tentativas
 
@@ -208,6 +208,35 @@ class Fluxo(unittest.TestCase):
         resumo, achadas = rotina.escrever(modelo, item(), registro)
         self.assertEqual((resumo, modelo.pedidos, modelo.leituras), (BOM, 1, [(3, False), (1, True)]))
         self.assertTrue(all(verificacao.prova_existe(p["prova"], item()) for p in achadas))
+
+    def test_corta_so_a_frase_ruim(self):
+        extra = "A empresa Acme fica em Marte desde 1999."
+        com_extra = {"aconteceu": BOM["aconteceu"] + " " + extra}
+        registro = []
+        resumo, achadas = rotina.escrever(ModeloFalso(com_extra), item(), registro)
+        self.assertEqual(resumo, BOM)
+        self.assertEqual(registro[0]["cortadas"], [extra])
+        self.assertEqual(len(achadas), 3)
+
+    def test_nao_corta_o_que_mudaria_a_noticia(self):
+        a, b, c, d = "A Acme mudou a regra.", "O prazo é de 90 dias.", "A regra vale em março.", "A assinatura custa 5 reais."
+        self.assertEqual(verificacao.cortar([a, b, c, d], {3}), [0, 1, 2])
+        self.assertIsNone(verificacao.cortar([a, b, c, d], {0}))
+        self.assertIsNone(verificacao.cortar([a, b, c], {2}))
+        self.assertIsNone(verificacao.cortar([a, b, c, "Segundo a Acme, o plano muda."], {3}))
+        self.assertIsNone(verificacao.cortar([a, b, c, "A Acme não confirmou o preço."], {3}))
+        # A frase seguinte começa com "Ela" e perderia o sentido: sai junto.
+        self.assertEqual(verificacao.cortar([a, b, c, d, "Ela vale para todos."], {3}), [0, 1, 2])
+
+    def test_quem_escreve_nao_ve_a_noticia(self):
+        mensagens = []
+        modelo = ia.IA({"preco": [0, 0]}, "x")
+        modelo.perguntar = lambda nome, mensagem, esquema, maximo: mensagens.append((nome, mensagem)) or {c: "nota" for c in esquema["properties"]}
+        modelo.resumir(item())
+        modelo.resumir(item(), ["erro"])
+        self.assertEqual([n for n, _ in mensagens], ["fatos", "resumo", "resumo"])
+        self.assertIn(TEXTO, mensagens[0][1])
+        self.assertNotIn("guardar conversas", mensagens[1][1])
 
     def test_a_prova_errada_duas_vezes_recusa(self):
         errada = provas(prova="Isto não está na notícia de jeito nenhum")

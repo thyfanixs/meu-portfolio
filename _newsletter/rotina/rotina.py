@@ -32,10 +32,22 @@ def escrever(modelo, item, registro, tentativas=2):
     """Tenta algumas vezes. Só volta um texto que passou em todas as conferências, com as provas."""
     correcao = None
     for tentativa in range(1, tentativas + 1):
-        resumo, provas = None, []
+        resumo, provas, cortadas = None, [], []
+
+        def sem_as_ruins(frases, ruins):
+            """Se dá para tirar só as frases reprovadas, tira. Devolve as posições que ficaram."""
+            fica = verificacao.cortar(frases, ruins) if ruins else None
+            if fica:
+                cortadas.extend(f for n, f in enumerate(frases) if n not in fica)
+                resumo["aconteceu"] = " ".join(frases[n] for n in fica)
+            return fica
+
         try:
             resumo = modelo.resumir(item, correcao)
             problemas = verificacao.conferir(resumo, item)
+            frases = verificacao.frases_de(resumo["aconteceu"])
+            if problemas and sem_as_ruins(frases, {n for n, f in enumerate(frases) if verificacao.conferir_frases(f, item)}):
+                problemas = verificacao.conferir(resumo, item)
             if not problemas:
                 provas = modelo.revisar(item, verificacao.frases_de(resumo["aconteceu"]))
                 ruins = verificacao.sem_prova(provas, item)
@@ -43,9 +55,13 @@ def escrever(modelo, item, registro, tentativas=2):
                     for n, nova in zip(ruins, modelo.revisar(item, [provas[n]["frase"] for n in ruins], True)):
                         provas[n] = nova
                 problemas = verificacao.conferir_revisao(provas, resumo, item)
+                fica = sem_as_ruins([p["frase"] for p in provas], {n for n, p in enumerate(provas) if verificacao.falha(p, item)})
+                if fica:
+                    provas = [provas[n] for n in fica]
+                    problemas = verificacao.conferir(resumo, item) + verificacao.conferir_revisao(provas, resumo, item)
         except (ValueError, KeyError, TypeError, IndexError) as erro:
             problemas = [f"resposta inválida ({type(erro).__name__})"]
-        registro.append({"titulo": item["titulo"], "fonte": item["fonte"], "tentativa": tentativa, "resumo": resumo, "problemas": problemas})
+        registro.append({"titulo": item["titulo"], "fonte": item["fonte"], "tentativa": tentativa, "resumo": resumo, "cortadas": cortadas, "problemas": problemas})
         if not problemas:
             return resumo, provas
         correcao = problemas
@@ -134,7 +150,7 @@ def principal():
     finally:  # o relatório sai mesmo quando algo falha
         relatorio = {"simulacao": op.simular, "modelo": modelo.config["modelo"], "segundos": round(time.time() - inicio), "pedidos": modelo.pedidos,
                      "tokens_lidos": modelo.entrada, "tokens_escritos": modelo.saida, "custo_em_dolar": round(modelo.custo(), 5),
-                     "avisos": avisos, "tentativas": registro, "provas": provas}
+                     "avisos": avisos, "anotacoes": modelo.notas, "tentativas": registro, "provas": provas}
         (pasta / f"{dia}.relatorio.json").write_text(json.dumps(relatorio, ensure_ascii=False, indent=2), encoding="utf-8")
     recusadas = [r for r in registro if r["problemas"]]
     print(f"{len(registro)} textos escritos, {len(recusadas)} recusados, {modelo.pedidos} pedidos à IA, US$ {modelo.custo():.4f}")

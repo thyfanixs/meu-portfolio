@@ -6,7 +6,7 @@ Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por códi
 
 1. **Coleta** (`coleta.py`): lê os feeds de `fontes.json` e guarda o que saiu nas últimas 30 horas. Tira propaganda, rumores, repetidas e o que já saiu em outro dia.
 2. **Escolha:** a IA dá nota de 0 a 3 para cada título. Só passa quem tira 2 ou 3.
-3. **Texto** (`ia.py`): a IA recebe uma notícia por vez e escreve só o que aconteceu. Não dá conselho nem opinião.
+3. **Texto** (`ia.py`): a IA lê uma notícia por vez, anota os fatos e escreve a partir das anotações. Não dá conselho nem opinião.
 4. **Conferência** (`verificacao.py`): descrita abaixo. As três notícias de maior nota têm três chances; as outras, duas. Se falhar em todas, a notícia sai da edição.
 5. **Montagem** (`montagem.py`): preenche `modelo.html`.
 6. **Rascunho e aviso** (`brevo.py`): cria o rascunho no Brevo e manda a edição só para Thyfani.
@@ -18,14 +18,18 @@ Com menos de três notícias aprovadas, nada é enviado e Thyfani recebe um avis
 
 Título, link, nome da fonte e data são copiados do feed. A IA não escreve nenhum deles. Por isso só fontes em português viram notícia; as estrangeiras servem para confirmar.
 
+A IA trabalha em duas etapas: primeiro lê a notícia e anota os fatos; depois escreve só com o título e as anotações, sem ver a notícia. Assim o texto não fica colado no original.
+
 O código recusa o texto quando:
 
 - um número, uma medida, um mês, um dia da semana ou uma quantidade como "metade" não está na fonte. "5 milhões" não vira "5 bilhões", nem "dias" vira "anos";
 - um nome próprio não está na fonte, ou um nome e um sobrenome não aparecem juntos nela;
 - algo entre aspas não está na fonte com as mesmas palavras;
-- há link, código, 16 palavras seguidas copiadas, frase sobre "o texto" em vez do fato, tamanho errado ou texto fora do português.
+- há link, código, 12 palavras seguidas copiadas, frase sobre "o texto" em vez do fato, tamanho errado ou texto fora do português.
 
 Depois, uma segunda chamada à IA aponta, para cada frase, o trecho da notícia que serve de prova. Quem decide é o código: o trecho precisa existir na fonte e conter os números da frase. Se a fonte diz "segundo fulano" ou "não", a frase precisa manter isso. Toda frase precisa de prova. Se só a prova estiver errada, a rotina pede a prova outra vez, sem mexer no texto.
+
+Quando uma frase é reprovada, o código tira só ela, desde que a abertura fique, sobrem pelo menos três frases e a frase retirada não traga uma ressalva ou negação. Fora disso, o texto inteiro é refeito ou a notícia sai.
 
 No fim, a edição pronta é comparada outra vez com os itens do feed, e a página só pode ter os links do modelo e os das notícias. As imagens também: só entram as do modelo e as ilustrações próprias.
 

@@ -25,6 +25,8 @@ def responder(corpo):
     if nome == "notas":
         return {campo: 3 for campo in corpo["response_format"]["json_schema"]["schema"]["properties"]}
     dado = next(d for d in DADOS if d["titulo"] in mensagem)
+    if nome == "fatos":
+        return {campo: dado["titulo"] if campo == "fato" else "" for campo in ia.CAMPOS}
     if nome == "resumo":
         segunda = "A versão anterior foi recusada" in mensagem
         r = dado["respostas"][-1 if segunda else 0]

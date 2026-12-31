@@ -7,10 +7,11 @@ from html import unescape
 
 from coleta import sem_acento
 
-LIMITES = {"aconteceu": (200, 1000)}
+LIMITES = {"aconteceu": (200, 800)}
+MENOS_FRASES = 3
 TITULO_MAXIMO = 140
 PERMITIDOS = {"ia", "brasil", "internet", "lgpd"}
-COPIA = 16  # palavras seguidas iguais às da fonte; com menos, um fato simples já parecia cópia
+COPIA = 12  # palavras seguidas iguais às da fonte
 
 SUSPEITO = re.compile(r"https?:|www\.|\S+@\S+\.\S+|[<>{}\[\]`*#|]|\b(system|prompt|assistant|ignore|ignorar as instru)", re.I)
 VAZIO = re.compile(r"como (uma )?(IA|intelig[êe]ncia artificial|modelo de linguagem),? (eu|n[ãa]o)|n[ãa]o (h[áa]|tenho) informa[çc][õo]es suficientes|\b(o texto|a not[íi]cia|a reportagem|a mat[ée]ria) (n[ãa]o )?(diz|fornecid|inform|indic|apont|mencion|traz|permit|detalh|cit|explic|esclarec|suger)", re.I)
@@ -31,7 +32,9 @@ RESSALVA = re.compile(r"\b(segundo|de acordo com|conforme|alega\w*|acusa\w*|inve
                       r"poderia\w*|poderao?|teria\w*|seria\w*|estaria\w*|haveria|rumor\w*|acredita\w*|sugere\w*|indica\w*|possivel\w*|provavel\w*|em testes?|testa\w*)\b")
 MANTEM_RESSALVA = re.compile(RESSALVA.pattern[:-3] + r"|para (o|a|os|as) \w+,|diz\w*|disse\w*|afirm\w*|inform\w*|declar\w*|relat\w*|apont\w*|pode\w*|deve\w*|plano\w*|teste\w*|previ\w*|alert\w*|contou|"
                              r"previs\w*|opini\w*|analise\w*|avali\w*|cogita\w*|estud\w*)\b")
-NEGACAO = re.compile(r"\b(nao|sem|nem|nenhum\w*|nunca|jamais|deix\w*|par(ou|ar|aram)|imped\w*|evit\w*|proib\w*|desativ\w*|desligad\w*|suspen\w*|ainda|encerr\w*|cancel\w*|recus\w*|neg(ou|a|am|aram))\b")
+# O núcleo muda o sentido da frase. Do outro lado vale também um sinônimo, como suspender e cortar.
+NEGACAO_FORTE = re.compile(r"\b(nao|sem|nem|nenhum\w*|nunca|jamais|deix\w*|par(ou|ar|aram) de|imped\w*|evit\w*|proib\w*|desativ\w*|desligad\w*|suspen\w*|encerr\w*|cancel\w*|recus\w*|neg(ou|a|am|aram))\b")
+NEGACAO = re.compile(r"\b(nao|sem|nem|nenhum\w*|nunca|jamais|deix\w*|par(ou|ar|aram)|imped\w*|evit\w*|proib\w*|desativ\w*|desligad\w*|suspen\w*|ainda|encerr\w*|cancel\w*|recus\w*|neg(ou|a|am|aram)|cort\w*|bloque\w*|interromp\w*|barr(ou|ar|aram)|remov\w*|retir\w*)\b")
 # Palavras comuns que podem abrir uma frase. Qualquer outra precisa estar na fonte: pode ser um nome inventado.
 COMECOS = set(sem_acento("""a o as os um uma uns umas ao aos à às de do da dos das em no na nos nas num numa por pelo pela pelos pelas para com sem sob sobre entre até desde
 após antes depois durante contra segundo conforme como quando onde enquanto porque pois se caso embora mas porém e ou nem também ainda já agora então assim isso isto esse essa
@@ -48,7 +51,8 @@ def frases_de(texto):
 
 def simples(texto):
     """Sem acento, em minúsculas e com os números por extenso trocados por algarismos."""
-    return re.sub(r"[a-z]+", lambda p: str(EXTENSO.get(p.group(), p.group())), sem_acento(texto))
+    texto = re.sub(r"\bum (?=(mil|milhao|bilhao|trilhao)\b)", "1 ", sem_acento(texto))
+    return re.sub(r"[a-z]+", lambda p: str(EXTENSO.get(p.group(), p.group())), texto)
 
 
 def valor(numero):
@@ -135,12 +139,22 @@ def conferir(resumo, item):
     if set(resumo) != set(LIMITES) or not all(isinstance(v, str) for v in resumo.values()):
         return ["resposta fora do formato pedido"]
     problemas = []
-    fonte = item["titulo"] + "\n" + item["texto"]
-    fonte_simples = simples(fonte)
     tudo = "\n".join(resumo.values())
     for campo, (menor, maior) in LIMITES.items():
         if not menor <= len(resumo[campo]) <= maior:
             problemas.append(f"{campo} com {len(resumo[campo])} caracteres; o certo é de {menor} a {maior}")
+    problemas += conferir_frases(tudo, item)
+    lista = re.findall(r"[\wÀ-ÿ]+", tudo.lower())
+    if sum(p in PORTUGUES for p in lista) < 0.15 * len(lista) or sum(p in INGLES for p in lista) > 0.04 * len(lista):
+        problemas.append("não parece português")
+    return problemas
+
+
+def conferir_frases(tudo, item):
+    """O que o código compara com a fonte, em uma frase ou no texto inteiro."""
+    problemas = []
+    fonte = item["titulo"] + "\n" + item["texto"]
+    fonte_simples = simples(fonte)
     if SUSPEITO.search(tudo):
         problemas.append("texto com link ou código")
     if VAZIO.search(tudo):
@@ -167,10 +181,25 @@ def conferir(resumo, item):
     copia = trecho_copiado(tudo, fonte)
     if copia:
         problemas.append(f"trecho copiado da fonte: {copia}")
-    lista = re.findall(r"[\wÀ-ÿ]+", tudo.lower())
-    if sum(p in PORTUGUES for p in lista) < 0.15 * len(lista) or sum(p in INGLES for p in lista) > 0.04 * len(lista):
-        problemas.append("não parece português")
     return problemas
+
+
+# Uma frase que começa assim depende da anterior e não pode ficar sozinha.
+DEPENDE = re.compile(r"(el[ea]s?|iss?to|isso|ess[ea]s?|est[ea]s?|aquel[ea]s?|mas|porem|contudo|entretanto|tambem|alem|ja|assim|por isso|com isso|o mesmo|a mesma|segundo el[ea]s?|seus?|suas?)\b")
+
+
+def cortar(frases, ruins):
+    """Tira as frases reprovadas e as que dependem delas. Devolve as posições que ficam, ou None se o corte
+    mudaria a notícia: sem a abertura, sem uma ressalva ou negação, ou com frases de menos."""
+    fica = []
+    for n, frase in enumerate(frases):
+        limpa = sem_acento(frase)
+        if n in ruins or (n and n - 1 not in fica and DEPENDE.match(limpa)):
+            if n == 0 or MANTEM_RESSALVA.search(limpa) or NEGACAO.search(limpa):
+                return None
+        else:
+            fica.append(n)
+    return fica if len(fica) >= MENOS_FRASES else None
 
 
 SEM_PROVA = "a prova apontada não está na fonte"
@@ -188,7 +217,7 @@ def falha(r, item):
         return SEM_NUMERO
     if RESSALVA.search(prova) and not MANTEM_RESSALVA.search(frase):
         return "a fonte atribui a alguém ou não dá como certo, e a frase dá"
-    if bool(NEGACAO.search(prova)) != bool(NEGACAO.search(frase)):
+    if (NEGACAO_FORTE.search(prova) and not NEGACAO.search(frase)) or (NEGACAO_FORTE.search(frase) and not NEGACAO.search(prova)):
         return "uma nega e a outra não"
     return None
 

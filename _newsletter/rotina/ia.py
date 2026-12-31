@@ -24,9 +24,23 @@ Regras:
 - Frases simples, na ordem direta. Explique termos técnicos. Sem frase de efeito, sem pergunta, sem exagero.
 - Não escreva links, e-mails nem símbolos de formatação."""
 
-PEDIDO = """Responda em JSON com um campo:
-- aconteceu: de 4 a 6 frases curtas, entre 350 e 850 caracteres, contando só a notícia: quem fez o quê, quando, os números, o contexto e, se a fonte disser, o que ainda não se sabe.
-Não dê conselho, lição nem opinião. Não fale sobre "o texto" ou "a notícia". Se faltar informação, escreva menos."""
+# Quem escreve não vê a notícia, só as anotações. Assim o texto não sai colado na fonte.
+CAMPOS = ("fato", "quem", "quando", "numeros", "contexto", "quem_disse", "nao_se_sabe")
+ANOTAR = """Leia a notícia e faça anotações em JSON. São notas soltas, de poucas palavras, não frases da notícia:
+- fato: o que aconteceu, em até 20 palavras.
+- quem: empresas e pessoas envolvidas, com o cargo se a notícia disser.
+- quando: só datas escritas na notícia.
+- numeros: até 3 números importantes, cada um com a unidade e o que ele mede.
+- contexto: até 2 fatos que ajudam a entender, em até 30 palavras.
+- quem_disse: o que é afirmação, suspeita, plano ou teste, e de quem.
+- nao_se_sabe: o que a notícia diz que não foi confirmado ou informado.
+Deixe o campo vazio quando a notícia não trouxer a informação."""
+
+PEDIDO = """Escreva a notícia a partir das anotações abaixo. Responda em JSON com um campo:
+- aconteceu: de 3 a 5 frases, com 300 a 600 caracteres no total. Cada frase tem um fato só e no máximo 22 palavras.
+Comece pelo fato principal, dizendo quem fez o quê. Repita o nome da empresa ou da pessoa em vez de começar a frase com ele, ela ou isso.
+Não precisa usar todas as anotações: escolha as mais importantes, mas sempre conte o que é suspeita ou não foi confirmado.
+Não dê conselho, lição nem opinião. Não fale sobre "o texto", "a notícia" ou "as anotações"."""
 
 
 def formato(**campos):
@@ -52,6 +66,7 @@ class IA:
     def __init__(self, config, chave):
         self.config, self.chave = config, chave
         self.entrada = self.saida = self.pedidos = 0
+        self.notas = {}
 
     def custo(self):
         """Em dólares, pela tabela de ia.json."""
@@ -80,9 +95,18 @@ class IA:
             raise ValueError("a IA respondeu fora do formato")
         return resposta
 
+    def anotar(self, item):
+        """Primeira leitura: só os fatos, em notas curtas. Vale para todas as tentativas da mesma notícia."""
+        if item["link"] not in self.notas:
+            marca = f"NOTICIA-{secrets.token_hex(6)}"
+            mensagem = f"{ANOTAR}\n\n{marca}\nTítulo: {item['titulo']}\n\n{item['texto']}\n{marca}"
+            self.notas[item["link"]] = self.perguntar("fatos", mensagem, formato(**{c: {"type": "string"} for c in CAMPOS}), 900)
+        return self.notas[item["link"]]
+
     def resumir(self, item, correcao=None):
-        marca = f"NOTICIA-{secrets.token_hex(6)}"
-        mensagem = f"{PEDIDO}\n\n{marca}\nTítulo: {item['titulo']}\n\n{item['texto']}\n{marca}"
+        notas = "\n".join(f"{campo}: {nota}" for campo, nota in self.anotar(item).items() if nota.strip())
+        marca = f"NOTAS-{secrets.token_hex(6)}"
+        mensagem = f"{PEDIDO}\n\n{marca}\nTítulo: {item['titulo']}\n{notas}\n{marca}"
         if correcao:
             mensagem += "\n\nA versão anterior foi recusada. Corrija: " + "; ".join(correcao)
         resumo = self.perguntar("resumo", mensagem, formato(aconteceu={"type": "string"}), 900)
