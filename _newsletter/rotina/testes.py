@@ -228,6 +228,19 @@ class Fluxo(unittest.TestCase):
         # A frase seguinte começa com "Ela" e perderia o sentido: sai junto.
         self.assertEqual(verificacao.cortar([a, b, c, d, "Ela vale para todos."], {3}), [0, 1, 2])
 
+    def test_data_de_publicacao_nao_vira_data_do_fato(self):
+        fonte = ("A Acme reuniu sete lideranças para discutir tendências de trabalho. O material foi publicado no site da Acme em 16 de dezembro. "
+                 "A função foi descoberta pelo portal Beta nesta terça-feira (29), durante uma análise do código.")
+        errada = verificacao.data_de_outro_fato
+        self.assertTrue(errada("A Acme reuniu sete lideranças em 16 de dezembro para discutir tendências de trabalho.", fonte))
+        self.assertIsNone(errada("O material foi publicado pela Acme em 16 de dezembro.", fonte))
+        self.assertIsNone(errada("O portal Beta descobriu a função na terça-feira (29) ao analisar o código.", fonte))
+
+    def test_corte_nao_deixa_nome_sem_apresentacao(self):
+        frases = ["Um juiz negou o pedido contra a Meta.", "O juiz William Orrick decidiu em Oakland.", "A ação é de julho.", "A Meta tem 8 mil pessoas.", "Orrick falou em prova fraca."]
+        self.assertIsNone(verificacao.cortar(frases, {1}))
+        self.assertEqual(verificacao.cortar(frases[:4], {1}), [0, 2, 3])
+
     def test_quem_escreve_nao_ve_a_noticia(self):
         mensagens = []
         modelo = ia.IA({"preco": [0, 0]}, "x")

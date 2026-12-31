@@ -25,11 +25,12 @@ O código recusa o texto quando:
 - um número, uma medida, um mês, um dia da semana ou uma quantidade como "metade" não está na fonte. "5 milhões" não vira "5 bilhões", nem "dias" vira "anos";
 - um nome próprio não está na fonte, ou um nome e um sobrenome não aparecem juntos nela;
 - algo entre aspas não está na fonte com as mesmas palavras;
+- uma data aparece na fonte só em uma frase sobre outro fato, como a data de publicação de um material;
 - há link, código, 12 palavras seguidas copiadas, frase sobre "o texto" em vez do fato, tamanho errado ou texto fora do português.
 
 Depois, uma segunda chamada à IA aponta, para cada frase, o trecho da notícia que serve de prova. Quem decide é o código: o trecho precisa existir na fonte e conter os números da frase. Se a fonte diz "segundo fulano" ou "não", a frase precisa manter isso. Toda frase precisa de prova. Se só a prova estiver errada, a rotina pede a prova outra vez, sem mexer no texto.
 
-Quando uma frase é reprovada, o código tira só ela, desde que a abertura fique, sobrem pelo menos três frases e a frase retirada não traga uma ressalva ou negação. Fora disso, o texto inteiro é refeito ou a notícia sai.
+Quando uma frase é reprovada, o código tira só ela, desde que a abertura fique, sobrem pelo menos três frases, nenhum nome fique sem apresentação e a frase retirada não traga uma ressalva ou negação. Fora disso, o texto inteiro é refeito ou a notícia sai.
 
 No fim, a edição pronta é comparada outra vez com os itens do feed, e a página só pode ter os links do modelo e os das notícias. As imagens também: só entram as do modelo e as ilustrações próprias.
 

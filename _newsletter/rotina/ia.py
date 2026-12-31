@@ -29,7 +29,7 @@ CAMPOS = ("fato", "quem", "quando", "numeros", "contexto", "quem_disse", "nao_se
 ANOTAR = """Leia a notícia e faça anotações em JSON. São notas soltas, de poucas palavras, não frases da notícia:
 - fato: o que aconteceu, em até 20 palavras.
 - quem: empresas e pessoas envolvidas, com o cargo se a notícia disser.
-- quando: só datas escritas na notícia.
+- quando: só datas escritas na notícia, cada uma com o fato a que ela se refere. Data de publicação de um material não é a data do fato.
 - numeros: até 3 números importantes, cada um com a unidade e o que ele mede.
 - contexto: até 2 fatos que ajudam a entender, em até 30 palavras.
 - quem_disse: o que é afirmação, suspeita, plano ou teste, e de quem.
@@ -39,6 +39,7 @@ Deixe o campo vazio quando a notícia não trouxer a informação."""
 PEDIDO = """Escreva a notícia a partir das anotações abaixo. Responda em JSON com um campo:
 - aconteceu: de 3 a 5 frases, com 300 a 600 caracteres no total. Cada frase tem um fato só e no máximo 22 palavras.
 Comece pelo fato principal, dizendo quem fez o quê. Repita o nome da empresa ou da pessoa em vez de começar a frase com ele, ela ou isso.
+Na primeira vez que citar uma pessoa, diga quem ela é. Para o que falta saber, diga quem não informou ou não confirmou.
 Não precisa usar todas as anotações: escolha as mais importantes, mas sempre conte o que é suspeita ou não foi confirmado.
 Não dê conselho, lição nem opinião. Não fale sobre "o texto", "a notícia" ou "as anotações"."""
 
@@ -122,7 +123,7 @@ class IA:
             "revisao",
             aviso + "Confira cada frase com a notícia e responda em JSON. Em 'prova', copie da notícia, letra por letra, um trecho seguido de até 40 palavras que trata do mesmo fato, "
             "incluindo os números da frase e quem disse. Se precisar de dois trechos, separe com reticências. Em 'situacao', escreva confirma só se o trecho diz a mesma coisa com o mesmo grau de certeza; "
-            "contradiz se diz o contrário ou se a frase dá como certo o que a notícia trata como suspeita, plano ou opinião; "
+            "contradiz se diz o contrário, se a frase liga uma data, um número ou uma pessoa a outro fato, ou se dá como certo o que a notícia trata como suspeita, plano ou opinião; "
             "nao_diz se a notícia não traz a informação ou se a frase é conselho.\n\n"
             f"Frases:\n{lista}\n\n{marca}\n{item['titulo']}\n\n{item['texto']}\n{marca}",
             formato(**{f"f{n}": analise for n in range(1, len(frases) + 1)}), 2000)
@@ -136,7 +137,7 @@ class IA:
         resposta = self.perguntar(
             "notas",
             "Dê uma nota de 0 a 3 para cada notícia e responda em JSON: 3 se muda algo agora para quem usa ferramentas de IA no trabalho (privacidade, segurança, lei, "
-            "recurso novo em programa comum); 2 se é um fato importante do mercado de IA; 1 se é curiosidade ou opinião; 0 se não é sobre IA, "
+            "recurso novo em programa comum); 2 se é um fato importante do mercado de IA; 1 se é curiosidade, opinião, previsão ou material de divulgação de uma empresa; 0 se não é sobre IA, "
             f"é propaganda ou lista, ou trata de jogos, placa de vídeo ou lançamento de aparelho.\n\n{marca}\n{lista}\n{marca}", esquema, 300)
         return [resposta[f"n{n}"] for n in range(1, len(itens) + 1)]
 

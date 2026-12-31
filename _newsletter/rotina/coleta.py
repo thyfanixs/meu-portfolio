@@ -33,6 +33,7 @@ TRABALHO = re.compile(
 ASSUNTOS = [
     ("Segurança", r"hacker|invas|invad|golpe|vulnerab|ataque|cibern"),
     ("Privacidade", r"privacidade|coletava|coleta de dados|dados pessoais|LGPD"),
+    ("Trabalho", r"demiss|demit|funcion[áa]ri|\bemprego|\bsal[áa]rio|sindicato|carteira assinada"),
     ("Lei", r"projeto de lei|\blei\b|regulament|Congresso|Senado|C[âa]mara dos|tribunal|Justi[çc]a"),
     ("Pesquisa", r"estudo|pesquisador|cientista"),
     ("Ferramentas", r"ChatGPT|Gemini|Claude|Copilot|recurso|ferramenta|aplicativo|\bapps?\b"),

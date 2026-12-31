@@ -88,6 +88,8 @@ def contem(trecho, fonte):
 
 def nomes_de_fora(texto, fonte):
     """Nomes próprios que a fonte não traz, em qualquer posição da frase."""
+    if "estados unidos" in sem_acento(fonte):
+        fonte += " EUA"
     na_fonte = palavras(fonte)
     com_maiuscula = {sem_acento(p) for p in re.findall(r"\w+", fonte) if p != p.lower()} | PERMITIDOS
     pares = set(zip(na_fonte, na_fonte[1:]))
@@ -181,7 +183,30 @@ def conferir_frases(tudo, item):
     copia = trecho_copiado(tudo, fonte)
     if copia:
         problemas.append(f"trecho copiado da fonte: {copia}")
+    for frase in frases_de(tudo):
+        if data := data_de_outro_fato(frase, fonte):
+            problemas.append(f"a data {data} é de outro fato na fonte: {frase}")
     return problemas
+
+
+MES = "janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro"
+DATA = re.compile(rf"\b(\d{{1,2}})o? de ({MES})\b|\((\d{{1,2}})(?:/\d{{1,2}})?\)")
+GRUDADAS = re.compile(r"\bnao[- ](identificad|autorizad)\w*")  # aqui o "não" faz parte do nome, não nega o fato
+
+
+def data_de_outro_fato(frase, fonte):
+    """A data precisa aparecer na fonte em uma frase sobre o mesmo assunto. A data em que um material
+    foi publicado não pode virar a data do que ele conta."""
+    def raizes(t):
+        return {p[:5] for p in palavras(DATA.sub(" ", sem_acento(t))) if len(p) > 3 and not p.isdigit()}
+    assunto = raizes(frase)
+    for achado in DATA.finditer(sem_acento(frase)):
+        dia, mes, solto = achado.groups()
+        alvo = rf"\b{dia}o?( (de|e|a) \d{{1,2}})? de {mes}\b|\b{dia} (e|a) \d{{1,2}} de {mes}\b" if mes else rf"\({solto}(/\d{{1,2}})?\)"
+        perto = [f for f in frases_de(fonte) if re.search(alvo, sem_acento(f))]
+        if not any(len(assunto & raizes(f)) >= 0.4 * len(assunto) for f in perto):
+            return achado.group()
+    return None
 
 
 # Uma frase que começa assim depende da anterior e não pode ficar sozinha.
@@ -199,6 +224,14 @@ def cortar(frases, ruins):
                 return None
         else:
             fica.append(n)
+    # Um nome apresentado na frase que saiu ficaria solto: "Orrick afirmou", sem dizer que ele é o juiz.
+    def nomes(posicoes):
+        return {p for n in posicoes for p in re.findall(r"(?<=\s)[A-ZÀ-Ý]\w+|^[A-ZÀ-Ý]\w+", frases[n]) if sem_acento(p) not in COMECOS}
+    saiu = [n for n in range(len(frases)) if n not in fica]
+    for n in fica:
+        antes = [m for m in saiu if m < n]
+        if nomes([n]) & nomes(antes) - nomes([m for m in fica if m < min(antes, default=0)]):
+            return None
     return fica if len(fica) >= MENOS_FRASES else None
 
 
@@ -208,7 +241,7 @@ SEM_NUMERO = "o número da frase não está no trecho que serve de prova"
 
 def falha(r, item):
     """O que há de errado com uma frase e a prova dela. None quer dizer que passou."""
-    frase, prova = sem_acento(r["frase"]), sem_acento(r["prova"])
+    frase, prova = (GRUDADAS.sub(" ", sem_acento(r[c])) for c in ("frase", "prova"))
     if r["situacao"] != "confirma":
         return "a fonte não confirma"
     if not prova_existe(r["prova"], item):
