@@ -54,7 +54,7 @@ QUADROS = {
 QUADRO = """Responda em JSON com dois campos:
 - titulo: até 65 caracteres, sem ponto no fim, dizendo o fato ou a ação principal. Maiúscula só na primeira letra e em nomes.
 - texto: 2 a 4 frases curtas, com 180 a 420 caracteres no total. Cada frase tem um fato só. Não repita o título.
-Use palavras comuns. Escreva pedido ou comando em vez de prompt, e explique qualquer termo técnico que sobrar com o que a página diz. Mantenha cerca de, mais de, até e pelo menos junto dos números.
+Use palavras comuns. Escreva pedido ou comando em vez de prompt, e explique qualquer termo técnico que sobrar com o que a página diz. Mantenha cerca de, mais de, até e pelo menos junto dos números. Se a página dá mais de um motivo para um fato, conte todos ou deixe o fato de fora.
 Não escreva "a página", "o texto" nem "o artigo"."""
 
 
