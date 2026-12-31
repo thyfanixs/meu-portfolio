@@ -172,8 +172,11 @@ class Verificacao(unittest.TestCase):
         self.assertTrue(verificacao.conferir_edicao(certa, itens, 3, rotina.data_curta))
         modelo = montagem.MODELO.read_text(encoding="utf-8")
         pagina = montagem.montar(edicao(3))
-        self.assertEqual(verificacao.conferir_pagina(pagina, modelo, edicao(3)), [])
-        self.assertTrue(verificacao.conferir_pagina(pagina + '<a href="https://mal.com">', modelo, edicao(3)))
+        confere = lambda extra="": " ".join(verificacao.conferir_pagina(pagina + extra, modelo, edicao(3), montagem.imagens()))
+        self.assertEqual(confere(), "")
+        self.assertIn("link", confere('<a href="https://mal.com">'))
+        for extra in ('<img src="https://exemplo.com/foto.jpg">', "<img src='https://thyfani.com.br/assets/outra.png'>", '<td style="background:url(https://mal.com/x.png)">', '<img src="https://thyfani.com.br.mal.com/assets/newsletter-geral.png">'):
+            self.assertIn("imagem", confere(extra), extra)
 
     def test_tira_o_resumo_pronto_do_veiculo(self):
         self.assertEqual(coleta.limpar("<p>Resumo IA</p><p>Frase pronta.</p><p>Gerado com IA e revisado pela redação</p><p>Reportagem.</p>"), "Reportagem.")
@@ -222,6 +225,20 @@ class Pagina(unittest.TestCase):
             self.assertEqual(pagina.count("<table"), pagina.count("</table>"))
         with self.assertRaises(ValueError):
             montagem.link("javascript:alert(1)")
+
+
+class Ilustracoes(unittest.TestCase):
+    def test_uma_imagem_leve_na_manchete_com_reserva(self):
+        for assunto, arquivo in (("Privacidade", "privacidade"), ("Assunto novo", "geral")):
+            e = edicao(4)
+            for n in e["noticias"]:
+                n["assunto"] = assunto
+            pagina = montagem.montar(e)
+            self.assertEqual(sum(pagina.count(u) for u in montagem.imagens()), 1)
+            self.assertRegex(pagina, rf'<img src="https://thyfani.com.br/assets/newsletter-{arquivo}.png" width="680" alt="Ilustração [^"]+"')
+        for endereco in montagem.imagens():
+            arquivo = montagem.MODELO.parent.parent / "assets" / endereco.rsplit("/", 1)[1]
+            self.assertLess(arquivo.stat().st_size, 100_000, arquivo.name)
 
 
 class Fornecedor(unittest.TestCase):

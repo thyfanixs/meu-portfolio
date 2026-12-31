@@ -90,7 +90,7 @@ def fechar(modelo, lista, agora, registro, provas):
         return None, None
     pagina = montagem.montar(edicao)
     problemas = verificacao.conferir_edicao(edicao, lista, MINIMO, data_curta)
-    problemas += verificacao.conferir_pagina(pagina, montagem.MODELO.read_text(encoding="utf-8"), edicao)
+    problemas += verificacao.conferir_pagina(pagina, montagem.MODELO.read_text(encoding="utf-8"), edicao, montagem.imagens())
     if problemas:
         raise rede.Falha("a conferência final recusou a edição: " + "; ".join(problemas))
     return edicao, pagina

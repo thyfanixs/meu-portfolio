@@ -27,7 +27,7 @@ O código recusa o texto quando:
 
 Depois, uma segunda chamada à IA aponta, para cada frase, o trecho da notícia que serve de prova. Quem decide é o código: o trecho precisa existir na fonte e conter os números da frase. Se a fonte diz "segundo fulano" ou "não", a frase precisa manter isso. Toda frase precisa de prova. Se só a prova estiver errada, a rotina pede a prova outra vez, sem mexer no texto.
 
-No fim, a edição pronta é comparada outra vez com os itens do feed, e a página só pode ter os links do modelo e os das notícias.
+No fim, a edição pronta é comparada outra vez com os itens do feed, e a página só pode ter os links do modelo e os das notícias. As imagens também: só entram as do modelo e as ilustrações próprias.
 
 **Isso reduz muito o risco, mas não garante erro zero.** Ainda podem passar:
 
@@ -36,6 +36,16 @@ No fim, a edição pronta é comparada outra vez com os itens do feed, e a pági
 - detalhe importante que ficou de fora.
 
 O texto dos feeds é tratado como material de leitura. A IA não abre páginas nem tem acesso ao Brevo, então uma ordem escondida em uma notícia só alcançaria o texto daquela notícia.
+
+## Ilustrações
+
+A manchete leva um desenho próprio, escolhido por código pelo assunto da notícia. Hoje existem dois: privacidade e um geral, que serve para todos os outros assuntos. As fotos dos sites de notícia não são usadas, porque têm direitos autorais. Com as imagens bloqueadas, aparece uma descrição no lugar.
+
+Os desenhos estão em `_newsletter/ilustracoes/desenho.html`. Para criar outro, acrescente o desenho ali, gere o PNG e inclua o assunto em `ILUSTRACOES`, em `montagem.py`:
+
+```bash
+python3 _newsletter/ilustracoes/gerar.py privacidade geral
+```
 
 ## Os dois modos
 
@@ -103,7 +113,7 @@ Se a chave vazar, apague no DeepSeek e crie outra.
 
 Tudo aqui depende de Thyfani, nesta ordem:
 
-1. Publicar as imagens `newsletter-jornal.png` e `newsletter-quadradinhos.png` com o site.
+1. Publicar com o site as imagens `newsletter-*.png` de `assets/`: o topo, os quadradinhos e as ilustrações.
 2. Criar a chave do DeepSeek e guardar no segredo `DEEPSEEK_API_KEY`, como explicado acima.
 3. Criar uma chave de API no Brevo. Ela dá acesso à conta toda. O bloqueio de endereços desconhecidos do Brevo precisa ficar desligado, porque o endereço das máquinas do GitHub muda.
 4. No GitHub, em Settings > Secrets and variables > Actions, colar também os segredos `BREVO_API_KEY`, `BREVO_LISTA_ID` (número da lista de quem confirmou o cadastro) e `AVISO_EMAIL` (e-mail que recebe os avisos). Nunca colar chave em conversa ou arquivo.

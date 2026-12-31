@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><title>Ilustrações da newsletter</title>
+<body style="margin:0;background:#0a0a0f"><canvas id="c" width="1200" height="500" style="display:block"></canvas>
+<script>
+// Desenho próprio, em traço de gravura de jornal antigo: a luz vira linha mais grossa ou mais fina.
+const c = document.getElementById('c').getContext('2d'), VERDE = '#00f5a0', FUNDO = '#0a0a0f', L = 1200, A = 500;
+const limita = v => Math.max(0, Math.min(1, v));
+function fundo() {
+  c.fillStyle = FUNDO; c.fillRect(0, 0, L, A);
+  c.strokeStyle = '#15382f'; c.lineWidth = 2;
+  for (let x = 20; x < L; x += 80) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, A); c.stroke(); }
+  for (let y = 10; y < A; y += 80) { c.beginPath(); c.moveTo(0, y); c.lineTo(L, y); c.stroke(); }
+}
+function gravar(forma, luz, angulo = 0, passo = 8, contorno = 5) {
+  c.save(); c.fillStyle = FUNDO; c.fill(forma); c.save(); c.clip(forma); c.fillStyle = VERDE;
+  const co = Math.cos(angulo), se = Math.sin(angulo), R = 1300;
+  for (let v = -R; v < R; v += passo) {
+    const cima = [], baixo = [];
+    for (let u = -R; u <= R; u += 6) {
+      const x = u * co - v * se + L / 2, y = u * se + v * co + A / 2;
+      const e = limita(luz(x, y)) * passo * .5;
+      cima.push([x + se * e, y - co * e]); baixo.push([x - se * e, y + co * e]);
+    }
+    c.beginPath(); cima.concat(baixo.reverse()).forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.fill();
+  }
+  c.restore();
+  if (contorno) { c.strokeStyle = VERDE; c.lineWidth = contorno; c.lineJoin = 'round'; c.stroke(forma); }
+  c.restore();
+}
+const caixa = (x, y, w, h, r = 0) => { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; };
+const poli = (...p) => { const f = new Path2D(); p.forEach(([x, y], i) => i ? f.lineTo(x, y) : f.moveTo(x, y)); f.closePath(); return f; };
+const roda = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, 7); return p; };
+
+const DESENHOS = {
+  // Computador com fechadura na tela; a lupa mostra uma impressão digital.
+  privacidade() {
+    gravar(poli([60, 452], [1140, 452], [1190, 500], [10, 500]), (x, y) => .12 + .3 * (1 - Math.abs(x - 560) / 600), 0, 8, 4);
+    gravar(poli([430, 372], [590, 372], [612, 438], [408, 438]), x => .75 - (x - 410) / 300, Math.PI / 2, 7);
+    gravar(caixa(340, 434, 340, 24, 10), x => .8 - (x - 340) / 500, 0, 6);
+    gravar(caixa(210, 44, 600, 332, 18), (x, y) => .62 - (x - 210) / 1400, Math.PI / 2, 7);
+    gravar(caixa(236, 70, 548, 280, 6), (x, y) => .62 - Math.hypot(x - 430, (y - 205) * 1.2) / 420, -.5, 9, 4);
+    const f = new Path2D(); f.arc(430, 175, 44, Math.PI * .68, Math.PI * .32); f.lineTo(474, 296); f.lineTo(386, 296); f.closePath();
+    c.fillStyle = FUNDO; c.fill(f); c.strokeStyle = VERDE; c.lineWidth = 6; c.stroke(f);
+    c.save(); c.translate(790, 235); c.rotate(.82);
+    gravar(caixa(146, -21, 60, 42, 4), (x, y) => .5, 0, 6);
+    gravar(caixa(200, -30, 190, 60, 26), (x, y) => .85 - (y + 30) / 75, 0, 7);
+    c.restore();
+    gravar(roda(790, 235, 158), (x, y) => .9 - (x + y - 800) / 420, .8, 7);
+    c.fillStyle = FUNDO; c.fill(roda(790, 235, 130)); c.strokeStyle = VERDE; c.lineWidth = 5; c.stroke(roda(790, 235, 130));
+    c.save(); c.clip(roda(790, 235, 124)); c.lineCap = 'round'; c.lineWidth = 8;
+    for (let n = 0; n < 7; n++) {
+      const r = 12 + n * 17; c.setLineDash(n % 3 == 1 ? [r * 1.5, 16] : n % 3 == 2 ? [r * 2.4, 20, r, 14] : []);
+      c.beginPath(); c.ellipse(790, 240, r * .82, r, 0, Math.PI * .98, Math.PI * 2.02); c.lineTo(790 + r * .82 - n, 262 + n * 13); c.stroke();
+      c.beginPath(); c.moveTo(790 - r * .82, 240); c.quadraticCurveTo(790 - r * .84, 270 + n * 8, 790 - r * .6, 290 + n * 12); c.stroke();
+    }
+    c.restore();
+  },
+  // Jornal aberto; os quadradinhos se soltam da página.
+  geral() {
+    gravar(poli([60, 440], [1140, 440], [1190, 500], [10, 500]), x => .12 + .3 * (1 - Math.abs(x - 600) / 600), 0, 8, 4);
+    gravar(poli([210, 150], [600, 190], [600, 462], [170, 420]), x => .1 + Math.pow((x - 170) / 440, 3) * .5, Math.PI / 2, 9);
+    gravar(poli([990, 150], [600, 190], [600, 462], [1030, 420]), x => .5 - (x - 600) / 700, Math.PI / 2, 9);
+    c.fillStyle = VERDE;
+    const pagina = (lado) => {
+      const p = (u, v) => { const x = lado < 0 ? 600 - 400 * u : 600 + 400 * u; return [x, 190 - 38 * u + v * 256]; };
+      const bloco = (u1, v1, u2, v2) => { const f = poli(p(u1, v1), p(u2, v1), p(u2, v2), p(u1, v2)); c.fillStyle = FUNDO; c.lineWidth = 14; c.strokeStyle = FUNDO; c.stroke(f); c.fill(f); return f; };
+      const cheio = (...a) => { const f = bloco(...a); c.fillStyle = VERDE; c.fill(f); };
+      cheio(.1, .12, .88, .22);
+      if (lado < 0) { gravar(bloco(.1, .32, .48, .84), (x, y) => .75 - (y - 260) / 260, -.6, 7, 4); for (let i = 0; i < 6; i++) cheio(.56, .33 + i * .09, i == 5 ? .74 : .88, .365 + i * .09); }
+      else for (const [a, b] of [[.1, .32], [.39, .61], [.68, .88]]) for (let i = 0; i < 6; i++) cheio(a, .33 + i * .09, i == 5 ? (a + b) / 2 : b, .365 + i * .09);
+    };
+    pagina(-1); pagina(1);
+    for (const [x, y, t, l] of [[575, 118, 50, .9], [655, 70, 42, .6], [505, 62, 34, .45], [735, 112, 34, .75], [600, 26, 26, .35], [815, 52, 28, .4], [425, 100, 26, .6], [880, 98, 18, .5], [350, 48, 18, .35]])
+      gravar(caixa(x, y, t, t), (a, b) => l * (1.1 - (b - y) / t * .5), -.6, 6, 4);
+  }
+};
+fundo(); DESENHOS[location.hash.slice(1) || 'geral']();
+</script>

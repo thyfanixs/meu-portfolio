@@ -222,9 +222,12 @@ def conferir_edicao(edicao, itens, minimo, data_curta):
     return problemas
 
 
-def conferir_pagina(pagina, modelo, edicao):
-    """A página pronta só pode ter os links do modelo e os do feed."""
-    def links(t):
-        return {unquote(unescape(u)) for u in re.findall(r'(?:href|src|background)="([^"]*)"', t)}
-    sobra = links(pagina) - links(modelo) - {unquote(f["link"]) for n in edicao["noticias"] for f in n["fontes"]}
-    return [f"link desconhecido na página: {u}" for u in sorted(sobra)]
+def conferir_pagina(pagina, modelo, edicao, imagens):
+    """A página pronta só pode ter os links do modelo e os do feed, e as imagens do modelo e as nossas ilustrações."""
+    def achar(padrao, texto):
+        return {unquote(unescape(u)).strip() for u in re.findall(padrao, texto, re.I)}
+    href = r"""href\s*=\s*["']([^"']*)"""
+    figura = r"""(?:(?:src|srcset|background|poster)\s*=\s*["']|url\(\s*["']?)([^"')]*)"""
+    links = achar(href, pagina) - achar(href, modelo) - {unquote(f["link"]) for n in edicao["noticias"] for f in n["fontes"]}
+    figuras = achar(figura, pagina) - achar(figura, modelo) - imagens
+    return [f"link desconhecido na página: {u}" for u in sorted(links)] + [f"imagem desconhecida na página: {u}" for u in sorted(figuras)]

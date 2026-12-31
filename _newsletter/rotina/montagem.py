@@ -17,6 +17,12 @@ COMECO, FIM = "<!-- texto: começo -->", "<!-- texto: fim -->"
 SERIFA = "font-family:Georgia,'Times New Roman',serif"
 TITULO = "font-family:Syne,'Arial Black',Arial,sans-serif;font-weight:800"
 LINHA = "1px solid #2f6f5b"
+SITE = "https://thyfani.com.br/assets/"
+# Ilustrações próprias (veja _newsletter/ilustracoes). Assunto sem desenho usa a geral.
+GERAL = ("newsletter-geral.png", "Ilustração de um jornal aberto, com quadradinhos subindo da página")
+ILUSTRACOES = {
+    "Privacidade": ("newsletter-privacidade.png", "Ilustração de um computador com uma fechadura na tela e uma lupa sobre uma impressão digital"),
+}
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 DIAS = "Segunda-feira Terça-feira Quarta-feira Quinta-feira Sexta-feira Sábado Domingo".split()
 
@@ -47,6 +53,17 @@ def fontes(item):
     )
 
 
+def ilustracao(item):
+    arquivo, descricao = ILUSTRACOES.get(item.get("assunto"), GERAL)
+    # O texto alternativo tem cor e tamanho próprios, para ficar bom quando o e-mail bloqueia imagens.
+    return (f'<img src="{SITE}{arquivo}" width="680" alt="{seguro(descricao)}" style="display:block;width:100%;max-width:680px;height:auto;margin:0 0 18px;border:{LINHA};box-sizing:border-box;'
+            f'{SERIFA};font-style:italic;font-size:14px;line-height:20px;color:#a9a9c2">')
+
+
+def imagens():
+    return {SITE + arquivo for arquivo, _ in (GERAL, *ILUSTRACOES.values())}
+
+
 def noticia(item, manchete=False):
     """Uma notícia. A manchete é maior e começa com letra capitular, como em jornal."""
     letra, entrelinha = (18, 28) if manchete else (16, 25)
@@ -64,6 +81,7 @@ def noticia(item, manchete=False):
             f'<span style="color:#00f5a0;font-style:normal">&#9632;</span> {seguro(item["assunto"])}</p>')
     linhas += [
         f'<h2{" class=" + chr(34) + "manchete" + chr(34) if manchete else ""} style="margin:0 0 14px;{TITULO};{titulo};word-wrap:break-word;overflow-wrap:break-word">{seguro(item["titulo"])}</h2>',
+        *([ilustracao(item)] if manchete else []),
         *(f'<p style="margin:0 0 14px;{corpo}">{p}</p>' for p in (primeiro, *outros)),
         f'<p style="margin:0;{SERIFA};font-size:14px;line-height:21px;color:#a9a9c2">Fonte: {fontes(item)} '
         '<span style="color:#00f5a0">&#9632;</span></p>',
