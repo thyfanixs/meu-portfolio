@@ -1,6 +1,7 @@
-"""Coleta as notícias do dia, resume com um modelo local e gera a edição em HTML. Não envia nada.
+"""Coleta as notícias do dia, resume com a IA contratada, confere e gera a edição em HTML. Não envia nada.
 
-python3 _newsletter/rotina/rotina.py --servidor /caminho/llama-server --modelo /caminho/modelo.gguf
+OPENAI_API_KEY=... python3 _newsletter/rotina/rotina.py      (no GitHub, a chave vem do segredo)
+python3 _newsletter/rotina/rotina.py --simular              (notícias e respostas inventadas, sem chave e sem internet)
 
 Saída 0: edição pronta em saida/. Saída 3: poucas notícias boas, nenhuma edição. Outra: erro.
 """
@@ -13,8 +14,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import coleta
-import modelo_local
+import ia
 import montagem
+import rede
 import verificacao
 
 SAIDA = Path(__file__).resolve().parent / "saida"
@@ -22,26 +24,32 @@ BRASILIA = ZoneInfo("America/Sao_Paulo")
 MINIMO, MAXIMO, POR_FONTE = 3, 4, 2
 
 
+def data_curta(item):
+    return item["data"].astimezone(BRASILIA).strftime("%d/%m")
+
+
 def escrever(modelo, item, registro):
-    """Até duas tentativas. Só volta um texto que passou em todas as conferências."""
+    """Até duas tentativas. Só volta um texto que passou em todas as conferências, com as provas."""
     correcao = None
     for tentativa in (1, 2):
+        resumo, provas = None, []
         try:
             resumo = modelo.resumir(item, correcao)
             problemas = verificacao.conferir(resumo, item)
             if not problemas:
-                problemas = [f"frase sem apoio na fonte: {f}" for f in modelo.revisar(item, resumo)]
-        except (ValueError, KeyError, TypeError) as erro:
-            resumo, problemas = None, [f"resposta inválida ({type(erro).__name__})"]
+                provas = modelo.revisar(item, resumo)
+                problemas = verificacao.conferir_revisao(provas, resumo, item)
+        except (ValueError, KeyError, TypeError, IndexError) as erro:
+            problemas = [f"resposta inválida ({type(erro).__name__})"]
         registro.append({"titulo": item["titulo"], "fonte": item["fonte"], "tentativa": tentativa, "resumo": resumo, "problemas": problemas})
         if not problemas:
-            return resumo
+            return resumo, provas
         correcao = problemas
-    return None
+    return None, []
 
 
-def produzir(modelo, lista, agora, registro):
-    curtas = lista[:12]
+def produzir(modelo, lista, agora, registro, provas):
+    curtas = [i for i in lista if len(i["titulo"]) <= verificacao.TITULO_MAXIMO and not verificacao.SUSPEITO.search(i["titulo"])][:12]
     if len(curtas) < MINIMO:
         return None
     for item, nota in zip(curtas, modelo.escolher(curtas)):
@@ -53,12 +61,14 @@ def produzir(modelo, lista, agora, registro):
             break
         if usadas.get(item["fonte"], 0) >= POR_FONTE:
             continue
-        resumo = escrever(modelo, item, registro)
+        resumo, achadas = escrever(modelo, item, registro)
         if not resumo:
             continue
         usadas[item["fonte"]] = usadas.get(item["fonte"], 0) + 1
-        # Categoria, link, nome da fonte e data são definidos por código, a partir do feed.
-        noticias.append({"assunto": coleta.assunto(item), **resumo, "fontes": [{"nome": item["fonte"], "link": item["link"], "data": item["data"].astimezone(BRASILIA).strftime("%d/%m")}]})
+        provas.append({"titulo": item["titulo"], "link": item["link"], "frases": achadas})
+        # Título, link, nome da fonte e data são copiados do feed. A IA não escreve nenhum deles.
+        noticias.append({"assunto": coleta.assunto(item), "titulo": item["titulo"], **resumo,
+                         "fontes": [{"nome": item["fonte"], "link": item["link"], "data": data_curta(item)}]})
     if len(noticias) < MINIMO:
         return None
     return {
@@ -69,53 +79,79 @@ def produzir(modelo, lista, agora, registro):
     }
 
 
+def fechar(modelo, lista, agora, registro, provas):
+    """Produz, confere a edição inteira outra vez e monta a página. Devolve (edição, página) ou (None, None)."""
+    edicao = produzir(modelo, lista, agora, registro, provas)
+    if not edicao:
+        return None, None
+    pagina = montagem.montar(edicao)
+    problemas = verificacao.conferir_edicao(edicao, lista, MINIMO, data_curta)
+    problemas += verificacao.conferir_pagina(pagina, montagem.MODELO.read_text(encoding="utf-8"), edicao)
+    if problemas:
+        raise rede.Falha("a conferência final recusou a edição: " + "; ".join(problemas))
+    return edicao, pagina
+
+
 def principal():
     opcoes = argparse.ArgumentParser()
-    opcoes.add_argument("--servidor", required=True)
-    opcoes.add_argument("--modelo", required=True)
+    opcoes.add_argument("--fornecedor", help="nome em ia.json; sem isto, vale a linha 'usar'")
     opcoes.add_argument("--horas", type=int, default=30)
-    opcoes.add_argument("--extra", action="append", default=[], help="opção a mais para o llama-server, por exemplo --extra=-ngl --extra=0")
     opcoes.add_argument("--so-coletar", action="store_true")
+    opcoes.add_argument("--simular", action="store_true", help="notícias e respostas inventadas, para testar o caminho")
     op = opcoes.parse_args()
 
     agora = datetime.now(timezone.utc)
     dia = agora.astimezone(BRASILIA).strftime("%Y-%m-%d")
-    SAIDA.mkdir(exist_ok=True)
-    for sobra in SAIDA.glob(f"{dia}.*"):  # uma edição velha do mesmo dia não pode passar por nova
+    pasta = SAIDA / "simulacao" if op.simular else SAIDA
+    pasta.mkdir(parents=True, exist_ok=True)
+    for sobra in pasta.glob(f"{dia}.*"):  # uma edição velha do mesmo dia não pode passar por nova
         sobra.unlink()
-    arquivo_historico = SAIDA / "historico.json"
+    arquivo_historico = pasta / "historico.json"
     historico = json.loads(arquivo_historico.read_text(encoding="utf-8")) if arquivo_historico.exists() else {}
     usados = {link for d, links in historico.items() if d != dia for link in links}
 
-    avisos, registro = [], []
-    lista = coleta.candidatas(coleta.coletar(agora, op.horas, avisos), usados, agora)
-    print("\n".join(avisos))
-    for i in lista[:15]:
-        print(f"{i['nota']:6} {i['fonte']}: {i['titulo']}" + (f" (também em {', '.join(i['confirmada_por'])})" if i["confirmada_por"] else ""))
-    if op.so_coletar:
-        return 0
+    avisos, registro, provas = [], [], []
+    if op.simular:
+        import simulacao
+        print("SIMULAÇÃO: notícias e respostas inventadas. Nenhuma IA foi usada.")
+        lista, modelo = simulacao.itens(agora), simulacao.abrir()
+    else:
+        lista = coleta.candidatas(coleta.coletar(agora, op.horas, avisos), usados, agora)
+        print("\n".join(avisos))
+        for i in lista[:15]:
+            print(f"{i['nota']:6} {i['fonte']}: {i['titulo']}" + (f" (também em {', '.join(i['confirmada_por'])})" if i["confirmada_por"] else ""))
+        if op.so_coletar:
+            return 0
+        modelo = ia.abrir(op.fornecedor)
 
     inicio = time.time()
-    with modelo_local.ligar(op.servidor, op.modelo, op.extra) as modelo:
-        edicao = produzir(modelo, lista, agora, registro)
-        gerados = modelo.gerados
-    relatorio = {"modelo": Path(op.modelo).name, "segundos": round(time.time() - inicio), "palavras_do_modelo_em_tokens": gerados, "avisos": avisos, "tentativas": registro}
-    (SAIDA / f"{dia}.relatorio.json").write_text(json.dumps(relatorio, ensure_ascii=False, indent=2), encoding="utf-8")
-    recusadas = sum(bool(r["problemas"]) for r in registro)
-    print(f"{len(registro)} textos escritos, {recusadas} recusados, {relatorio['segundos']} segundos")
+    try:
+        edicao, pagina = fechar(modelo, lista, agora, registro, provas)
+    finally:  # o relatório sai mesmo quando algo falha
+        relatorio = {"simulacao": op.simular, "modelo": modelo.config["modelo"], "segundos": round(time.time() - inicio), "pedidos": modelo.pedidos,
+                     "tokens_lidos": modelo.entrada, "tokens_escritos": modelo.saida, "custo_em_dolar": round(modelo.custo(), 5),
+                     "avisos": avisos, "tentativas": registro, "provas": provas}
+        (pasta / f"{dia}.relatorio.json").write_text(json.dumps(relatorio, ensure_ascii=False, indent=2), encoding="utf-8")
+    recusadas = [r for r in registro if r["problemas"]]
+    print(f"{len(registro)} textos escritos, {len(recusadas)} recusados, {modelo.pedidos} pedidos à IA, US$ {modelo.custo():.4f}")
+    for r in recusadas:
+        print(f"  recusado: {r['titulo']}\n    " + "\n    ".join(r["problemas"]))
     if not edicao:
         print("Sem edição: não houve pelo menos três notícias aprovadas.")
         return 3
-    pagina = montagem.montar(edicao)
-    (SAIDA / f"{dia}.html").write_text(pagina, encoding="utf-8")
-    (SAIDA / f"{dia}.json").write_text(json.dumps(edicao, ensure_ascii=False, indent=2), encoding="utf-8")
-    (SAIDA / f"{dia}.previa.html").write_text(montagem.previa(pagina), encoding="utf-8")
+    if op.simular:
+        edicao["simulacao"] = True
+    (pasta / f"{dia}.html").write_text(pagina, encoding="utf-8")
+    (pasta / f"{dia}.json").write_text(json.dumps(edicao, ensure_ascii=False, indent=2), encoding="utf-8")
+    (pasta / f"{dia}.previa.html").write_text(montagem.previa(pagina), encoding="utf-8")
     historico[dia] = [f["link"] for n in edicao["noticias"] for f in n["fontes"]]
-    recentes = dict(sorted(historico.items())[-30:])
-    arquivo_historico.write_text(json.dumps(recentes, indent=2), encoding="utf-8")
-    print(f"Edição pronta: {SAIDA / (dia + '.html')}")
+    arquivo_historico.write_text(json.dumps(dict(sorted(historico.items())[-30:]), indent=2), encoding="utf-8")
+    print(f"Edição pronta: {pasta / (dia + '.html')}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(principal())
+    try:
+        sys.exit(principal())
+    except rede.Falha as erro:
+        sys.exit(f"Parei: {erro}")

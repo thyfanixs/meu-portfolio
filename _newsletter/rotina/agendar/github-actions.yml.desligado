@@ -1,6 +1,6 @@
 # DESLIGADO. O GitHub só lê arquivos dentro de .github/workflows/.
-# Para ligar: copie para .github/workflows/newsletter.yml, na main, com o "sim" de Thyfani.
-# Antes, leia "Onde rodar" em _newsletter/rotina/LEIA-ME.md, sobre os termos do GitHub.
+# Para ligar: siga "Para ligar" em _newsletter/rotina/LEIA-ME.md, com o "sim" de Thyfani.
+# Depois, copie para .github/workflows/newsletter.yml, na main. O nome do arquivo importa: aprovacao.py procura por ele.
 name: Newsletter diária
 on:
   workflow_dispatch:
@@ -10,32 +10,25 @@ on:
   #     timezone: "America/Sao_Paulo"
 permissions:
   contents: read
-concurrency: newsletter
-env:
-  LLAMA: b13837
-  LLAMA_SHA: 48f38fdb05d9a7e254c964e8512859e51a319608142fdfeba648a1df0e116be7
-  MODELO_URL: https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q4_K_M.gguf
-  MODELO_SHA: 0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42
+# A edição de hoje derruba a de ontem que ficou sem resposta. Notícia velha não é enviada.
+concurrency:
+  group: newsletter
+  cancel-in-progress: true
 jobs:
   edicao:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      modo: ${{ steps.modo.outputs.modo }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/ia
-          key: ia-${{ env.LLAMA }}-${{ env.MODELO_SHA }}
-      - name: Baixar e conferir o modelo
-        run: |
-          mkdir -p ~/ia && cd ~/ia
-          [ -f llama.tgz ] || curl -fsSL -o llama.tgz "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA/llama-$LLAMA-bin-ubuntu-x64.tar.gz"
-          [ -f modelo.gguf ] || curl -fsSL --retry 3 -o modelo.gguf "$MODELO_URL"
-          echo "$LLAMA_SHA  llama.tgz" | sha256sum -c
-          echo "$MODELO_SHA  modelo.gguf" | sha256sum -c
-          mkdir -p /tmp/llama && tar xzf llama.tgz -C /tmp/llama
+      - id: modo
+        run: python3 -c "import sys; sys.path.insert(0, '_newsletter/rotina'); import aprovacao; print('modo=' + aprovacao.configuracao()['modo'])" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: _newsletter/rotina/saida/historico.json
@@ -43,18 +36,63 @@ jobs:
           restore-keys: historico-
       - name: Testes
         run: python3 _newsletter/rotina/testes.py
-      - name: Montar a edição
-        run: python3 _newsletter/rotina/rotina.py --servidor "$(find /tmp/llama -name llama-server -type f | head -1)" --modelo ~/ia/modelo.gguf
-      - name: Guardar para revisão
+      # Só o segredo do fornecedor escolhido em ia.json precisa existir.
+      - name: Montar e conferir a edição
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 _newsletter/rotina/rotina.py
+      - name: Guardar a edição e o relatório
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: edicao
           path: _newsletter/rotina/saida/
-          retention-days: 7
-      # Só cria rascunho, e só se envio.json estiver em "rascunho".
-      - name: Rascunho no Brevo
+          retention-days: 30
+      - name: Criar o rascunho no Brevo
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-          BREVO_LISTA_ID: ${{ vars.BREVO_LISTA_ID }}
-        run: python3 _newsletter/rotina/brevo.py "_newsletter/rotina/saida/$(TZ=America/Sao_Paulo date +%F).json" --criar
+          BREVO_LISTA_ID: ${{ secrets.BREVO_LISTA_ID }}
+        run: python3 _newsletter/rotina/brevo.py rascunho --fazer
+      - name: Mandar a edição para Thyfani conferir
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          AVISO_EMAIL: ${{ secrets.AVISO_EMAIL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 _newsletter/rotina/brevo.py avisar --fazer
+      - name: Avisar Thyfani que não há edição
+        if: failure()
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          AVISO_EMAIL: ${{ secrets.AVISO_EMAIL }}
+        run: python3 _newsletter/rotina/brevo.py sem-edicao --fazer
+  # Fica parado até Thyfani aprovar. No modo automático, é pulado.
+  aprovar:
+    needs: edicao
+    if: needs.edicao.outputs.modo != 'automatico'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: newsletter-aprovar
+    steps:
+      - run: echo "Resposta recebida"
+  enviar:
+    needs: [edicao, aprovar]
+    if: ${{ !cancelled() && needs.edicao.result == 'success' && (needs.aprovar.result == 'success' || (needs.edicao.outputs.modo == 'automatico' && needs.aprovar.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # O código confere outra vez, no GitHub, se Thyfani aprovou esta rodada.
+      - name: Enviar para a lista
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_LISTA_ID: ${{ secrets.BREVO_LISTA_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 _newsletter/rotina/brevo.py enviar --fazer

@@ -4,7 +4,7 @@ Esta pasta começa com `_`, então o GitHub Pages não a coloca no site. Se o re
 
 - `modelo.html`: base das edições, com visual de jornal e os quadradinhos do site
 - `edicoes/`: edições prontas. A primeira real é `2026-12-30`, à espera da aprovação de Thyfani
-- `rotina/`: protótipo que monta a edição do dia com IA local, desligado. Veja `rotina/LEIA-ME.md`
+- `rotina/`: protótipo que monta, confere e prepara o envio da edição do dia pelo GitHub, desligado. Veja `rotina/LEIA-ME.md`
 - `edicao-01.html`: exemplo antigo, ainda no visual anterior
 
 ## Onde pode rodar

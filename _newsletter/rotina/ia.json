@@ -1,0 +1,10 @@
+{
+  "explicacao": "Para trocar de fornecedor, mude só a linha 'usar'. 'chave' é o nome do segredo no GitHub, nunca a chave. Preços em dólar por milhão de tokens, consultados em 30/12/2026.",
+  "usar": "openai",
+  "fornecedores": {
+    "openai": {"endereco": "https://api.openai.com/v1", "modelo": "gpt-6-luna", "chave": "OPENAI_API_KEY", "formato": "json_schema", "limite": "max_completion_tokens", "extras": {"reasoning_effort": "none"}, "preco": [0.10, 0.50]},
+    "deepseek": {"endereco": "https://api.deepseek.com", "modelo": "deepseek-flash", "chave": "DEEPSEEK_API_KEY", "formato": "json_object", "limite": "max_tokens", "extras": {"thinking": {"type": "disabled"}, "temperature": 0.2}, "preco": [0.30, 1.20]},
+    "mistral": {"endereco": "https://api.mistral.ai/v1", "modelo": "mistral-small-2603", "chave": "MISTRAL_API_KEY", "formato": "json_schema", "limite": "max_tokens", "extras": {"temperature": 0.2}, "preco": [0.15, 0.60]},
+    "google": {"endereco": "https://generativelanguage.googleapis.com/v1beta/openai", "modelo": "gemini-3.5-flash-lite", "chave": "GEMINI_API_KEY", "formato": "json_schema", "limite": "max_tokens", "extras": {}, "preco": [0.30, 2.50]}
+  }
+}

@@ -1,4 +1,7 @@
 {
-  "modo": "desligado",
-  "explicacao": "desligado: nada é criado no Brevo. rascunho: cria um rascunho para Thyfani revisar e enviar. Não existe envio automático neste código."
+  "modo": "rascunho",
+  "explicacao": "rascunho: cada edição espera a aprovação de Thyfani. automatico: a edição que passar em todas as conferências é enviada sem aprovação. Só Thyfani muda esta linha.",
+  "limite_lista": 280,
+  "contar_desde": "2027-01-01",
+  "meta_sem_correcao": 30
 }

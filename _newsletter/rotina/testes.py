@@ -1,4 +1,4 @@
-"""python3 _newsletter/rotina/testes.py   (não usa a internet nem o modelo)"""
+"""python3 _newsletter/rotina/testes.py   (não usa a internet nem a IA)"""
 import json
 import threading
 import unittest
@@ -6,18 +6,21 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+import aprovacao
 import brevo
 import coleta
+import ia
 import montagem
+import rede
 import rotina
+import simulacao
 import verificacao
 
 AGORA = datetime(2026, 12, 30, 12, tzinfo=timezone.utc)
 FONTE = {"nome": "Teste", "sites": ["exemplo.com"], "texto": "completo", "so_ia": True, "peso": 1, "ignorar_caminhos": []}
 TEXTO = ("A empresa Acme anunciou nesta terça que o assistente Zeta vai deixar de guardar conversas por 90 dias. "
          "A mudança vale para contas pagas e começa em março. Quem usa a versão grátis continua com a regra antiga. ") * 6
-BOM = {"titulo": "Acme muda o tempo de guarda das conversas",
-       "aconteceu": "A Acme informou que o Zeta não vai mais manter por 90 dias o que é conversado nas contas pagas. A regra nova começa em março, e as contas grátis ficam como estão.",
+BOM = {"aconteceu": "A Acme informou que o Zeta não vai mais manter por 90 dias o que é conversado nas contas pagas. A regra nova começa em março, e as contas grátis ficam como estão.",
        "importa": "Se a sua equipe usa a conta grátis, nada muda agora. Evite colar dados de clientes nas conversas."}
 
 
@@ -28,12 +31,18 @@ def item(titulo="Acme muda regra do assistente de IA", texto=TEXTO, n=1, fonte="
 
 def edicao(n=4):
     return {"dia": "2026-12-30", "titulo_email": "Teste", "previa": "Prévia", "noticias": [
-        {**BOM, "fontes": [{"nome": "Teste", "link": f"https://exemplo.com/{i}", "data": "30/12"}]} for i in range(n)]}
+        {"titulo": f"Notícia {i}", **BOM, "fontes": [{"nome": "Teste", "link": f"https://exemplo.com/{i}", "data": "30/12"}]} for i in range(n)]}
+
+
+def provas(resumo=BOM, **mudanca):
+    trechos = ["o assistente Zeta vai deixar de guardar conversas por 90 dias", "A mudança vale para contas pagas e começa em março", "", ""]
+    return [{"campo": c, "frase": f, "prova": p, "situacao": "confirma" if p else "conselho", **mudanca}
+            for (c, f), p in zip(verificacao.frases_do_resumo(resumo), trechos)]
 
 
 class ModeloFalso:
-    def __init__(self, resumo=BOM, erradas=()):
-        self.resumo, self.erradas, self.pedidos = resumo, list(erradas), 0
+    def __init__(self, resumo=BOM, revisao=None):
+        self.resumo, self.revisao, self.pedidos = resumo, revisao, 0
 
     def escolher(self, itens):
         return [3] * len(itens)
@@ -43,7 +52,34 @@ class ModeloFalso:
         return dict(self.resumo)
 
     def revisar(self, item, resumo):
-        return self.erradas
+        return self.revisao or provas()
+
+
+def servir(teste, respostas):
+    """Servidor de mentira. `respostas` devolve (código, corpo) para (método, caminho, corpo)."""
+    teste.pedidos = []
+
+    class Servidor(BaseHTTPRequestHandler):
+        def tratar(self):
+            tamanho = int(self.headers.get("Content-Length") or 0)
+            corpo = json.loads(self.rfile.read(tamanho)) if tamanho else None
+            teste.pedidos.append((self.command, self.path.split("?")[0], corpo))
+            codigo, volta = respostas(self.command, self.path.split("?")[0], corpo)
+            self.send_response(codigo)
+            self.end_headers()
+            if codigo != 204:
+                self.wfile.write(json.dumps(volta).encode())
+
+        do_GET = do_POST = tratar
+
+        def log_message(self, *args):
+            pass
+
+    servidor = HTTPServer(("127.0.0.1", 0), Servidor)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    teste.addCleanup(servidor.server_close)
+    teste.addCleanup(servidor.shutdown)
+    return f"http://127.0.0.1:{servidor.server_port}"
 
 
 class Coleta(unittest.TestCase):
@@ -78,18 +114,62 @@ class Verificacao(unittest.TestCase):
     def test_aceita_texto_fiel(self):
         self.assertEqual(verificacao.conferir(BOM, item()), [])
 
-    def test_recusa_erros(self):
-        self.assertIn("números", self.recusa(importa=BOM["importa"] + " São 45 dias."))
-        self.assertIn("nomes", self.recusa(importa=BOM["importa"] + " A regra segue a Microsoft."))
-        self.assertIn("link", self.recusa(importa=BOM["importa"] + " Veja em https://mal.com agora."))
+    def test_recusa_invencao(self):
+        mais = lambda frase: self.recusa(importa=BOM["importa"] + " " + frase)
+        self.assertIn("números", mais("São 45 dias."))
+        self.assertIn("números", mais("São vinte dias."))
+        self.assertIn("unidade", mais("Valia por 90 anos."))
+        self.assertIn("nomes", mais("A regra segue a Microsoft."))
+        self.assertIn("nomes", mais("Microsoft fez igual."))
+        self.assertIn("nomes", mais("A regra segue a Zeta Acme."))
+        self.assertIn("data", mais("A regra chega em abril."))
+        self.assertIn("quantidade", mais("A maioria vai gostar."))
+        self.assertIn("hoje", mais("A regra vale hoje."))
+        self.assertIn("citação", mais("A empresa falou em “mais respeito”."))
+        self.assertIn("link", mais("Veja em https://mal.com agora."))
         self.assertIn("copiado", self.recusa(aconteceu="A empresa Acme anunciou nesta terça que o assistente Zeta vai deixar de guardar conversas por 90 dias. Isso começa em março, só nas contas pagas."))
         self.assertIn("português", self.recusa(aconteceu="The company said that the assistant is going to stop keeping the chats of the paid accounts for this period of time and it starts soon."))
-        self.assertIn("formato", " ".join(verificacao.conferir({"titulo": "x"}, item())))
+        self.assertIn("formato", " ".join(verificacao.conferir({"aconteceu": "x"}, item())))
 
+    def test_aceita_numero_por_extenso_e_citacao_real(self):
+        fonte = item(texto=TEXTO + " São três regras e R$ 1,5 milhão. O chefe falou em “regra mais clara”.")
+        for frase in ("São 3 regras.", "O gasto é de R$ 1,5 milhão.", "O chefe pediu “regra mais clara”."):
+            self.assertEqual(verificacao.conferir({**BOM, "importa": BOM["importa"] + " " + frase}, fonte), [], frase)
+        self.assertNotEqual(verificacao.conferir({**BOM, "importa": BOM["importa"] + " O gasto é de R$ 15 milhões."}, fonte), [])
 
-    def test_prova_precisa_estar_na_fonte(self):
-        self.assertTrue(verificacao.prova_existe("A mudança vale para contas pagas e começa em março", item()))
-        self.assertFalse(verificacao.prova_existe("A empresa vai demitir metade dos funcionários em março", item()))
+    def test_revisao_so_passa_com_prova_real(self):
+        confere = lambda revisao, resumo=BOM, i=None: " ".join(verificacao.conferir_revisao(revisao, resumo, i or item()))
+        self.assertEqual(confere(provas()), "")
+        self.assertIn("não está na fonte", confere(provas(prova="A empresa vai demitir metade dos funcionários", situacao="confirma")))
+        self.assertIn("não confirma", confere(provas(situacao="nao_diz")))
+        self.assertIn("não confirma", confere([{**p, "situacao": "conselho"} for p in provas()]))  # fato não passa como conselho
+        self.assertIn("número", confere(provas(prova="A mudança vale para contas pagas e começa em março", situacao="confirma")))
+        self.assertIn("não cobriu", confere(provas()[:-1]))
+
+    def test_mantem_quem_disse_e_a_negacao(self):
+        fonte = item(texto="Segundo a consultoria Sigma, o robô da Beta copiou respostas. A Beta não vai mudar o robô.")
+        def testa(frase, prova):
+            resumo = {"aconteceu": frase, "importa": ""}
+            return " ".join(verificacao.conferir_revisao([{"campo": "aconteceu", "frase": frase, "prova": prova, "situacao": "confirma"}], resumo, fonte))
+        quem = "Segundo a consultoria Sigma, o robô da Beta copiou respostas"
+        self.assertIn("atribui", testa("O robô da Beta copiou respostas.", quem))
+        self.assertEqual("", testa("A Sigma diz que o robô da Beta copiou respostas.", quem))
+        self.assertIn("nega", testa("A Beta vai mudar o robô.", "A Beta não vai mudar o robô"))
+
+    def test_conferencia_final_compara_com_o_feed(self):
+        itens = [item(titulo=f"Notícia {n}", n=n) for n in range(3)]
+        certa = edicao(3)
+        self.assertEqual(verificacao.conferir_edicao(certa, itens, 3, rotina.data_curta), [])
+        for campo, novo in (("link", "https://exemplo.com/9"), ("nome", "Outro"), ("data", "29/12")):
+            errada = edicao(3)
+            errada["noticias"][1]["fontes"][0][campo] = novo
+            self.assertTrue(verificacao.conferir_edicao(errada, itens, 3, rotina.data_curta), campo)
+        certa["noticias"][0]["titulo"] = "Título mudado"
+        self.assertTrue(verificacao.conferir_edicao(certa, itens, 3, rotina.data_curta))
+        modelo = montagem.MODELO.read_text(encoding="utf-8")
+        pagina = montagem.montar(edicao(3))
+        self.assertEqual(verificacao.conferir_pagina(pagina, modelo, edicao(3)), [])
+        self.assertTrue(verificacao.conferir_pagina(pagina + '<a href="https://mal.com">', modelo, edicao(3)))
 
     def test_tira_o_resumo_pronto_do_veiculo(self):
         self.assertEqual(coleta.limpar("<p>Resumo IA</p><p>Frase pronta.</p><p>Gerado com IA e revisado pela redação</p><p>Reportagem.</p>"), "Reportagem.")
@@ -99,16 +179,16 @@ class Fluxo(unittest.TestCase):
     def itens(self, n):
         return [item(n=i, fonte=f"F{i}", nota=1.0, confirmada_por=[]) for i in range(n)]
 
-    def test_links_e_datas_vem_do_feed(self):
-        pronta = rotina.produzir(ModeloFalso(), self.itens(5), AGORA, [])
+    def test_titulos_links_e_datas_vem_do_feed(self):
+        pronta = rotina.produzir(ModeloFalso(), self.itens(5), AGORA, [], [])
         self.assertEqual([n["fontes"][0]["link"] for n in pronta["noticias"]], [f"https://exemplo.com/{i}" for i in range(4)])
-        self.assertEqual(pronta["noticias"][0]["fontes"][0]["data"], "30/12")
+        self.assertEqual((pronta["noticias"][0]["titulo"], pronta["noticias"][0]["fontes"][0]["data"]), ("Acme muda regra do assistente de IA", "30/12"))
 
     def test_sem_edicao_com_poucas_noticias_ou_reprovadas(self):
-        self.assertIsNone(rotina.produzir(ModeloFalso(), self.itens(2), AGORA, []))
-        self.assertIsNone(rotina.produzir(ModeloFalso(erradas=["x"]), self.itens(6), AGORA, []))
+        self.assertIsNone(rotina.produzir(ModeloFalso(), self.itens(2), AGORA, [], []))
+        self.assertIsNone(rotina.produzir(ModeloFalso(revisao=provas(situacao="nao_diz")), self.itens(6), AGORA, [], []))
         modelo = ModeloFalso({**BOM, "importa": BOM["importa"] + " São 45 dias."})
-        self.assertIsNone(rotina.produzir(modelo, self.itens(3), AGORA, []))
+        self.assertIsNone(rotina.produzir(modelo, self.itens(3), AGORA, [], []))
         self.assertEqual(modelo.pedidos, 6)  # duas tentativas em cada
 
 
@@ -125,53 +205,141 @@ class Pagina(unittest.TestCase):
             montagem.link("javascript:alert(1)")
 
 
+class Fornecedor(unittest.TestCase):
+    def test_simulacao_inteira(self):
+        registro, achadas = [], []
+        pronta, pagina = rotina.fechar(simulacao.abrir(), simulacao.itens(AGORA), AGORA, registro, achadas)
+        titulos = " ".join(n["titulo"] for n in pronta["noticias"])
+        self.assertEqual(len(pronta["noticias"]), 4)
+        self.assertNotIn("Ômega", titulos)  # número e nome inventados nas duas tentativas
+        self.assertEqual(len(achadas), 4)
+        self.assertNotIn("5 bilhões", pagina)
+
+    def test_todos_os_fornecedores(self):
+        config = json.loads(ia.CONFIG.read_text(encoding="utf-8"))
+        self.assertIn(config["usar"], config["fornecedores"])
+        volta = {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"n1": 3})}}], "usage": {"prompt_tokens": 1000, "completion_tokens": 100}}
+        for nome, c in config["fornecedores"].items():
+            api = servir(self, lambda *_: (200, volta))
+            modelo = ia.IA({**c, "endereco": api}, "chave-falsa")
+            self.assertEqual(modelo.escolher([item()]), [3])
+            (_, caminho, corpo), = self.pedidos
+            self.assertEqual((caminho, corpo["model"], corpo["response_format"]["type"]), ("/chat/completions", c["modelo"], c["formato"]), nome)
+            self.assertGreater(modelo.custo(), 0)
+            self.assertTrue(c["endereco"].startswith("https://"))
+            self.assertRegex(c["chave"], r"^[A-Z_]+$")  # nome do segredo, nunca a chave
+
+    def test_recusa_resposta_fora_do_formato_e_nao_mostra_a_chave(self):
+        c = json.loads(ia.CONFIG.read_text(encoding="utf-8"))["fornecedores"]["deepseek"]
+        for conteudo in ("", "oi", '{"n1": 9}', '{"n1": 3, "x": 1}'):
+            api = servir(self, lambda *_: (200, {"choices": [{"finish_reason": "stop", "message": {"content": conteudo}}]}))
+            with self.assertRaises(ValueError):
+                ia.IA({**c, "endereco": api}, "chave-falsa").escolher([item()])
+        api = servir(self, lambda *_: (401, {"erro": "chave-falsa"}))
+        with self.assertRaises(rede.Falha) as erro:
+            ia.IA({**c, "endereco": api}, "chave-falsa").escolher([item()])
+        self.assertNotIn("chave-falsa", str(erro.exception))
+
+
+class Aprovacao(unittest.TestCase):
+    def resposta(self, estado="approved", comentario="", quem="thyfani", ambiente=aprovacao.AMBIENTE):
+        return {"state": estado, "comment": comentario, "user": {"login": quem}, "environments": [{"name": ambiente}]}
+
+    def decidir(self, *respostas):
+        return aprovacao.decisao("Thyfani/site", 1, "t", servir(self, lambda *_: (200, list(respostas))))
+
+    def test_so_vale_a_resposta_de_quem_e_dono(self):
+        self.assertEqual(self.decidir(self.resposta()), ("approved", ""))
+        self.assertIsNone(self.decidir())  # ambiente sem proteção não deixa registro, então não envia
+        self.assertIsNone(self.decidir(self.resposta(quem="outra-conta")))
+        self.assertIsNone(self.decidir(self.resposta(ambiente="outro")))
+        self.assertEqual(self.decidir(self.resposta(), self.resposta("rejected", "número errado"))[0], "rejected")
+
+    def test_conta_as_seguidas_sem_correcao(self):
+        por_rodada = {4: [self.resposta()], 3: [], 2: [self.resposta(comentario="ok")], 1: [self.resposta(comentario="troquei a data")], 0: [self.resposta()]}
+
+        def github(metodo, caminho, corpo):
+            if caminho.endswith("/approvals"):
+                return 200, por_rodada[int(caminho.split("/")[-2])]
+            return 200, {"workflow_runs": [{"id": n, "created_at": f"2027-01-0{n + 1}T08:00:00Z"} for n in por_rodada]}
+        linhas = aprovacao.historico("thyfani/site", "t", "2027-01-01", servir(self, github))
+        self.assertEqual(aprovacao.sequencia(linhas), 2)
+        self.assertEqual(linhas[2]["comentario"], "troquei a data")
+
+    def test_vem_no_modo_com_aprovacao(self):
+        self.assertIn(aprovacao.configuracao()["modo"], ("rascunho", "automatico"))
+
+
 class Brevo(unittest.TestCase):
     def setUp(self):
-        teste = self
-        teste.pedidos, teste.existentes, teste.codigo = [], [], 201
+        self.existentes, self.estado, self.listas, self.pessoas, self.codigo = [], "draft", [3], 12, 201
+        self.api = servir(self, self.brevo)
 
-        class Servidor(BaseHTTPRequestHandler):
-            def responder(self, codigo, corpo):
-                self.send_response(codigo)
-                self.end_headers()
-                self.wfile.write(json.dumps(corpo).encode())
+    def brevo(self, metodo, caminho, corpo):
+        if metodo == "GET" and caminho == "/emailCampaigns":
+            return 200, {"campaigns": [{"id": 7, "name": n} for n in self.existentes]}
+        if metodo == "GET" and caminho.startswith("/emailCampaigns/"):
+            return 200, {"status": self.estado, "recipients": {"lists": self.listas}}
+        if metodo == "GET":
+            return 200, {"totalSubscribers": self.pessoas}
+        return (204, None) if caminho.endswith("/sendNow") else (self.codigo, {"id": 7})
 
-            def do_GET(self):
-                self.responder(200, {"campaigns": [{"name": n} for n in teste.existentes]})
+    def enviados(self):
+        return [p for m, p, _ in self.pedidos if m == "POST"]
 
-            def do_POST(self):
-                corpo = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                teste.pedidos.append((self.path, self.headers["api-key"], corpo))
-                self.responder(teste.codigo, {"id": 7})
-
-            def log_message(self, *args):
-                pass
-
-        self.servidor = HTTPServer(("127.0.0.1", 0), Servidor)
-        threading.Thread(target=self.servidor.serve_forever, daemon=True).start()
-        self.api = f"http://127.0.0.1:{self.servidor.server_port}"
-        self.addCleanup(self.servidor.server_close)
-        self.addCleanup(self.servidor.shutdown)
+    def enviar(self, modo="rascunho", aprovada=("approved", ""), dia="2026-12-30", hoje="2026-12-30"):
+        return brevo.enviar(dia, hoje, modo, aprovada, "chave-falsa", "3", 280, self.api)
 
     def test_cria_so_rascunho(self):
         self.assertEqual(brevo.criar_rascunho(edicao(), "chave-falsa", "3", self.api), 7)
-        (caminho, _, corpo), = self.pedidos
-        self.assertEqual(caminho, "/emailCampaigns")
+        self.assertEqual(self.enviados(), ["/emailCampaigns"])
+        corpo = self.pedidos[-1][2]
         self.assertNotIn("scheduledAt", corpo)
         self.assertEqual(corpo["recipients"], {"listIds": [3]})
 
-    def test_nao_duplica_e_nao_mostra_a_chave(self):
+    def test_nao_duplica_nao_usa_simulacao_e_nao_mostra_a_chave(self):
         self.existentes = ["Newsletter 2026-12-30"]
-        with self.assertRaises(brevo.Falha):
-            brevo.criar_rascunho(edicao(), "chave-falsa", api=self.api)
-        self.assertEqual(self.pedidos, [])
+        with self.assertRaises(rede.Falha):
+            brevo.criar_rascunho(edicao(), "chave-falsa", "3", self.api)
+        with self.assertRaises(rede.Falha):
+            brevo.criar_rascunho({**edicao(), "simulacao": True}, "chave-falsa", "3", self.api)
+        self.assertEqual(self.enviados(), [])
         self.existentes, self.codigo = [], 401
-        with self.assertRaises(brevo.Falha) as erro:
-            brevo.criar_rascunho(edicao(), "chave-falsa", api=self.api)
+        with self.assertRaises(rede.Falha) as erro:
+            brevo.criar_rascunho(edicao(), "chave-falsa", "3", self.api)
         self.assertNotIn("chave-falsa", str(erro.exception))
 
-    def test_vem_desligado(self):
-        self.assertEqual(json.loads((Path(brevo.__file__).parent / "envio.json").read_text())["modo"], "desligado")
+    def test_envia_so_com_aprovacao_ou_no_automatico(self):
+        self.existentes = ["Newsletter 2026-12-30"]
+        for aprovada in (None, ("rejected", "erro")):
+            with self.assertRaises(rede.Falha):
+                self.enviar(aprovada=aprovada)
+        with self.assertRaises(rede.Falha):
+            self.enviar(modo="automático", aprovada=None)
+        self.assertEqual(self.pedidos, [])
+        self.assertEqual(self.enviar(), 12)
+        self.assertEqual(self.enviar("automatico", None), 12)
+        self.assertEqual(self.enviados(), ["/emailCampaigns/7/sendNow"] * 2)
+
+    def test_travas_do_envio(self):
+        nome = ["Newsletter 2026-12-30"]
+        casos = [dict(existentes=[]), dict(existentes=nome * 2), dict(existentes=nome, estado="sent"), dict(existentes=nome, listas=[4]),
+                 dict(existentes=nome, pessoas=281), dict(existentes=nome, pessoas=0)]
+        for caso in casos:
+            self.setUp()
+            vars(self).update(caso)
+            with self.assertRaises(rede.Falha):
+                self.enviar("automatico")
+            self.assertEqual(self.enviados(), [], caso)
+        with self.assertRaises(rede.Falha):
+            self.enviar(hoje="2026-12-31")
+
+    def test_aviso_leva_o_jornal_o_botao_e_as_provas(self):
+        relatorio = {"provas": [{"titulo": "T", "link": "https://exemplo.com/1", "frases": provas()}]}
+        html = brevo.email_de_aprovacao(edicao(), relatorio, "https://github.com/a/b/actions/runs/1", "2 de 30", "rascunho")
+        for parte in ("actions/runs/1", "Aprovar ou recusar", "Na fonte: o assistente Zeta", "2 de 30"):
+            self.assertIn(parte, html)
+        self.assertNotIn("{{", html)
 
 
 if __name__ == "__main__":
