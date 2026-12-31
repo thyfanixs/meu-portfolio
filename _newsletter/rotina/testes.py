@@ -412,7 +412,7 @@ class Brevo(unittest.TestCase):
         if metodo == "GET" and caminho.startswith("/emailCampaigns/"):
             return 200, {"status": self.estado, "recipients": {"lists": self.listas}}
         if metodo == "GET":
-            return 200, {"totalSubscribers": self.pessoas}
+            return 200, {"totalSubscribers": 0, "uniqueSubscribers": self.pessoas}
         return (204, None) if caminho.endswith("/sendNow") else (self.codigo, {"id": 7})
 
     def enviados(self):

@@ -77,7 +77,9 @@ def enviar(dia, hoje, modo, aprovada, chave, lista, limite, api=API):
         raise Falha(f"a campanha não está mais em rascunho ({atual['status']}); não enviei de novo")
     if atual["recipients"].get("lists") != [int(lista)]:
         raise Falha("a campanha aponta para outra lista de contatos")
-    pessoas = pedir("GET", f"/contacts/lists/{int(lista)}", chave, api=api)["totalSubscribers"]
+    contagem = pedir("GET", f"/contacts/lists/{int(lista)}", chave, api=api)
+    # O Brevo está aposentando totalSubscribers, que passou a vir 0. Vale o maior dos dois.
+    pessoas = max(contagem.get("totalSubscribers") or 0, contagem.get("uniqueSubscribers") or 0)
     if not 0 < pessoas <= limite:
         raise Falha(f"a lista tem {pessoas} pessoas; o limite definido é {limite}")
     pedir("POST", f"/emailCampaigns/{achadas[0]['id']}/sendNow", chave, api=api)
