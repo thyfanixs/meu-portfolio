@@ -4,9 +4,10 @@
 name: Newsletter diária
 on:
   workflow_dispatch:
-  # Tire o # das três linhas para rodar todo dia. O minuto quebrado evita a hora cheia, que atrasa mais.
+  # Tire o # das três linhas para rodar todo dia. O DeepSeek cobra o dobro das 22h à 1h e das 3h às 7h
+  # (de segunda a sexta, pelo relógio UTC). Às 7h17 o preço já é o menor, mesmo se o GitHub atrasar.
   # schedule:
-  #   - cron: "17 5 * * *"
+  #   - cron: "17 7 * * *"
   #     timezone: "America/Sao_Paulo"
 permissions:
   contents: read

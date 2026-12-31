@@ -33,6 +33,13 @@ def formato(**campos):
     return {"type": "object", "properties": campos, "required": list(campos), "additionalProperties": False}
 
 
+def exemplo(esquema):
+    """O DeepSeek pede um exemplo do json na mensagem."""
+    if esquema["type"] == "object":
+        return {c: exemplo(e) for c, e in esquema["properties"].items()}
+    return esquema["enum"][0] if "enum" in esquema else "texto"
+
+
 def respeita(valor, esquema):
     """Confere o formato aqui também: nem todo fornecedor garante o que foi pedido."""
     if esquema["type"] == "object":
@@ -56,9 +63,10 @@ class IA:
             forma = {"type": "json_schema", "json_schema": {"name": nome, "strict": True, "schema": esquema}}
         else:
             forma = {"type": "json_object"}
-            mensagem += "\n\nResponda só com um json que siga este esquema: " + json.dumps(esquema, ensure_ascii=False)
+            mensagem += "\n\nResponda só com um json com estes campos, trocando os valores de exemplo: " + json.dumps(exemplo(esquema), ensure_ascii=False)
         corpo = {"model": c["modelo"], "messages": [{"role": "system", "content": REGRAS}, {"role": "user", "content": mensagem}],
                  c["limite"]: maximo, "response_format": forma, **c["extras"]}
+        # Sem crédito, sem cota ou fora do ar, rede.pedir levanta Falha: a rotina para, nada é enviado e o aviso sai.
         dados = rede.pedir("A IA", "POST", c["endereco"] + "/chat/completions", {"Authorization": f"Bearer {self.chave}"}, corpo, 120, 3)
         self.pedidos += 1
         uso = dados.get("usage") or {}

@@ -240,6 +240,14 @@ class Fornecedor(unittest.TestCase):
             ia.IA({**c, "endereco": api}, "chave-falsa").escolher([item()])
         self.assertNotIn("chave-falsa", str(erro.exception))
 
+    def test_sem_credito_para_tudo(self):
+        c = json.loads(ia.CONFIG.read_text(encoding="utf-8"))["fornecedores"]["deepseek"]
+        respostas = [(200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({f"n{n}": 3 for n in range(1, 6)})}}]})]
+        api = servir(self, lambda *_: respostas.pop() if respostas else (402, {}))  # o crédito acaba no meio da edição
+        with self.assertRaisesRegex(rede.Falha, "sem crédito"):
+            rotina.fechar(ia.IA({**c, "endereco": api}, "chave-falsa"), simulacao.itens(AGORA), AGORA, [], [])
+        self.assertEqual(len(self.pedidos), 2)
+
 
 class Aprovacao(unittest.TestCase):
     def resposta(self, estado="approved", comentario="", quem="thyfani", ambiente=aprovacao.AMBIENTE):

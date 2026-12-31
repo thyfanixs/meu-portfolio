@@ -1,6 +1,6 @@
 """Coleta as notícias do dia, resume com a IA contratada, confere e gera a edição em HTML. Não envia nada.
 
-OPENAI_API_KEY=... python3 _newsletter/rotina/rotina.py      (no GitHub, a chave vem do segredo)
+DEEPSEEK_API_KEY=... python3 _newsletter/rotina/rotina.py      (no GitHub, a chave vem do segredo)
 python3 _newsletter/rotina/rotina.py --simular              (notícias e respostas inventadas, sem chave e sem internet)
 
 Saída 0: edição pronta em saida/. Saída 3: poucas notícias boas, nenhuma edição. Outra: erro.

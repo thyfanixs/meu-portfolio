@@ -8,6 +8,9 @@ import urllib.request
 import coleta
 
 
+MOTIVOS = {401: "recusou a chave", 402: "está sem crédito", 429: "atingiu o limite de uso"}
+
+
 class Falha(Exception):
     pass
 
@@ -30,7 +33,7 @@ def pedir(quem, metodo, url, cabecalhos, corpo=None, espera=30, tentativas=1):
                 texto = resposta.read()
                 return json.loads(texto) if texto.strip() else {}
         except urllib.error.HTTPError as erro:
-            motivo, repetir = f"respondeu {erro.code}", erro.code == 429 or erro.code >= 500
+            motivo, repetir = MOTIVOS.get(erro.code, f"respondeu {erro.code}"), erro.code == 429 or erro.code >= 500
         except (OSError, ValueError):
             motivo, repetir = "não deu resposta válida", True
         if not repetir or tentativa == tentativas:

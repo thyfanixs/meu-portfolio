@@ -63,38 +63,51 @@ O registro é o histórico do GitHub: cada resposta guarda data, decisão e come
 
 Trinta edições sem erro ainda são compatíveis com um erro a cada dez edições; sessenta, com um a cada vinte. É uma conta de estatística, não uma previsão. E só vale se a leitura for feita de verdade todos os dias. Depois de ligar, um erro percebido é motivo para voltar ao modo rascunho.
 
-## Qual IA contratar
+## A IA: DeepSeek
 
-Preços oficiais de 30/12/2026, em dólar por milhão de tokens (pedaços de palavra). Dólar a R$ 5,68.
+Escolha de Thyfani em 30/12/2026. O modelo é o `deepseek-flash`, o mais barato da empresa. Só vai para lá o texto público das notícias, nunca dados de inscritos.
 
-| | OpenAI `gpt-6-luna` | Mistral Small 4 | DeepSeek `deepseek-flash` | Google `gemini-3.5-flash-lite` |
-|---|---|---|---|---|
-| Leitura / escrita | 0,10 / 0,50 | 0,15 / 0,60 | 0,30 / 1,20 no horário de pico; metade fora dele | 0,30 / 2,50 |
-| Por edição | R$ 0,03 | R$ 0,04 | R$ 0,08 | R$ 0,12 |
-| Por mês | R$ 0,90 | R$ 1,25 | R$ 2,50 | R$ 3,60 |
-| Pior caso, por mês | R$ 7 | R$ 9 | R$ 17 | R$ 29 |
-| Garante o formato da resposta | Sim | Sim | Só JSON simples | A conferir |
-| Usa os dados para treinar | Não, por padrão | Não, salvo casos listados | A política permite, com opção de sair; dados na China | Na versão paga, não |
-| Brasil | País atendido; mínimo de US$ 5, vale 1 ano | Pagamento não confirmado | Pagamento não confirmado | Conta nova em real; mínimo costuma ser US$ 5 |
+| Gasto fora do horário de pico | Por edição | Por mês | R$ 10 duram |
+|---|---|---|---|
+| Dia comum | R$ 0,04 | R$ 1,25 | 8 meses |
+| Dia comum, com folga | R$ 0,06 | R$ 1,75 | quase 6 meses |
+| Todo dia no pior caso | R$ 0,28 | R$ 8,50 | pouco mais de 1 mês |
 
-O custo é uma estimativa: 7 textos por dia, pelo tamanho medido das notícias de hoje, sem impostos. O pior caso conta 24 textos no tamanho máximo. O gasto real aparece no relatório de cada rodada.
+A conta já inclui a segunda chamada, que confere o texto. O dia comum tem 7 textos, com cerca de 28 mil tokens de leitura e 5 mil de escrita; a folga usa 40 mil e 7 mil. O pior caso tem 24 textos no tamanho máximo e é improvável. O tamanho das notícias foi medido em caracteres e convertido pela regra do DeepSeek; o número exato só aparece com a chave, no relatório de cada rodada. Dólar a R$ 5,68, sem impostos nem taxa do cartão.
 
-**Recomendação: OpenAI, `gpt-6-luna`.** É a mais barata das quatro, garante o formato e não treina com os dados. O DeepSeek sai mais caro neste horário e tem menos garantias. Em todas, só vai o texto público das notícias, nunca a lista de inscritos.
+- **Horário:** de segunda a sexta o preço dobra das 22h à 1h e das 3h às 7h, no horário de Brasília. Por isso o horário previsto é 7h17, que continua barato mesmo se o GitHub atrasar.
+- **Preço por milhão de tokens:** US$ 0,15 para ler e US$ 0,60 para escrever, fora do pico.
+- **Pagamento:** PayPal, cartão, Alipay ou WeChat Pay. Pix e boleto não aparecem. O saldo não vence. A recarga mínima e a aceitação de cartões brasileiros não estão na ajuda; só dá para ver na página de recarga.
+- **Dados:** ficam em servidores na China. A política permite usar dados para treinar os modelos e prevê o direito de recusar. Como só vai notícia pública, o risco é baixo. Os dados da conta, como e-mail e pagamento, seguem a mesma política.
 
-Não confirmado: se a OpenAI aceita Pix ou boleto, e a qualidade do português, que não foi testada em nenhuma das quatro. Antes de decidir de vez, vale rodar alguns dias.
+**Se o crédito acabar ou o DeepSeek falhar,** a rotina para, nada é enviado e Thyfani recebe o aviso.
 
-Para trocar de fornecedor, mude a linha `"usar"` em `ia.json` e cadastre o segredo com o nome que está lá.
+A qualidade do português do DeepSeek ainda não foi testada, porque isso exige a chave.
 
-Fontes: [OpenAI](https://developers.openai.com/api/docs/models/gpt-6-luna), [países da OpenAI](https://developers.openai.com/api/docs/supported-countries), [Mistral](https://docs.mistral.ai/models/mistral-small-4-0-26-03), [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing), [Google](https://ai.google.dev/gemini-api/docs/pricing).
+Para trocar de fornecedor, mude a linha `"usar"` em `ia.json` e cadastre o segredo com o nome que está lá. OpenAI, Mistral e Google já estão preenchidos. No Google, a cota grátis vale no Brasil, mas o limite diário só aparece dentro da conta e o conteúdo enviado pode ser lido por revisores e usado para melhorar os produtos.
+
+Fontes: [preços](https://api-docs.deepseek.com/quick_start/pricing), [recarga](https://static.deepseek.com/faq/index.html?lang=en#/question/top-up), [validade](https://static.deepseek.com/faq/index.html?lang=en#/question/balance-validity), [privacidade](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html), [erros](https://api-docs.deepseek.com/quick_start/error_codes).
+
+### Criar a chave e guardar no GitHub
+
+Esta parte é de Thyfani. A chave funciona como uma senha: não mande em conversa nem salve em arquivo.
+
+1. Entre em [platform.deepseek.com](https://platform.deepseek.com) e crie a conta.
+2. Abra **Top up** e coloque o menor valor que a página aceitar.
+3. Abra **API keys**, crie uma chave com o nome `newsletter` e copie. Ela costuma aparecer uma vez só.
+4. No GitHub, abra o repositório `meu-portfolio` e vá em **Settings > Secrets and variables > Actions**.
+5. Toque em **New repository secret**. Em **Name**, escreva `DEEPSEEK_API_KEY`. Em **Secret**, cole a chave. Toque em **Add secret**.
+
+Se a chave vazar, apague no DeepSeek e crie outra.
 
 ## Para ligar
 
 Tudo aqui depende de Thyfani, nesta ordem:
 
 1. Publicar as imagens `newsletter-jornal.png` e `newsletter-quadradinhos.png` com o site.
-2. Criar a conta na OpenAI, colocar o crédito mínimo, deixar a recarga automática desligada e criar uma chave.
+2. Criar a chave do DeepSeek e guardar no segredo `DEEPSEEK_API_KEY`, como explicado acima.
 3. Criar uma chave de API no Brevo. Ela dá acesso à conta toda. O bloqueio de endereços desconhecidos do Brevo precisa ficar desligado, porque o endereço das máquinas do GitHub muda.
-4. No GitHub, em Settings > Secrets and variables > Actions, colar os segredos `OPENAI_API_KEY`, `BREVO_API_KEY`, `BREVO_LISTA_ID` (número da lista de quem confirmou o cadastro) e `AVISO_EMAIL` (e-mail que recebe os avisos). Nunca colar chave em conversa ou arquivo.
+4. No GitHub, em Settings > Secrets and variables > Actions, colar também os segredos `BREVO_API_KEY`, `BREVO_LISTA_ID` (número da lista de quem confirmou o cadastro) e `AVISO_EMAIL` (e-mail que recebe os avisos). Nunca colar chave em conversa ou arquivo.
 5. Em Settings > Environments, criar `newsletter-aprovar`, marcar **Required reviewers** com a própria conta e deixar **Prevent self-review** desmarcado. Sem isso, o envio é recusado.
 6. Autorizar a cópia de `agendar/github-actions.yml.desligado` para `.github/workflows/newsletter.yml`, na `main`, e rodar uma vez pelo botão **Run workflow**, com a lista só com e-mails próprios.
 7. Se der certo, autorizar o horário, tirando o `#` das três linhas.
@@ -110,7 +123,7 @@ Fontes: [cobrança](https://docs.github.com/en/billing/concepts/product-billing/
 ## O que foi testado
 
 - **Com resposta simulada, sem IA:** o caminho inteiro. Cinco notícias inventadas; a que trazia número e nome falsos saiu da edição, e a que perdeu o "segundo a consultoria" foi recusada e corrigida na segunda tentativa.
-- **Com servidores de mentira:** formato do pedido às quatro IAs, aprovação no GitHub, rascunho e envio no Brevo, sem sair desta máquina.
+- **Com servidores de mentira:** formato do pedido às quatro IAs, falta de crédito no meio da edição, aprovação no GitHub, rascunho e envio no Brevo, sem sair desta máquina.
 - **Com notícias reais:** a coleta. As regras de texto também aceitaram três resumos antigos, feitos por uma IA local; a segunda leitura não foi repetida neles.
 
 Não testado: chamada real a uma IA paga, ao Brevo e ao GitHub; e o e-mail no Gmail. Também não foi confirmado se o plano grátis do Brevo libera campanhas pela API.
