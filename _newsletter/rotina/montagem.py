@@ -20,9 +20,17 @@ LINHA = "1px solid #2f6f5b"
 SITE = "https://thyfani.com.br/assets/"
 # Ilustrações próprias (veja _newsletter/ilustracoes). Assunto sem desenho usa a geral.
 GERAL = ("newsletter-geral.png", "Ilustração de um jornal aberto, com quadradinhos subindo da página")
-ILUSTRACOES = {
-    "Privacidade": ("newsletter-privacidade.png", "Ilustração de um computador com uma fechadura na tela e uma lupa sobre uma impressão digital"),
-}
+# Cada assunto tem duas, que se revezam. A primeira vale quando a edição não diz qual usar.
+ILUSTRACOES = {assunto: [(f"newsletter-{nome}.png", "Ilustração de " + texto) for nome, texto in lista] for assunto, lista in {
+    "Segurança": [("seguranca", "um cadeado fechado preso a uma corrente"), ("seguranca2", "um escudo com um sinal de atenção, cercado por setas")],
+    "Privacidade": [("privacidade", "um computador com uma fechadura na tela e uma lupa sobre uma impressão digital"), ("privacidade2", "um olho coberto por uma tarja")],
+    "Trabalho": [("trabalho", "uma mala de trabalho entre papéis empilhados e uma caneca"), ("trabalho2", "um crachá ao lado de uma engrenagem")],
+    "Lei": [("lei", "uma balança com um livro de um lado e um chip do outro"), ("lei2", "um martelo de juiz batendo na base")],
+    "Pesquisa": [("pesquisa", "um microscópio que amplia quadradinhos"), ("pesquisa2", "frascos de laboratório com bolhas quadradas")],
+    "Ferramentas": [("ferramentas", "uma chave de boca e uma chave de fenda cruzadas sobre uma engrenagem"), ("ferramentas2", "um celular cheio de quadradinhos, com um cursor")],
+    "Mercado": [("mercado", "um gráfico de barras que sobem e descem"), ("mercado2", "pilhas de moedas")],
+    "Inovação": [("inovacao", "um braço de robô empilhando quadradinhos"), ("inovacao2", "uma lâmpada com um circuito dentro")],
+}.items()}
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 DIAS = "Segunda-feira Terça-feira Quarta-feira Quinta-feira Sexta-feira Sábado Domingo".split()
 
@@ -58,18 +66,29 @@ def fontes(item):
     )
 
 
-def ilustracao(item):
-    arquivo, descricao = ILUSTRACOES.get(item.get("assunto"), GERAL)
+def proxima_ilustracao(assunto, historico):
+    """O desenho que o assunto não usou da última vez. `historico` guarda, por dia, o que cada edição usou."""
+    arquivos = [arquivo for arquivo, _ in ILUSTRACOES.get(assunto, [GERAL])]
+    for dia in sorted(historico, reverse=True):
+        for posicao, arquivo in enumerate(arquivos):
+            if arquivo in historico[dia]:
+                return arquivos[(posicao + 1) % len(arquivos)]
+    return arquivos[0]
+
+
+def ilustracao(item, escolhida=None):
+    opcoes = ILUSTRACOES.get(item.get("assunto"), [GERAL])
+    arquivo, descricao = next((o for o in opcoes if o[0] == escolhida), opcoes[0])
     # O texto alternativo tem cor e tamanho próprios, para ficar bom quando o e-mail bloqueia imagens.
     return (f'<img src="{SITE}{arquivo}" width="680" alt="{seguro(descricao)}" style="display:block;width:100%;max-width:680px;height:auto;margin:0 0 18px;border:{LINHA};box-sizing:border-box;'
             f'{SERIFA};font-style:italic;font-size:14px;line-height:20px;color:#a9a9c2">')
 
 
 def imagens():
-    return {SITE + arquivo for arquivo, _ in (GERAL, *ILUSTRACOES.values())}
+    return {SITE + arquivo for opcoes in ([GERAL], *ILUSTRACOES.values()) for arquivo, _ in opcoes}
 
 
-def noticia(item, manchete=False):
+def noticia(item, manchete=False, desenho=None):
     """Uma notícia. A manchete é maior e começa com letra capitular, como em jornal."""
     letra, entrelinha = (18, 28) if manchete else (16, 25)
     corpo = f"{SERIFA};font-size:{letra}px;line-height:{entrelinha}px;color:#e8e8f0"
@@ -86,7 +105,7 @@ def noticia(item, manchete=False):
             f'<span style="color:#00f5a0;font-style:normal">&#9632;</span> {claro(seguro(item["assunto"]))}</p>')
     linhas += [
         f'<h2{" class=" + chr(34) + "manchete" + chr(34) if manchete else ""} style="margin:0 0 14px;{TITULO};{titulo};word-wrap:break-word;overflow-wrap:break-word">{seguro(item["titulo"]) if manchete else claro(seguro(item["titulo"]))}</h2>',
-        *([ilustracao(item)] if manchete else []),
+        *([ilustracao(item, desenho)] if manchete else []),
         *(f'<p style="margin:0 0 14px;{corpo}">{p}</p>' for p in (primeiro, *outros)),
         f'<p style="margin:0;{SERIFA};font-size:14px;line-height:21px;color:#a9a9c2">{claro("Fonte: ")}{fontes(item)} '
         '<span style="color:#00f5a0">&#9632;</span></p>',
@@ -97,7 +116,7 @@ def noticia(item, manchete=False):
 def montar(edicao):
     pagina = MODELO.read_text(encoding="utf-8")
     manchete, *outras = edicao["noticias"]
-    linhas = [f'<tr><td style="padding:26px 0 0">{noticia(manchete, True)}</td></tr>']
+    linhas = [f'<tr><td style="padding:26px 0 0">{noticia(manchete, True, edicao.get("ilustracao"))}</td></tr>']
     for n in range(0, len(outras), 2):
         par = outras[n:n + 2]
         borda = "4px double #00f5a0" if n == 0 else LINHA

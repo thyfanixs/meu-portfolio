@@ -46,7 +46,7 @@ O texto dos feeds é tratado como material de leitura. A IA não abre páginas n
 
 A manchete leva um desenho próprio, escolhido por código pelo assunto da notícia. Hoje existem dois: privacidade e um geral, que serve para todos os outros assuntos. As fotos dos sites de notícia não são usadas, porque têm direitos autorais. Com as imagens bloqueadas, aparece uma descrição no lugar.
 
-Os desenhos estão em `_newsletter/ilustracoes/desenho.html`. Para criar outro, acrescente o desenho ali, gere o PNG e inclua o assunto em `ILUSTRACOES`, em `montagem.py`:
+Cada assunto tem dois desenhos, que se revezam quando ele volta à manchete. Os desenhos estão em `_newsletter/ilustracoes/desenho.html`. Para criar outro, acrescente o desenho ali, gere o PNG e inclua o assunto em `ILUSTRACOES`, em `montagem.py`:
 
 ```bash
 python3 _newsletter/ilustracoes/gerar.py privacidade geral

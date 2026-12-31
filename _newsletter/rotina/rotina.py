@@ -118,11 +118,12 @@ def produzir(modelo, lista, agora, registro, provas):
     }
 
 
-def fechar(modelo, lista, agora, registro, provas):
+def fechar(modelo, lista, agora, registro, provas, historico):
     """Produz, confere a edição inteira outra vez e monta a página. Devolve (edição, página) ou (None, None)."""
     edicao = produzir(modelo, lista, agora, registro, provas)
     if not edicao:
         return None, None
+    edicao["ilustracao"] = montagem.proxima_ilustracao(edicao["noticias"][0]["assunto"], historico)
     pagina = montagem.montar(edicao)
     problemas = verificacao.conferir_edicao(edicao, lista, MINIMO, data_curta)
     problemas += verificacao.conferir_pagina(pagina, montagem.MODELO.read_text(encoding="utf-8"), edicao, montagem.imagens())
@@ -165,7 +166,7 @@ def principal():
 
     inicio = time.time()
     try:
-        edicao, pagina = fechar(modelo, lista, agora, registro, provas)
+        edicao, pagina = fechar(modelo, lista, agora, registro, provas, {d: usado for d, usado in historico.items() if d != dia})
     finally:  # o relatório sai mesmo quando algo falha
         relatorio = {"simulacao": op.simular, "modelo": modelo.config["modelo"], "segundos": round(time.time() - inicio), "pedidos": modelo.pedidos,
                      "tokens_lidos": modelo.entrada, "tokens_escritos": modelo.saida, "custo_em_dolar": round(modelo.custo(), 5),
@@ -183,7 +184,7 @@ def principal():
     (pasta / f"{dia}.html").write_text(pagina, encoding="utf-8")
     (pasta / f"{dia}.json").write_text(json.dumps(edicao, ensure_ascii=False, indent=2), encoding="utf-8")
     (pasta / f"{dia}.previa.html").write_text(montagem.previa(pagina), encoding="utf-8")
-    historico[dia] = [f["link"] for n in edicao["noticias"] for f in n["fontes"]]
+    historico[dia] = [f["link"] for n in edicao["noticias"] for f in n["fontes"]] + [edicao["ilustracao"]]
     arquivo_historico.write_text(json.dumps(dict(sorted(historico.items())[-30:]), indent=2), encoding="utf-8")
     print(f"Edição pronta: {pasta / (dia + '.html')}")
     return 0

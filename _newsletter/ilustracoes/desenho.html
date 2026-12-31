@@ -30,6 +30,21 @@ const caixa = (x, y, w, h, r = 0) => { const p = new Path2D(); p.roundRect(x, y,
 const poli = (...p) => { const f = new Path2D(); p.forEach(([x, y], i) => i ? f.lineTo(x, y) : f.moveTo(x, y)); f.closePath(); return f; };
 const roda = (x, y, r) => { const p = new Path2D(); p.arc(x, y, r, 0, 7); return p; };
 
+const PI = Math.PI;
+const curva = d => new Path2D(d);
+const traco = (f, w = 5, cor = VERDE) => { c.strokeStyle = cor; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.stroke(f); };
+const vazio = (f, w = 5) => { c.fillStyle = FUNDO; c.fill(f); traco(f, w); };
+const cheia = f => { c.fillStyle = VERDE; c.fill(f); };
+const tubo = (f, w = 30, borda = 5) => { traco(f, w); traco(f, w - 2 * borda, FUNDO); };  // haste oca que segue uma linha
+const girado = (x, y, a, faz) => { c.save(); c.translate(x, y); c.rotate(a); faz(); c.restore(); };
+const mesa = (y = 440) => gravar(poli([60, y], [1140, y], [1190, 500], [10, 500]), x => .12 + .3 * (1 - Math.abs(x - 600) / 600), 0, 8, 4);
+const soltos = lista => { for (const [x, y, t, l] of lista) gravar(caixa(x, y, t, t), (a, b) => l * (1.1 - (b - y) / t * .5), -.6, 6, 4); };
+const engrenagem = (x, y, r, dentes) => {
+  const f = new Path2D(), n = dentes * 4;
+  for (let i = 0; i < n; i++) { const a = (i + .5) / n * 2 * PI, q = i % 4 < 2 ? r : r * .8; f[i ? 'lineTo' : 'moveTo'](x + q * Math.cos(a), y + q * Math.sin(a)); }
+  f.closePath(); return f;
+};
+
 const DESENHOS = {
   // Computador com fechadura na tela; a lupa mostra uma impressão digital.
   privacidade() {
@@ -71,6 +86,174 @@ const DESENHOS = {
     pagina(-1); pagina(1);
     for (const [x, y, t, l] of [[575, 118, 50, .9], [655, 70, 42, .6], [505, 62, 34, .45], [735, 112, 34, .75], [600, 26, 26, .35], [815, 52, 28, .4], [425, 100, 26, .6], [880, 98, 18, .5], [350, 48, 18, .35]])
       gravar(caixa(x, y, t, t), (a, b) => l * (1.1 - (b - y) / t * .5), -.6, 6, 4);
+  },
+  // Cadeado fechado, preso por uma corrente.
+  seguranca() {
+    mesa(452);
+    for (let i = 0; i < 12; i++) {
+      const x = 40 + i * 102, y = 318 + Math.pow((x - 600) / 600, 2) * -70;
+      if (i % 2) { tubo(caixa(x - 58, y - 24, 116, 48, 24), 18, 4); } else { tubo(curva(`M${x - 46} ${y}L${x + 46} ${y}`), 20, 4); }
+    }
+    tubo(curva('M500 240V150A100 100 0 0 1 700 150V240'), 48);
+    traco(curva('M488 236V150A112 112 0 0 1 560 48'), 6);
+    gravar(caixa(430, 216, 340, 238, 26), x => .85 - (x - 430) / 440, PI / 2, 8);
+    gravar(caixa(456, 242, 288, 186, 12), (x, y) => .55 - Math.hypot(x - 520, y - 290) / 420, -.6, 8, 4);
+    vazio(curva('M578 352A36 36 0 1 1 622 352L634 402H566Z'), 6);
+  },
+  // Escudo que segura setas vindas de fora.
+  seguranca2() {
+    mesa(456);
+    for (const [x, y, a] of [[120, 110, .16], [90, 250, 0], [120, 390, -.16]]) for (const lado of [1, -1])
+      girado(lado > 0 ? x : 1200 - x, y, lado > 0 ? a : PI - a, () => { traco(curva('M0 0H220'), 12); cheia(poli([210, -28], [276, 0], [210, 28])); traco(curva('M0 0L-24 -20M24 0L0 -20M0 0L-24 20M24 0L0 20'), 7); });
+    gravar(curva('M600 28C660 66 730 82 800 84V240C800 352 710 432 600 476C490 432 400 352 400 240V84C470 82 540 66 600 28Z'), x => .9 - (x - 400) / 560, PI / 2, 8, 6);
+    gravar(curva('M600 74C650 100 704 114 760 118V240C760 326 690 394 600 432C510 394 440 326 440 240V118C496 114 550 100 600 74Z'), (x, y) => .6 - Math.hypot(x - 530, y - 170) / 460, -.6, 9, 5);
+    for (const f of [poli([566, 146], [634, 146], [618, 312], [582, 312]), roda(600, 358, 24)]) { traco(f, 26, FUNDO); cheia(f); traco(f, 8); }
+  },
+  // Olho atrás de uma tarja: ver sem permissão.
+  privacidade2() {
+    const olho = curva('M190 250C330 70 470 20 600 20C730 20 870 70 1010 250C870 430 730 480 600 480C470 480 330 430 190 250Z');
+    gravar(olho, (x, y) => .12 + Math.pow(Math.abs(x - 600) / 410, 2) * .6, 0, 9, 7);
+    gravar(roda(600, 250, 168), (x, y) => .9 - Math.abs(Math.hypot(x - 600, y - 250) - 120) / 90, .5, 8, 6);
+    vazio(roda(600, 250, 80), 6); cheia(caixa(562, 196, 34, 34)); cheia(caixa(612, 262, 18, 18));
+    girado(600, 250, -.42, () => {
+      c.fillStyle = FUNDO; c.fill(caixa(-560, -58, 1120, 116, 16));
+      gravar(caixa(-540, -40, 1080, 80, 10), (x, y) => .82 - (y + 40) / 130, 0, 8, 6);
+    });
+  },
+  // Mala de trabalho, caneca e pilha de papéis.
+  trabalho() {
+    mesa(432);
+    tubo(curva('M520 150V104Q520 78 546 78H654Q680 78 680 104V150'), 30);
+    gravar(caixa(370, 146, 460, 292, 26), x => .85 - (x - 370) / 580, PI / 2, 8, 6);
+    gravar(curva('M370 172Q370 146 396 146H804Q830 146 830 172V250Q720 306 600 306Q480 306 370 250Z'), (x, y) => .62 - (y - 146) / 330, -.5, 9, 5);
+    vazio(caixa(562, 274, 76, 62, 8), 6); cheia(caixa(588, 292, 24, 26));
+    tubo(curva('M1012 316Q1066 310 1062 354Q1058 394 1006 386'), 24);
+    gravar(poli([890, 288], [1022, 288], [1010, 438], [902, 438]), x => .8 - (x - 890) / 190, PI / 2, 7);
+    traco(curva('M926 262Q906 236 926 212T926 164M976 262Q956 236 976 212T976 164'), 6);
+    for (let i = 0; i < 5; i++) gravar(caixa(120 + (i % 2) * 14, 408 - i * 25, 196, 24, 4), x => i % 2 ? .25 : .6 - (x - 120) / 420, 0, 6, 4);
+  },
+  // Crachá com um retrato sem rosto e uma engrenagem ao fundo.
+  trabalho2() {
+    gravar(engrenagem(880, 270, 210, 12), (x, y) => .55 - (x - 670) / 700, -.6, 9, 6); vazio(roda(880, 270, 84), 6);
+    traco(curva('M352 -10L486 96M688 -10L554 96'), 34); traco(curva('M352 -10L486 96M688 -10L554 96'), 22, FUNDO);
+    gravar(caixa(484, 78, 72, 50, 8), () => .6, 0, 7);
+    gravar(caixa(350, 116, 340, 366, 24), x => .8 - (x - 350) / 420, PI / 2, 8, 6);
+    vazio(caixa(376, 160, 288, 296, 10), 5); cheia(caixa(484, 132, 72, 12, 6));
+    c.save(); c.clip(caixa(396, 180, 248, 170, 6)); gravar(caixa(396, 180, 248, 170), (x, y) => .32 - (y - 180) / 700, 0, 9, 0);
+    gravar(curva('M430 360Q434 286 520 286Q606 286 610 360Z'), x => .85 - (x - 430) / 260, PI / 2, 7); gravar(roda(520, 240, 42), x => .85 - (x - 478) / 110, PI / 2, 7); c.restore();
+    traco(caixa(396, 180, 248, 170, 6), 5);
+    cheia(caixa(396, 376, 248, 20)); cheia(caixa(396, 412, 170, 14)); cheia(caixa(596, 408, 48, 22));
+  },
+  // Balança: de um lado um livro, do outro um chip.
+  lei() {
+    mesa(452);
+    gravar(poli([490, 420], [710, 420], [750, 460], [450, 460]), x => .85 - (x - 450) / 420, 0, 7);
+    gravar(poli([584, 96], [616, 96], [630, 420], [570, 420]), x => .95 - (x - 570) / 80, PI / 2, 7);
+    traco(curva('M290 122L230 330M290 122L350 330M910 122L850 330M910 122L970 330'), 4);
+    gravar(curva('M280 108Q440 130 600 82Q760 130 920 108V136Q760 158 600 112Q440 158 280 136Z'), x => .85 - (x - 280) / 1100, PI / 2, 7);
+    gravar(roda(600, 70, 34), (x, y) => .9 - (x - 566) / 90, -.6, 7);
+    gravar(caixa(222, 254, 136, 26, 4), () => .3, 0, 6, 4); gravar(caixa(212, 282, 156, 46, 6), x => .85 - (x - 212) / 220, PI / 2, 7);
+    for (let i = 0; i < 4; i++) traco(curva(`M${874 + i * 24} 236V328`), 6);
+    gravar(caixa(856, 252, 108, 74, 6), (x, y) => .7 - (x - 856) / 200, -.6, 7); vazio(caixa(886, 272, 48, 34, 3), 4);
+    for (const x of [290, 910]) gravar(curva(`M${x - 118} 328H${x + 118}Q${x + 90} 398 ${x} 398Q${x - 90} 398 ${x - 118} 328Z`), a => .85 - (a - x + 118) / 300, 0, 7, 6);
+  },
+  // Martelo de juiz sobre a base.
+  lei2() {
+    mesa(440);
+    gravar(curva('M250 404H650V442Q650 456 636 456H264Q250 456 250 442Z'), x => .8 - (x - 250) / 560, PI / 2, 7); gravar(caixa(284, 372, 332, 34, 6), x => .7 - (x - 284) / 500, 0, 7);
+    girado(470, 220, -.42, () => {
+      gravar(caixa(100, -21, 620, 42, 20), (x, y) => .9 - (y + 21) / 56, 0, 7);
+      gravar(caixa(-94, -104, 188, 208, 6), x => .85 - (x + 94) / 260, PI / 2, 8, 6);
+      gravar(caixa(-112, -140, 224, 40, 10), x => .9 - (x + 112) / 290, PI / 2, 7); gravar(caixa(-112, 100, 224, 40, 10), x => .9 - (x + 112) / 290, PI / 2, 7);
+      vazio(caixa(-94, -26, 188, 14), 4); vazio(caixa(-94, 12, 188, 14), 4);
+    });
+    traco(curva('M214 338L160 316M206 378L146 384M690 356L744 330M700 392L760 396'), 9);
+  },
+  // Microscópio.
+  pesquisa() {
+    mesa(446);
+    gravar(curva('M400 446Q400 408 440 408H760Q800 408 800 446V456H400Z'), x => .85 - (x - 400) / 540, PI / 2, 8, 6);
+    tubo(curva('M640 118Q790 150 778 284Q770 372 700 408'), 58, 6);
+    traco(curva('M668 128Q764 164 756 280'), 7);
+    gravar(caixa(430, 332, 270, 28, 6), x => .8 - (x - 430) / 400, 0, 7); cheia(caixa(496, 318, 110, 12));
+    girado(566, 176, .3, () => {
+      gravar(caixa(-22, 98, 44, 46, 4), x => .8 - (x + 22) / 70, PI / 2, 6); gravar(caixa(-38, -110, 76, 212, 10), x => .9 - (x + 38) / 100, PI / 2, 7, 6);
+      gravar(caixa(-50, -40, 100, 36, 6), x => .8 - (x + 50) / 140, 0, 6); gravar(caixa(-28, -164, 56, 56, 6), x => .9 - (x + 28) / 80, PI / 2, 6);
+    });
+    gravar(roda(778, 290, 38), (x, y) => .85 - (x - 740) / 110, -.6, 7); vazio(roda(778, 290, 14), 4);
+    vazio(roda(222, 246, 140), 6); c.save(); c.clip(roda(222, 246, 134)); soltos([[132, 176, 62, .8], [220, 142, 40, .5], [246, 216, 76, .7], [164, 286, 50, .6], [262, 318, 38, .4], [104, 252, 34, .4]]); c.restore();
+    traco(curva('M362 262L486 322'), 4);
+  },
+  // Frascos de laboratório; as bolhas são quadradinhos.
+  pesquisa2() {
+    mesa(446);
+    const frasco = curva('M546 96V210L402 424Q390 456 424 456H776Q810 456 798 424L654 210V96Z');
+    vazio(frasco, 7); c.save(); c.clip(frasco); gravar(curva('M380 312Q490 292 600 312T820 312V460H380Z'), (x, y) => .85 - (x - 400) / 560, 0, 9, 5);
+    c.restore(); traco(frasco, 7); gravar(caixa(528, 74, 144, 28, 10), () => .6, 0, 7);
+    for (const [x, y, t] of [[540, 352, 34], [620, 386, 26], [660, 336, 22], [488, 396, 24]]) vazio(caixa(x, y, t, t), 5);
+    soltos([[580, 238, 26, .7], [612, 170, 22, .6], [574, 122, 18, .5], [590, 32, 28, .6], [648, 14, 18, .4], [540, 18, 18, .4]]);
+    gravar(caixa(858, 226, 268, 28, 6), x => .7 - (x - 858) / 440, 0, 7); gravar(caixa(858, 420, 268, 28, 6), x => .7 - (x - 858) / 440, 0, 7);
+    [[892, 300], [970, 340], [1048, 276]].forEach(([x, n]) => { const f = curva(`M${x} 160V400Q${x} 420 ${x + 24} 420Q${x + 48} 420 ${x + 48} 400V160Z`); vazio(f, 5); c.save(); c.clip(f); gravar(caixa(x, n, 48, 150), a => .85 - (a - x) / 70, PI / 2, 7, 4); c.restore(); traco(f, 5); traco(curva(`M${x - 8} 160H${x + 56}`), 9); });
+    gravar(roda(210, 344, 108), (x, y) => .8 - Math.hypot(x - 160, y - 300) / 200, -.5, 8, 6); vazio(curva('M182 118H238V246H182Z'), 5); gravar(caixa(166, 98, 88, 24, 8), () => .6, 0, 7);
+  },
+  // Chave de boca e chave de fenda sobre uma engrenagem.
+  ferramentas() {
+    gravar(engrenagem(600, 250, 236, 14), (x, y) => .5 - Math.hypot(x - 480, y - 130) / 640, 0, 9, 6); vazio(roda(600, 250, 120), 6);
+    girado(600, 250, .5, () => {
+      const f = new Path2D();
+      f.arc(370, 0, 84, PI + .38, -.46); f.lineTo(384, -36); f.lineTo(352, 0); f.lineTo(384, 36); f.arc(370, 0, 84, .46, PI - .38);
+      f.arc(-370, 0, 84, .38, PI - .46); f.lineTo(-384, 36); f.lineTo(-352, 0); f.lineTo(-384, -36); f.arc(-370, 0, 84, PI + .46, -.38); f.closePath();
+      traco(f, 26, FUNDO); gravar(f, (x, y) => .92 - (y + 60) / 130, 0, 8, 6); vazio(caixa(-250, -9, 440, 18, 9), 4);
+    });
+    girado(600, 250, -.5, () => {
+      const f = curva('M-420 -34Q-440 0 -420 34H-170L-140 16H290L320 26H400V-26H320L290 -16H-140L-170 -34Z');
+      traco(f, 26, FUNDO); gravar(caixa(-150, -14, 450, 28), () => .28, 0, 8, 5); gravar(poli([290, -14], [326, -28], [410, -20], [410, 20], [326, 28], [290, 14]), x => .8 - (x - 290) / 200, 0, 7);
+      gravar(caixa(-436, -46, 290, 92, 26), (x, y) => .92 - (y + 46) / 120, 0, 9, 6); vazio(caixa(-400, -14, 210, 10, 5), 3); vazio(caixa(-400, 12, 210, 10, 5), 3);
+    });
+  },
+  // Celular com quadradinhos no lugar dos aplicativos e um cursor.
+  ferramentas2() {
+    mesa(462);
+    gravar(caixa(440, 16, 320, 462, 38), x => .85 - (x - 440) / 420, PI / 2, 8, 6); vazio(caixa(462, 56, 276, 382, 12), 5); cheia(caixa(556, 32, 88, 10, 5));
+    for (let l = 0; l < 4; l++) for (let k = 0; k < 3; k++) { const x = 484 + k * 82, y = 78 + l * 88; gravar(caixa(x, y, 66, 66, 12), (a, b) => [.8, .35, .6, .2, .7, .45, .3, .85, .5, .65, .25, .55][l * 3 + k] * (1.1 - (b - y) / 130), [-.6, 0, PI / 2][(l + k) % 3], 7, 4); }
+    const seta = curva('M690 262L690 432L732 394L762 458L794 442L764 380L820 376Z'); traco(seta, 26, FUNDO); gravar(seta, x => .95 - (x - 690) / 240, PI / 2, 7, 6);
+    soltos([[330, 120, 60, .7], [246, 196, 42, .5], [348, 262, 34, .4], [190, 96, 30, .35], [268, 330, 26, .3], [826, 96, 60, .7], [926, 164, 42, .5], [858, 218, 30, .4], [1000, 84, 30, .35], [962, 288, 26, .3]]);
+  },
+  // Barras que sobem e descem, com a linha por cima. Serve para notícia de alta e de queda.
+  mercado() {
+    mesa(446);
+    [210, 300, 180, 262, 340, 226, 300, 240].forEach((h, i) => { const x = 164 + i * 112; gravar(poli([x + 74, 452 - h], [x + 94, 436 - h], [x + 94, 440], [x + 74, 456]), () => .2, 0, 7, 4); gravar(poli([x, 452 - h], [x + 20, 436 - h], [x + 94, 436 - h], [x + 74, 452 - h]), () => .1, 0, 7, 4); gravar(caixa(x, 452 - h, 74, h + 4), a => .85 - (a - x) / 120, PI / 2, 8, 5); });
+    const l = curva('M100 214L212 170L324 78L436 200L548 116L660 40L772 152L884 78L996 138L1108 96'); traco(l, 30, FUNDO); traco(l, 11);
+    for (const [x, y] of [[212, 170], [324, 78], [436, 200], [548, 116], [660, 40], [772, 152], [884, 78], [996, 138]]) vazio(caixa(x - 13, y - 13, 26, 26), 6);
+  },
+  // Pilhas de moedas; a face da moeda tem um quadradinho.
+  mercado2() {
+    mesa(440);
+    [[190, 3], [370, 5], [550, 8], [730, 6]].forEach(([x, n]) => { for (let i = 0; i < n; i++) { const y = 420 - i * 36, d = (i % 2) * 8; gravar(curva(`M${x + d} ${y}V${y + 26}A80 20 0 0 0 ${x + 160 + d} ${y + 26}V${y}Z`), a => .9 - (a - x) / 200, PI / 2, 7, 4); gravar(curva(`M${x + d} ${y}A80 20 0 0 1 ${x + 160 + d} ${y}A80 20 0 0 1 ${x + d} ${y}Z`), () => .15, 0, 6, 4); } });
+    gravar(roda(1010, 320, 126), (x, y) => .9 - (x - 884) / 330, PI / 2, 8, 6); vazio(roda(1010, 320, 98), 5); gravar(roda(1010, 320, 84), (x, y) => .4 - (y - 236) / 460, -.6, 8, 0); vazio(caixa(972, 282, 76, 76, 4), 6); cheia(caixa(992, 302, 36, 36));
+    soltos([[620, 60, 34, .7], [690, 24, 24, .45], [560, 34, 22, .4]]);
+  },
+  // Braço de robô que segura um quadradinho.
+  inovacao() {
+    mesa(446);
+    gravar(curva('M250 456V416Q250 392 274 392H486Q510 392 510 416V456Z'), x => .85 - (x - 250) / 360, PI / 2, 8, 6);
+    const braco = (x1, y1, x2, y2, w) => { const a = Math.atan2(y2 - y1, x2 - x1), d = Math.hypot(x2 - x1, y2 - y1); girado(x1, y1, a, () => { gravar(poli([0, -w], [d, -w * .72], [d, w * .72], [0, w]), (x, y) => .9 - (y + w) / (w * 2.6), 0, 8, 6); vazio(caixa(70, -9, d - 150, 18, 9), 4); }); };
+    braco(380, 370, 470, 112, 40); braco(470, 112, 800, 150, 34);
+    for (const [x, y, r] of [[380, 366, 58], [470, 112, 52], [800, 150, 42]]) { gravar(roda(x, y, r), a => .85 - (a - x + r) / (r * 2.6), -.6, 7, 6); vazio(roda(x, y, r * .4), 5); }
+    gravar(caixa(774, 186, 52, 60, 6), x => .85 - (x - 774) / 80, PI / 2, 7); gravar(caixa(728, 240, 144, 30, 6), () => .6, 0, 7);
+    gravar(poli([730, 268], [758, 268], [752, 330], [768, 366], [744, 374], [722, 330]), () => .75, 0, 6); gravar(poli([870, 268], [842, 268], [848, 330], [832, 366], [856, 374], [878, 330]), () => .4, 0, 6);
+    gravar(caixa(768, 312, 64, 64), (x, y) => .9 - (y - 312) / 110, -.6, 7, 5);
+    [[936, 382, .7], [1006, 382, .5], [971, 312, .6]].forEach(([x, y, l]) => gravar(caixa(x, y, 64, 64), (a, b) => l * (1.1 - (b - y) / 110), -.6, 7, 5));
+  },
+  // Lâmpada com um circuito dentro.
+  inovacao2() {
+    for (let i = 0; i < 9; i++) { const a = PI + (i + .0) * PI / 8; traco(curva(`M${600 + 236 * Math.cos(a)} ${206 + 236 * Math.sin(a) * .95}L${600 + (i % 2 ? 290 : 330) * Math.cos(a)} ${206 + (i % 2 ? 290 : 330) * Math.sin(a) * .95}`), 10); }
+    const bulbo = curva('M532 372C532 318 424 292 424 192A176 170 0 0 1 776 192C776 292 668 318 668 372Z');
+    gravar(bulbo, (x, y) => .06 + Math.pow(Math.hypot(x - 640, y - 190) / 230, 3) * .75, -.6, 8, 7);
+    const fios = curva('M572 368V288H520V222M628 368V288H680V222M600 368V160M600 232H556V160M600 254H644V160'); traco(fios, 20, FUNDO); traco(fios, 7);
+    for (const [x, y] of [[520, 204], [680, 204], [600, 138], [556, 142], [644, 142]]) { const q = caixa(x - 16, y - 16, 32, 32); c.save(); traco(q, 14, FUNDO); c.restore(); cheia(q); }
+    for (let i = 0; i < 3; i++) gravar(caixa(530 - i * -4, 374 + i * 28, 140 - i * 8, 26, 10), x => .9 - (x - 530) / 180, 0, 6); gravar(curva('M560 460H640Q632 490 600 490Q568 490 560 460Z'), () => .7, 0, 6);
+    soltos([[250, 330, 52, .6], [330, 404, 36, .45], [180, 414, 30, .35], [900, 336, 52, .6], [846, 412, 34, .45], [986, 416, 30, .35]]);
   }
 };
 fundo(); DESENHOS[location.hash.slice(1) || 'geral']();

@@ -345,15 +345,26 @@ class Ilustracoes(unittest.TestCase):
             pagina = montagem.montar(e)
             self.assertEqual(sum(pagina.count(u) for u in montagem.imagens()), 1)
             self.assertRegex(pagina, rf'<img src="https://thyfani.com.br/assets/newsletter-{arquivo}.png" width="680" alt="Ilustração [^"]+"')
+        self.assertEqual(len(montagem.imagens()), 17)
         for endereco in montagem.imagens():
             arquivo = montagem.MODELO.parent.parent / "assets" / endereco.rsplit("/", 1)[1]
             self.assertLess(arquivo.stat().st_size, 100_000, arquivo.name)
+
+    def test_todo_assunto_reveza_dois_desenhos(self):
+        for assunto in [nome for nome, _ in coleta.ASSUNTOS] + ["Mercado", "Inovação"]:
+            a, b = (arquivo for arquivo, _ in montagem.ILUSTRACOES[assunto])
+            escolhe = lambda historico: montagem.proxima_ilustracao(assunto, historico)
+            self.assertEqual((escolhe({}), escolhe({"2027-01-01": ["https://exemplo.com/1", a]})), (a, b))
+            self.assertEqual(escolhe({"2027-01-02": [b], "2027-01-01": [a], "2027-01-03": ["newsletter-outra.png"]}), a)
+            e = {**edicao(4), "ilustracao": b}
+            e["noticias"][0]["assunto"] = assunto
+            self.assertIn(b, montagem.montar(e))
 
 
 class Fornecedor(unittest.TestCase):
     def test_simulacao_inteira(self):
         registro, achadas = [], []
-        pronta, pagina = rotina.fechar(simulacao.abrir(), simulacao.itens(AGORA), AGORA, registro, achadas)
+        pronta, pagina = rotina.fechar(simulacao.abrir(), simulacao.itens(AGORA), AGORA, registro, achadas, {})
         titulos = " ".join(n["titulo"] for n in pronta["noticias"])
         self.assertEqual(len(pronta["noticias"]), 4)
         self.assertNotIn("Ômega", titulos)  # número e nome inventados nas duas tentativas
@@ -390,7 +401,7 @@ class Fornecedor(unittest.TestCase):
         respostas = [(200, {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps({f"n{n}": 3 for n in range(1, 6)})}}]})]
         api = servir(self, lambda *_: respostas.pop() if respostas else (402, {}))  # o crédito acaba no meio da edição
         with self.assertRaisesRegex(rede.Falha, "sem crédito"):
-            rotina.fechar(ia.IA({**c, "endereco": api}, "chave-falsa"), simulacao.itens(AGORA), AGORA, [], [])
+            rotina.fechar(ia.IA({**c, "endereco": api}, "chave-falsa"), simulacao.itens(AGORA), AGORA, [], [], {})
         self.assertEqual(len(self.pedidos), 2)
 
 
