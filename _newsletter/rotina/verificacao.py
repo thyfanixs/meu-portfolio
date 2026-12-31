@@ -37,7 +37,7 @@ MANTEM_RESSALVA = re.compile(RESSALVA.pattern[:-3] + r"|para (o|a|os|as) \w+,|di
 NEGACAO_FORTE = re.compile(r"\b(nao|sem|nem|nenhum\w*|nunca|jamais|deix\w*|par(ou|ar|aram) de|imped\w*|evit\w*|proib\w*|desativ\w*|desligad\w*|suspen\w*|encerr\w*|cancel\w*|recus\w*|neg(ou|a|am|aram))\b")
 NEGACAO = re.compile(r"\b(nao|sem|nem|nenhum\w*|nunca|jamais|deix\w*|par(ou|ar|aram)|imped\w*|evit\w*|proib\w*|desativ\w*|desligad\w*|suspen\w*|ainda|encerr\w*|cancel\w*|recus\w*|neg(ou|a|am|aram)|cort\w*|bloque\w*|interromp\w*|barr(ou|ar|aram)|remov\w*|retir\w*)\b")
 # Palavras comuns que podem abrir uma frase. Qualquer outra precisa estar na fonte: pode ser um nome inventado.
-COMECOS = set(sem_acento("""abra acesse acrescente adicione agende ajuste analise anexe anote antes aperte apresente aproveite ative avise baixe busque clique cole combine compare comece compartilhe confirma confira
+COMECOS = set(sem_acento("""seja pedido pedidos exemplo exemplos muita muitas muito muitos basta vale quanto quanta abra acesse acrescente adicione agende ajuste analise anexe anote antes aperte apresente aproveite ative avise baixe busque clique cole combine compare comece compartilhe confirma confira
 conecte continue conte converse copie corrija crie dê defina deixe descreva desative dica digite diga divida edite encontre ensine entre envie escolha escreva especifique evite exija experimente explique
 faça fale fique forneça ganhe gere grave guarde importe inclua indique informe inicie instale junte leia lembre ligue liste mande mantenha marque monte mostre mude navegue ofereça organize ouça passe
 peça pense pergunte permita personalize pesquise planeje prefira prepare procure publique refaça reformule repita resuma responda revise salve selecione separe siga simplifique solicite teste toque
@@ -360,6 +360,21 @@ SEM_PROVA = "a prova apontada não está na fonte"
 SEM_NUMERO = "o número da frase não está no trecho que serve de prova"
 
 
+# "Cerca de 75%" não pode virar "75%", nem "até 10" virar "10". Cada grupo aceita as próprias variações.
+LIMITE_DO_NUMERO = [re.compile(rf"\b(?:{p})\s+(?:de |a |r\$ ?|us\$ ?|\$ ?|os |as |uns |umas )*(\d+(?:[.,]\d+)*)") for p in (
+    "cerca|aproximadamente|quase|em torno|por volta|perto|proximo", "mais|acima|superior|ultrapassa\\w*|passa\\w*", "menos|abaixo|inferior", "ate|no maximo|maximo|limite", "pelo menos|ao menos|no minimo|minimo|a partir")]
+
+
+def perdeu_o_limite(frase, prova):
+    """Números que na prova vêm com 'cerca de', 'mais de', 'até' ou parecido, e na frase aparecem secos."""
+    frase, prova = simples(frase), simples(prova)
+    todos = {valor(n) for n in re.findall(r"\d+(?:[.,]\d+)*", frase)}
+    perdidos = set()
+    for grupo in LIMITE_DO_NUMERO:
+        perdidos |= ({valor(n) for n in grupo.findall(prova)} - {valor(n) for n in grupo.findall(frase)}) & todos
+    return perdidos
+
+
 def falha(r, item):
     """O que há de errado com uma frase e a prova dela. None quer dizer que passou."""
     frase, prova = (GRUDADAS.sub(" ", sem_acento(r[c])) for c in ("frase", "prova"))
@@ -369,6 +384,8 @@ def falha(r, item):
         return SEM_PROVA
     if numeros(r["frase"]) - numeros(r["prova"]):
         return SEM_NUMERO
+    if perdeu_o_limite(r["frase"], r["prova"]):
+        return "o número perdeu o cerca de, mais de, menos de, até ou pelo menos que tem na fonte"
     if RESSALVA.search(prova) and not MANTEM_RESSALVA.search(frase):
         return "a fonte atribui a alguém ou não dá como certo, e a frase dá"
     prova = FALTA_SABER.sub("nao se sabe", prova)

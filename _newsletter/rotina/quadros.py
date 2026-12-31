@@ -82,8 +82,16 @@ def texto_da_pagina(tema, bruto):
     return coleta.limpar(texto.replace("<", " "))[:MAXIMO_DA_PAGINA]
 
 
+# Palavras que quem está começando não conhece. Só passam quando são o próprio assunto do quadro.
+DIFICIL = re.compile(r"\b[\w-]+\.(?:md|json|py|js|env)\b|\biterativ\w+|\bplayground\b|\bscripts?\b|\btokens?\b|\bdisparos?\b|\bshots?\b|\breposit[óo]rios?\b|\bdiret[óo]rios?\b|\bcoletor de lixo\b"
+                     r"|\brenderiz\w+|\bAPIs?\b|\bframeworks?\b|\bback-?end\b|\bfront-?end\b|\blinha de comando\b|\bdepura\w+|\bpar[âa]metros?\b|\bsuplementos?\b|\bworkspace\b|\badmin\b", re.I)
+
+
 def conferir(quadro, item):
     problemas = []
+    dificeis = {p for p in DIFICIL.findall(quadro["titulo"] + " " + quadro["texto"]) if p.lower().rstrip("s") not in item["titulo"].lower()}
+    if dificeis:
+        problemas.append("palavras difíceis para quem está começando; diga de um jeito comum ou deixe de fora: " + ", ".join(sorted(dificeis)))
     if not MENOR <= len(quadro["texto"]) <= MAIOR:
         problemas.append(f"texto com {len(quadro['texto'])} caracteres; o certo é de {MENOR} a {MAIOR}")
     if not 8 <= len(quadro["titulo"]) <= TITULO_MAXIMO or quadro["titulo"][-1] in ".!?:":

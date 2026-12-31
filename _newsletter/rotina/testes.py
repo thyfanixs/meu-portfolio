@@ -629,6 +629,20 @@ class Quadros(unittest.TestCase):
             self.assertIsNone(quadros.escrever(self.modelo([{**self.dica, "texto": texto}] * 4, frases=[self.dica["titulo"], *verificacao.frases_de(texto)]), self.dados(), [], None)[0])
         self.assertIsNone(quadros.escrever(self.modelo([self.dica] * 4, "nao_diz"), self.dados(), [], None)[0])
 
+    def test_recusa_palavra_dificil_menos_quando_ela_e_o_assunto(self):
+        quadro = {**self.dica, "texto": self.dica["texto"] + " O programa usa um script."}
+        self.assertTrue(any("difíceis" in p for p in quadros.conferir(quadro, self.dados())))
+        self.assertFalse(any("difíceis" in p for p in quadros.conferir(quadro, {**self.dados(), "titulo": "Scripts"})))
+
+    def test_numero_nao_perde_o_cerca_de(self):
+        perdeu = verificacao.perdeu_o_limite
+        self.assertTrue(perdeu("A receita cresce 75%.", "crescimento de aproximadamente 75% na receita"))
+        self.assertTrue(perdeu("Anexe 10 arquivos.", "você pode anexar até 10 arquivos"))
+        self.assertTrue(perdeu("São 100 rodadas.", "mais de 100 rodadas"))
+        self.assertFalse(perdeu("A receita cresce cerca de 75%.", "crescimento de aproximadamente 75% na receita"))
+        self.assertFalse(perdeu("O valor passa de R$ 5 milhões.", "mais de R$ 5 milhões"))
+        self.assertFalse(perdeu("São 6 partidas.", "um confronto de 6 partidas, mais 2 empates"))
+
     def test_tema_so_volta_depois_de_todos(self):
         lista = [{"titulo": t, "link": "https://exemplo.com/" + t} for t in "abcd"]
         usados, saiu = {}, []
