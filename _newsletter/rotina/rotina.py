@@ -22,7 +22,8 @@ import verificacao
 
 SAIDA = Path(__file__).resolve().parent / "saida"
 BRASILIA = ZoneInfo("America/Sao_Paulo")
-MINIMO, MAXIMO, POR_FONTE, POR_NOME, CANDIDATAS = 3, 4, 2, 2, 15
+MINIMO, MAXIMO, POR_FONTE, POR_NOME, CANDIDATAS = 4, 6, 2, 2, 25
+INOVACOES = 2  # no máximo, por edição, e só depois das notícias de IA
 
 
 def data_curta(item):
@@ -82,21 +83,22 @@ def escrever(modelo, item, registro, tentativas=2, ditas=()):
 
 
 def produzir(modelo, lista, agora, registro, provas):
-    curtas = [i for i in lista if len(i["titulo"]) <= verificacao.TITULO_MAXIMO and not verificacao.SUSPEITO.search(i["titulo"])][:CANDIDATAS]
+    curtas = [i for i in lista if len(i["titulo"]) <= verificacao.TITULO_MAXIMO and not verificacao.SUSPEITO.search(i["titulo"])]
+    curtas = [i for i in curtas if not i.get("inovacao")][:CANDIDATAS] + [i for i in curtas if i.get("inovacao")][:4 * INOVACOES]
     if len(curtas) < MINIMO:
         return None
     for item, nota in zip(curtas, modelo.escolher(curtas)):
         item["utilidade"] = nota
-    curtas = sorted((i for i in curtas if i["utilidade"] >= 2), key=lambda i: -(i["nota"] + 2 * i["utilidade"]))
+    curtas = sorted((i for i in curtas if i["utilidade"] >= 2), key=lambda i: (bool(i.get("inovacao")), -(i["nota"] + 2 * i["utilidade"])))
     noticias, usadas, nomes, ditas = [], {}, [], []
-    for posicao, item in enumerate(curtas):
+    for item in curtas:
         if len(noticias) == MAXIMO:
             break
-        if usadas.get(item["fonte"], 0) >= POR_FONTE:
+        if usadas.get(item["fonte"], 0) >= POR_FONTE or (item.get("inovacao") and sum(n["assunto"] == "Inovação" for n in noticias) >= INOVACOES):
             continue
         if any(nomes.count(n) >= POR_NOME for n in nomes_do_titulo(item)):
             continue
-        resumo, achadas = escrever(modelo, item, registro, 3 if posicao < 3 else 2, ditas)  # as três melhores ganham uma chance a mais
+        resumo, achadas = escrever(modelo, item, registro, 3, ditas)
         if not resumo:
             continue
         nomes += nomes_do_titulo(item)
@@ -174,7 +176,7 @@ def principal():
     for r in recusadas:
         print(f"  recusado: {r['titulo']}\n    " + "\n    ".join(r["problemas"]))
     if not edicao:
-        print("Sem edição: não houve pelo menos três notícias aprovadas.")
+        print(f"Sem edição: não houve pelo menos {MINIMO} notícias aprovadas.")
         return 3
     if op.simular:
         edicao["simulacao"] = True

@@ -25,6 +25,13 @@ FALA_DE_IA = re.compile(
 PROPAGANDA = re.compile(r"\bcupom\b|\boferta\b|% OFF|\bmais barato\b|\bpromo[çc][ãa]o\b|\bpatrocinad|\bpubli\b|R\$ ?\d+.*\b(Amazon|Magalu|Mercado Livre)\b", re.I)
 # Jogos ficam fora do tema. Retrospectiva, rumor e assunto pesado pedem julgamento de gente; a rotina deixa de fora.
 DEIXAR_DE_FORA = re.compile(r"retrospectiva|\bem 20\d\d:|\brumor|\bvazamento mostra|\bpode ganhar\b|\bpode lan[çc]ar\b|suic[íi]d|estupr|abuso sexual|\bnud[ez]|retardad|\bmorte\b|\bmorre|\bjogos\b|\bgames?\b|\bgamer|placas? de v[íi]deo|\bDLSS\b|\bFSR\b|upscaling|PlayStation|\bXbox\b|Nintendo", re.I)
+# Completam a edição quando faltam notícias de IA. Vale só o título, para não trazer assunto solto.
+INOVACAO = re.compile(
+    r"\brob[ôo]s?\b|rob[óo]tic|humanoide|qu[âa]ntic|exoesqueleto|pr[óo]tese|implante cerebral|chip cerebral|Neuralink|impress[ãa]o 3D|impressora 3D|nanotecnolog|biotecnolog|"
+    r"supercomputador|semicondutor|\bchips?\b|carros? aut[ôo]nomo|ve[íi]culos? aut[ôo]nomo|sem motorista|rob[ôo]t[áa]xi|realidade (aumentada|virtual|mista)|fus[ãa]o nuclear|"
+    r"\binven[çct]|prot[óo]tipo|nova tecnologia|(cientistas|pesquisadores|engenheiros) (criam|desenvolvem|constroem)", re.I
+)
+FORA_DA_INOVACAO = re.compile(r"guerra|bombarde|m[íi]ssil|\barmas?\b|\bmilitar|celular|smartphone|\biPhone|Galaxy|notebook|processador|monitor|fone de ouvido|\bTVs?\b|a[çc][õo]es|bolsa|bitcoin|cripto", re.I)
 TRABALHO = re.compile(
     r"\btrabalh|\bempresa|\bemprego|\bprofission|\bplanilha|\bExcel\b|\bWord\b|\bPowerPoint\b|\bDocs\b|\bGmail\b|\bWorkspace\b|"
     r"\bprivacidade|\bdados pessoais|\bLGPD\b|\bseguran[çc]a|\blei\b|\bprojeto de lei|\bgolpe|\bferramenta|\brecurso|\bwork|\bprivacy|\bsecurity|\bjobs?\b", re.I
@@ -168,10 +175,21 @@ def coletar(agora, horas, avisos):
         if isinstance(lidos, Exception):
             avisos.append(f"{fonte['nome']}: não foi lido ({type(lidos).__name__})")
             continue
-        recentes = [i for i in lidos if timedelta(0) <= agora - i["data"] <= timedelta(hours=horas)]
+        # Uma inovação não envelhece em um dia, e são poucas: vale a dos últimos três.
+        recentes = [i for i in lidos if timedelta(0) <= agora - i["data"] <= timedelta(hours=max(horas, 72) if e_inovacao(i) else horas)]
         avisos.append(f"{fonte['nome']}: {len(recentes)} de {len(lidos)} itens nas últimas {horas} horas")
         itens += recentes
     return itens
+
+
+def e_inovacao(item):
+    """Novidade de tecnologia ou ciência que não fala de IA."""
+    return not item["so_ia"] and not fala_de_ia(item) and bool(INOVACAO.search(item["titulo"])) and not FORA_DA_INOVACAO.search(item["titulo"])
+
+
+def fala_de_ia(item):
+    # Uma menção perdida no meio do texto não faz da notícia uma notícia de IA.
+    return bool(FALA_DE_IA.search(item["titulo"])) or len(FALA_DE_IA.findall(item["texto"][:1500])) >= 3
 
 
 def serve(item):
@@ -179,13 +197,12 @@ def serve(item):
         return False
     if PROPAGANDA.search(item["titulo"]) or DEIXAR_DE_FORA.search(item["titulo"]):
         return False
-    if item["so_ia"]:
-        return True
-    # Uma menção perdida no meio do texto não faz da notícia uma notícia de IA.
-    return bool(FALA_DE_IA.search(item["titulo"])) or len(FALA_DE_IA.findall(item["texto"][:1500])) >= 3
+    return item["so_ia"] or fala_de_ia(item) or e_inovacao(item)
 
 
 def assunto(item):
+    if item.get("inovacao"):
+        return "Inovação"
     for trecho in (item["titulo"], item["texto"][:500]):
         for nome, padrao in ASSUNTOS:
             if re.search(padrao, trecho, re.I):
@@ -245,5 +262,5 @@ def candidatas(itens, ja_usados, agora):
         horas = (agora - principal["data"]).total_seconds() / 3600
         trabalho = len(set(m.lower() for m in TRABALHO.findall(principal["titulo"] + " " + principal["texto"][:1200])))
         nota = principal["peso"] + 3 * len(outras) + min(trabalho, 4) - horas / 24
-        prontas.append({**principal, "confirmada_por": sorted(outras), "nota": round(nota, 2)})
+        prontas.append({**principal, "confirmada_por": sorted(outras), "inovacao": e_inovacao(principal), "nota": round(nota, 2)})
     return sorted(prontas, key=lambda i: -i["nota"])

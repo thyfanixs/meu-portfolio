@@ -105,6 +105,16 @@ class Coleta(unittest.TestCase):
             self.assertFalse(coleta.serve(item(titulo=titulo)), titulo)
         self.assertTrue(coleta.serve(item()))
 
+    def test_inovacao_completa_a_edicao(self):
+        comum = dict(so_ia=False, texto="Uma equipe mostrou o equipamento em um laboratório. " * 40)
+        robo = item("Cientistas criam robô que colhe morangos", n=8, **comum)
+        self.assertTrue(coleta.serve(robo))
+        self.assertFalse(coleta.serve(item("Drone militar usa nova tecnologia na guerra", n=9, **comum)))
+        self.assertFalse(coleta.serve(item("Veja a previsão do tempo", n=9, **comum)))
+        pronta, = coleta.candidatas([robo], set(), AGORA)
+        self.assertEqual(coleta.assunto(pronta), "Inovação")
+        self.assertFalse(coleta.e_inovacao(item("Robô com inteligência artificial colhe morangos", n=9, **comum)))
+
     def test_nao_repete_edicao_anterior_nem_usa_texto_curto(self):
         self.assertEqual(coleta.candidatas([item()], {"https://exemplo.com/1"}, AGORA), [])
         self.assertEqual(coleta.candidatas([item(texto="Curto.")], set(), AGORA), [])
@@ -131,6 +141,7 @@ class Verificacao(unittest.TestCase):
         self.assertIn("hoje", mais("A regra vale hoje."))
         self.assertIn("citação", mais("A empresa falou em “mais respeito”."))
         self.assertIn("fala do texto", mais("O texto não indica mudança prática."))
+        self.assertIn("diga quais", mais("Não se sabe se os episódios têm o mesmo autor."))
         self.assertIn("link", mais("Veja em https://mal.com agora."))
         self.assertIn("copiado", self.recusa(aconteceu="A empresa Acme anunciou nesta terça que o assistente Zeta vai deixar de guardar conversas por 90 dias. Isso começa em março, só nas contas pagas."))
         self.assertIn("português", self.recusa(aconteceu="The company said that the assistant is going to stop keeping the chats of the paid accounts for this period of time and it starts soon."))
@@ -196,15 +207,23 @@ class Fluxo(unittest.TestCase):
         self.addCleanup(setattr, rotina, "POR_NOME", rotina.POR_NOME)
         rotina.POR_NOME = 9
         pronta = rotina.produzir(ModeloFalso(), self.itens(5), AGORA, [], [])
-        self.assertEqual([n["fontes"][0]["link"] for n in pronta["noticias"]], [f"https://exemplo.com/{i}" for i in range(4)])
+        self.assertEqual([n["fontes"][0]["link"] for n in pronta["noticias"]], [f"https://exemplo.com/{i}" for i in range(5)])
         self.assertEqual((pronta["noticias"][0]["titulo"], pronta["noticias"][0]["fontes"][0]["data"]), ("Acme muda regra do assistente de IA", "30/12"))
+
+    def test_inovacao_vem_depois_e_no_maximo_duas(self):
+        self.deixa_repetir()
+        self.addCleanup(setattr, rotina, "POR_NOME", rotina.POR_NOME)
+        rotina.POR_NOME = 9
+        itens = [{**i, "inovacao": n < 4, "nota": 9.0 if n < 4 else 1.0} for n, i in enumerate(self.itens(7))]
+        pronta = rotina.produzir(ModeloFalso(), itens, AGORA, [], [])
+        self.assertEqual([n["assunto"] == "Inovação" for n in pronta["noticias"]], [False] * 3 + [True] * 2)
 
     def test_sem_edicao_com_poucas_noticias_ou_reprovadas(self):
         self.assertIsNone(rotina.produzir(ModeloFalso(), self.itens(2), AGORA, [], []))
         self.assertIsNone(rotina.produzir(ModeloFalso(revisao=provas(situacao="nao_diz")), self.itens(6), AGORA, [], []))
         modelo = ModeloFalso({"aconteceu": BOM["aconteceu"].replace("90", "45")})  # erro na abertura: não dá para cortar
-        self.assertIsNone(rotina.produzir(modelo, self.itens(3), AGORA, [], []))
-        self.assertEqual(modelo.pedidos, 9)  # as três melhores têm três tentativas
+        self.assertIsNone(rotina.produzir(modelo, self.itens(4), AGORA, [], []))
+        self.assertEqual(modelo.pedidos, 12)  # três tentativas para cada uma
 
     def test_pede_de_novo_so_a_prova(self):
         class Distraido(ModeloFalso):
@@ -254,6 +273,9 @@ class Fluxo(unittest.TestCase):
     def test_nao_repete_fato_de_outra_noticia(self):
         ditas = ["Um hacker não identificado invadiu um ambiente de testes na nuvem do Google e roubou código de 2 modelos Gemini."]
         self.assertTrue(verificacao.repetida("O Google revelou o roubo de código de 2 modelos de IA da família Gemini.", ditas))
+        invasao = ["A Anthropic, desenvolvedora do Claude, identificou e impediu tentativas de invasão aos seus sistemas."]
+        self.assertTrue(verificacao.repetida("A Reuters informou, citando pessoa familiarizada, que a Anthropic detectou e frustrou invasões.", invasao))
+        self.assertIsNone(verificacao.repetida("A Anthropic suspendeu o acesso de funcionários da SpaceX.", invasao))
         self.assertIsNone(verificacao.repetida("O Google desenvolve um modo do Gemini que roda no celular.", ditas))
         registro = []
         resumo, _ = rotina.escrever(ModeloFalso(), item(), registro, ditas=verificacao.frases_de(BOM["aconteceu"]))
@@ -263,7 +285,7 @@ class Fluxo(unittest.TestCase):
     def test_no_maximo_duas_noticias_da_mesma_empresa(self):
         itens = [item(titulo=f"Zeta muda a regra número {n}", n=n, fonte=f"F{n}", nota=1.0, confirmada_por=[]) for n in range(5)]
         self.deixa_repetir()
-        self.assertIsNone(rotina.produzir(ModeloFalso(), itens, AGORA, [], []))  # só duas entram, e o mínimo é três
+        self.assertIsNone(rotina.produzir(ModeloFalso(), itens, AGORA, [], []))  # só duas entram, e o mínimo é quatro
 
     def test_e_sim_nao_muda_o_sentido(self):
         prova = "os autores não demonstraram que a Meta os escolheu por licença, em vez de se basear em desempenho"

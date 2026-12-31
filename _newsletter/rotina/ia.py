@@ -39,7 +39,7 @@ Deixe o campo vazio quando a notícia não trouxer a informação."""
 PEDIDO = """Escreva a notícia a partir das anotações abaixo. Responda em JSON com um campo:
 - aconteceu: de 3 a 5 frases, com 300 a 600 caracteres no total. Cada frase tem um fato só e no máximo 22 palavras.
 Comece pelo fato principal, dizendo quem fez o quê. Repita o nome da empresa ou da pessoa em vez de começar a frase com ele, ela ou isso.
-Na primeira vez que citar uma pessoa, diga quem ela é. Para o que falta saber, diga quem não informou ou não confirmou.
+Na primeira vez que citar uma pessoa, diga quem ela é. Quem lê não viu a notícia: ligue cada termo técnico ao fato principal e explique-o na mesma frase, e não escreva os episódios ou os casos sem dizer quais. Para o que falta saber, diga quem não informou ou não confirmou.
 Não precisa usar todas as anotações: escolha as mais importantes, mas sempre conte o que é suspeita ou não foi confirmado.
 Não dê conselho, lição nem opinião. Não fale sobre "o texto", "a notícia" ou "as anotações"."""
 
@@ -140,8 +140,8 @@ class IA:
         resposta = self.perguntar(
             "notas",
             "Dê uma nota de 0 a 3 para cada notícia e responda em JSON: 3 se muda algo agora para quem usa ferramentas de IA no trabalho (privacidade, segurança, lei, "
-            "recurso novo em programa comum); 2 se é um fato importante do mercado de IA; 1 se é curiosidade, opinião, previsão ou material de divulgação de uma empresa; 0 se não é sobre IA, "
-            f"é propaganda ou lista, ou trata de jogos, placa de vídeo ou lançamento de aparelho.\n\n{marca}\n{lista}\n{marca}", esquema, 300)
+            "recurso novo em programa comum); 2 se é um fato importante do mercado de IA ou uma inovação concreta de tecnologia ou ciência, já mostrada ou testada; 1 se é curiosidade, opinião, previsão ou material de divulgação de uma empresa; 0 se não é sobre IA nem inovação, "
+            f"é propaganda ou lista, ou trata de jogos, placa de vídeo ou lançamento de aparelho.\n\n{marca}\n{lista}\n{marca}", esquema, 600)
         return [resposta[f"n{n}"] for n in range(1, len(itens) + 1)]
 
 

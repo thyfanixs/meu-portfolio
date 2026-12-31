@@ -33,6 +33,11 @@ def seguro(texto):
     return texto.replace("{", "&#123;").replace("}", "&#125;")
 
 
+def claro(conteudo):
+    """Letra branca ou cinza. As duas marcas a protegem do modo escuro do Gmail no celular (veja o estilo no modelo.html)."""
+    return f'<span class="tela"><span class="tinta">{conteudo}</span></span>'
+
+
 def link(url):
     partes = urlsplit(url)
     if partes.scheme != "https" or not partes.netloc or re.search(r"[\s<>\"'{}]", url):
@@ -48,7 +53,7 @@ def data_por_extenso(iso):
 def fontes(item):
     return ", ".join(
         f'<a href="{link(f["link"])}" style="color:#00f5a0;text-decoration:underline">{seguro(f["nome"])}</a>'
-        + (f' ({seguro(f["data"])})' if f.get("data") else "")
+        + (claro(f' ({seguro(f["data"])})') if f.get("data") else "")
         for f in item["fontes"]
     )
 
@@ -69,21 +74,21 @@ def noticia(item, manchete=False):
     letra, entrelinha = (18, 28) if manchete else (16, 25)
     corpo = f"{SERIFA};font-size:{letra}px;line-height:{entrelinha}px;color:#e8e8f0"
     titulo = "font-size:38px;line-height:42px;color:#00f5a0" if manchete else "font-size:20px;line-height:25px;color:#e8e8f0"
-    primeiro, *outros = [seguro(p) for p in item["aconteceu"].split("\n")]
+    primeiro, *outros = [claro(seguro(p)) for p in item["aconteceu"].split("\n")]
     if manchete:
         capitular = f"float:left;{TITULO};font-size:58px;line-height:50px;padding:5px 10px 0 0;color:#00f5a0"
         texto = item["aconteceu"].split("\n")[0]
-        primeiro = f'<span style="{capitular}">{seguro(texto[0])}</span>{seguro(texto[1:])}'
+        primeiro = f'<span style="{capitular}">{seguro(texto[0])}</span>{claro(seguro(texto[1:]))}'
     linhas = []
     if item.get("assunto"):
         linhas.append(
             f'<p style="margin:0 0 8px;{SERIFA};font-style:italic;font-size:15px;line-height:20px;color:#c9c9da">'
-            f'<span style="color:#00f5a0;font-style:normal">&#9632;</span> {seguro(item["assunto"])}</p>')
+            f'<span style="color:#00f5a0;font-style:normal">&#9632;</span> {claro(seguro(item["assunto"]))}</p>')
     linhas += [
-        f'<h2{" class=" + chr(34) + "manchete" + chr(34) if manchete else ""} style="margin:0 0 14px;{TITULO};{titulo};word-wrap:break-word;overflow-wrap:break-word">{seguro(item["titulo"])}</h2>',
+        f'<h2{" class=" + chr(34) + "manchete" + chr(34) if manchete else ""} style="margin:0 0 14px;{TITULO};{titulo};word-wrap:break-word;overflow-wrap:break-word">{seguro(item["titulo"]) if manchete else claro(seguro(item["titulo"]))}</h2>',
         *([ilustracao(item)] if manchete else []),
         *(f'<p style="margin:0 0 14px;{corpo}">{p}</p>' for p in (primeiro, *outros)),
-        f'<p style="margin:0;{SERIFA};font-size:14px;line-height:21px;color:#a9a9c2">Fonte: {fontes(item)} '
+        f'<p style="margin:0;{SERIFA};font-size:14px;line-height:21px;color:#a9a9c2">{claro("Fonte: ")}{fontes(item)} '
         '<span style="color:#00f5a0">&#9632;</span></p>',
     ]
     return "\n".join(linhas)

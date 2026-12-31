@@ -14,6 +14,7 @@ PERMITIDOS = {"ia", "brasil", "internet", "lgpd"}
 COPIA = 12  # palavras seguidas iguais às da fonte
 
 SUSPEITO = re.compile(r"https?:|www\.|\S+@\S+\.\S+|[<>{}\[\]`*#|]|\b(system|prompt|assistant|ignore|ignorar as instru)", re.I)
+VAGO = re.compile(r"\b(os|dos|nos|aos) (episodios|casos|incidentes)\b")
 VAZIO = re.compile(r"como (uma )?(IA|intelig[êe]ncia artificial|modelo de linguagem),? (eu|n[ãa]o)|n[ãa]o (h[áa]|tenho) informa[çc][õo]es suficientes|\b(o texto|a not[íi]cia|a reportagem|a mat[ée]ria) (n[ãa]o )?(diz|fornecid|inform|indic|apont|mencion|traz|permit|detalh|cit|explic|esclarec|suger)", re.I)
 PORTUGUES = set("de a o que e do da em um uma para com não os as no na por mais dos das se ao ou como pode são é foi".split())
 INGLES = set("the of and to in is that for with was are this from by".split())
@@ -161,6 +162,8 @@ def conferir_frases(tudo, item):
         problemas.append("texto com link ou código")
     if VAZIO.search(tudo):
         problemas.append("fala do texto ou de si, em vez de contar o fato")
+    if VAGO.search(sem_acento(tudo)):
+        problemas.append("fala em 'os episódios' ou 'os casos'; diga quais são, pelo nome")
     fora = numeros(tudo) - numeros(fonte)
     if fora:
         problemas.append("números que não estão na fonte: " + ", ".join(sorted(fora)))
@@ -190,6 +193,9 @@ def conferir_frases(tudo, item):
 
 
 COMUNS = {p[:5] for p in "para como mais pelo pela pelos pelas entre sobre segundo disse afirmou informou empresa empresas modelo modelos também ainda foram estão seus suas esse essa".split()} | {"tambe", "estao"}
+# Palavras diferentes para o mesmo fato: "frustrou invasões" repete "impediu tentativas de invasão".
+SINONIMOS = {raiz: grupo[0] for grupo in (["imped", "frust", "barro", "barra", "bloqu", "evito"], ["invas", "invad", "ataqu", "ataco"], ["ident", "detec"], ["roubo", "rouba", "furto", "copio", "copia"],
+                                          ["usara", "usava", "usou", "utili"], ["demis", "demit"], ["suspe", "inter", "encer"], ["lanco", "lanca", "apres"]) for raiz in grupo}
 MES = "janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro"
 DATA = re.compile(rf"\b(\d{{1,2}})o? de ({MES})\b|\((\d{{1,2}})(?:/\d{{1,2}})?\)")
 GRUDADAS = re.compile(r"\bnao[- ](identificad|autorizad)\w*")  # aqui o "não" faz parte do nome, não nega o fato
@@ -228,7 +234,7 @@ def data_de_outro_fato(frase, fonte):
 def repetida(frase, ditas):
     """A mesma informação já saiu em outra notícia da edição? Compara as palavras que carregam o fato."""
     def raizes(t):
-        return {p[:5] for p in palavras(t) if len(p) > 3 or p.isdigit()} - COMUNS
+        return {SINONIMOS.get(p[:5], p[:5]) for p in palavras(t) if len(p) > 3 or p.isdigit()} - COMUNS
     a = raizes(frase)
     for dita in ditas:
         b = raizes(dita)

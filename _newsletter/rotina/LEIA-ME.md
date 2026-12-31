@@ -7,12 +7,12 @@ Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por códi
 1. **Coleta** (`coleta.py`): lê os feeds de `fontes.json` e guarda o que saiu nas últimas 30 horas. Tira propaganda, rumores, repetidas e o que já saiu em outro dia.
 2. **Escolha:** a IA dá nota de 0 a 3 para cada título. Só passa quem tira 2 ou 3.
 3. **Texto** (`ia.py`): a IA lê uma notícia por vez, anota os fatos e escreve a partir das anotações. Não dá conselho nem opinião.
-4. **Conferência** (`verificacao.py`): descrita abaixo. As três notícias de maior nota têm três chances; as outras, duas. Se falhar em todas, a notícia sai da edição.
+4. **Conferência** (`verificacao.py`): descrita abaixo. Cada notícia tem três chances. Se falhar em todas, a notícia sai da edição.
 5. **Montagem** (`montagem.py`): preenche `modelo.html`.
 6. **Rascunho e aviso** (`brevo.py`): cria o rascunho no Brevo e manda a edição só para Thyfani.
 7. **Aprovação e envio** (`aprovacao.py` e `brevo.py`): conforme o modo.
 
-Com menos de três notícias aprovadas, nada é enviado e Thyfani recebe um aviso.
+Cada edição leva de quatro a seis notícias. Se faltarem notícias de IA, até duas de inovação completam a edição, sempre depois delas. Com menos de quatro aprovadas, nada é enviado e Thyfani recebe um aviso.
 
 ## Como a rotina evita invenção
 
@@ -143,7 +143,7 @@ Fontes: [cobrança](https://docs.github.com/en/billing/concepts/product-billing/
 
 - **Ajustes de 30/12/2026, depois de ler três rodadas reais:** a data é comparada só com o pedaço da frase em que está, e o nome da empresa sozinho não vale como prova. A correção leva o trecho da fonte que contradiz a frase. Um fato não sai em duas notícias, cada empresa aparece no título de no máximo duas, e "e sim" só passa se a fonte disser o mesmo.
 
-Não testado: chamada real ao Brevo, aprovação no GitHub e o e-mail no Gmail. Também não foi confirmado se o plano grátis do Brevo libera campanhas pela API.
+- **Fluxo completo, em 30/12/2026:** rascunho no Brevo, aviso, aprovação de Thyfani no GitHub e envio para dois e-mails próprios, com 2 de 2 entregues. O plano grátis do Brevo aceita campanhas pela API. No computador o visual ficou bom; no celular as letras claras apagaram. O modelo passou a protegê-las, o que foi conferido em uma imitação do modo escuro do Gmail, ainda não no aplicativo.
 
 No teste anterior, com IA local e regras mais fracas, passaram uma data errada, uma ordem de fatos trocada e duas análises de terceiros contadas como fato. As regras de hoje miram esses casos, mas só a fase de aprovação vai mostrar quanto resolvem.
 
