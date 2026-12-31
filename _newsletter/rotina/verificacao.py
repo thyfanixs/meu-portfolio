@@ -37,7 +37,12 @@ MANTEM_RESSALVA = re.compile(RESSALVA.pattern[:-3] + r"|para (o|a|os|as) \w+,|di
 NEGACAO_FORTE = re.compile(r"\b(nao|sem|nem|nenhum\w*|nunca|jamais|deix\w*|par(ou|ar|aram) de|imped\w*|evit\w*|proib\w*|desativ\w*|desligad\w*|suspen\w*|encerr\w*|cancel\w*|recus\w*|neg(ou|a|am|aram))\b")
 NEGACAO = re.compile(r"\b(nao|sem|nem|nenhum\w*|nunca|jamais|deix\w*|par(ou|ar|aram)|imped\w*|evit\w*|proib\w*|desativ\w*|desligad\w*|suspen\w*|ainda|encerr\w*|cancel\w*|recus\w*|neg(ou|a|am|aram)|cort\w*|bloque\w*|interromp\w*|barr(ou|ar|aram)|remov\w*|retir\w*)\b")
 # Palavras comuns que podem abrir uma frase. Qualquer outra precisa estar na fonte: pode ser um nome inventado.
-COMECOS = set(sem_acento("""a o as os um uma uns umas ao aos à às de do da dos das em no na nos nas num numa por pelo pela pelos pelas para com sem sob sobre entre até desde
+COMECOS = set(sem_acento("""abra acesse acrescente adicione agende ajuste analise anexe anote antes aperte apresente aproveite ative avise baixe busque clique cole combine compare comece compartilhe confirma confira
+conecte continue conte converse copie corrija crie dê defina deixe descreva desative dica digite diga divida edite encontre ensine entre envie escolha escreva especifique evite exija experimente explique
+faça fale fique forneça ganhe gere grave guarde importe inclua indique informe inicie instale junte leia lembre ligue liste mande mantenha marque monte mostre mude navegue ofereça organize ouça passe
+peça pense pergunte permita personalize pesquise planeje prefira prepare procure publique refaça reformule repita resuma responda revise salve selecione separe siga simplifique solicite teste toque
+traduza transforme treine troque use utilize veja verifique volte
+a o as os um uma uns umas ao aos à às de do da dos das em no na nos nas num numa por pelo pela pelos pelas para com sem sob sobre entre até desde
 após antes depois durante contra segundo conforme como quando onde enquanto porque pois se caso embora mas porém e ou nem também ainda já agora então assim isso isto esse essa
 esses essas este esta estes estas aquele aquela ele ela eles elas quem que qual quais cada todo toda todos todas outro outra outros outras muitos muitas alguns algumas nenhum
 nenhuma não sim é são foi foram há houve será serão está estão era eram tem têm vai vão pode podem deve devem precisa precisam cabe vale convém
@@ -147,10 +152,14 @@ def conferir(resumo, item):
         if not menor <= len(resumo[campo]) <= maior:
             problemas.append(f"{campo} com {len(resumo[campo])} caracteres; o certo é de {menor} a {maior}")
     problemas += conferir_frases(tudo, item)
-    lista = re.findall(r"[\wÀ-ÿ]+", tudo.lower())
-    if sum(p in PORTUGUES for p in lista) < 0.15 * len(lista) or sum(p in INGLES for p in lista) > 0.04 * len(lista):
+    if not parece_portugues(tudo):
         problemas.append("não parece português")
     return problemas
+
+
+def parece_portugues(texto):
+    lista = re.findall(r"[\wÀ-ÿ]+", texto.lower())
+    return sum(p in PORTUGUES for p in lista) >= 0.15 * len(lista) and sum(p in INGLES for p in lista) <= 0.04 * len(lista)
 
 
 def conferir_frases(tudo, item):
@@ -379,6 +388,10 @@ def conferir_revisao(revisao, resumo, item):
     """A segunda leitura aponta as provas; aqui o código confere cada uma. Toda frase precisa de prova."""
     if [r["frase"] for r in revisao] != frases_de(resumo["aconteceu"]):
         return ["a revisão não cobriu todas as frases"]
+    return falhas(revisao, item)
+
+
+def falhas(revisao, item):
     return [f"{motivo}: {r['frase']}" + na_fonte(r["prova"] if prova_existe(r["prova"], item) else "") for r in revisao if (motivo := falha(r, item))]
 
 

@@ -44,6 +44,20 @@ Não precisa usar todas as anotações: escolha as mais importantes, mas sempre 
 Não dê conselho, lição nem opinião. Não fale sobre "o texto", "a notícia" ou "as anotações"."""
 
 
+QUADROS = {
+    "Dica de IA": "Escreva uma dica de uso de IA para quem está começando, a partir da página abaixo. Escolha uma coisa só que a página ensina, a mais útil no dia a dia, e diga como fazer e para que serve. "
+                  "Diga o nome do programa, se a dica só vale nele. Se a página disser que precisa de plano pago ou que não está disponível para todos, conte isso. Fale com quem lê: abra, peça, escolha.",
+    "O que é": "Explique o que é o assunto da página abaixo para quem nunca ouviu falar dele. Diga o que é, para que serve e, se a página trouxer, um exemplo do dia a dia.",
+    "Curiosidade": "Conte uma curiosidade da página abaixo para quem não conhece a história da inteligência artificial. Escolha o fato mais surpreendente e o que ajuda a entendê-lo. "
+                   "Diga quem é a pessoa ou o que é a coisa. Só ligue o fato à inteligência artificial se a página fizer essa ligação. Não fale de morte, crime, doença nem vida íntima.",
+}
+QUADRO = """Responda em JSON com dois campos:
+- titulo: até 65 caracteres, sem ponto no fim, dizendo o fato ou a ação principal. Maiúscula só na primeira letra e em nomes.
+- texto: 2 a 4 frases curtas, com 180 a 420 caracteres no total. Cada frase tem um fato só. Não repita o título.
+Use palavras comuns. Escreva pedido ou comando em vez de prompt, e explique qualquer termo técnico que sobrar com o que a página diz.
+Não escreva "a página", "o texto" nem "o artigo"."""
+
+
 def formato(**campos):
     return {"type": "object", "properties": campos, "required": list(campos), "additionalProperties": False}
 
@@ -130,6 +144,15 @@ class IA:
         resumo = self.perguntar("resumo", mensagem, formato(aconteceu={"type": "string"}), 900)
         return {campo: " ".join(texto.split()) for campo, texto in resumo.items()}
 
+    def quadro(self, item, correcao=None):
+        """Dica, explicação ou curiosidade, a partir de uma página de ajuda ou de um verbete."""
+        marca = f"PAGINA-{secrets.token_hex(6)}"
+        mensagem = (f"{QUADROS[item['quadro']]}\n{QUADRO}\n\n{marca}\nTítulo: {item['titulo']}\n\n{item['texto']}\n{marca}")
+        if correcao:
+            mensagem += (f"\n\nA versão anterior foi recusada pelos motivos abaixo. Corrija ou troque a frase por outro fato da página.\n\n{marca}\n" + "\n".join(correcao) + f"\n{marca}")
+        resposta = self.perguntar("quadro", mensagem, formato(titulo={"type": "string"}, texto={"type": "string"}), 900)
+        return {campo: " ".join(texto.split()) for campo, texto in resposta.items()}
+
     def revisar(self, item, frases, de_novo=False):
         """Segunda leitura: para cada frase, a IA aponta o trecho da fonte que serve de prova. Quem decide é o código."""
         marca = f"NOTICIA-{secrets.token_hex(6)}"
@@ -141,7 +164,7 @@ class IA:
             aviso + "Confira cada frase com a notícia e responda em JSON. Em 'prova', copie da notícia, letra por letra, um trecho seguido de até 40 palavras que trata do mesmo fato, "
             "incluindo os números da frase e quem disse. Se precisar de dois trechos, separe com reticências. Em 'situacao', escreva confirma só se o trecho diz a mesma coisa com o mesmo grau de certeza; "
             "contradiz se diz o contrário, se a frase liga uma data, um número ou uma pessoa a outro fato, ou se dá como certo o que a notícia trata como suspeita, plano ou opinião; "
-            "nao_diz se a notícia não traz a informação ou se a frase é conselho.\n\n"
+            "nao_diz se a notícia não traz a informação" + (". Um conselho vale confirma se o trecho ensina ou recomenda a mesma coisa" if item.get("quadro") else " ou se a frase é conselho") + ".\n\n"
             f"Frases:\n{lista}\n\n{marca}\n{item['titulo']}\n\n{item['texto']}\n{marca}",
             formato(**{f"f{n}": analise for n in range(1, len(frases) + 1)}), 2000)
         return [{"frase": frase, **resposta[f"f{n}"]} for n, frase in enumerate(frases, 1)]

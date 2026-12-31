@@ -10,13 +10,14 @@ import json
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import coleta
 import ia
 import montagem
+import quadros
 import rede
 import verificacao
 
@@ -173,11 +174,12 @@ def produzir(modelo, lista, agora, registro, provas, ditas=()):
     }
 
 
-def fechar(modelo, lista, agora, registro, provas, historico):
+def fechar(modelo, lista, agora, registro, provas, historico, quadros_do_dia=lambda: []):
     """Produz, confere a edição inteira outra vez e monta a página. Devolve (edição, página) ou (None, None)."""
     edicao = produzir(modelo, lista, agora, registro, provas, ja_ditas(historico))
     if not edicao:
         return None, None
+    edicao["quadros"] = quadros_do_dia()
     edicao["ilustracao"] = montagem.proxima_ilustracao(edicao["noticias"][0]["assunto"], historico)
     pagina = montagem.montar(edicao)
     problemas = verificacao.conferir_edicao(edicao, lista, MINIMO, data_curta)
@@ -187,22 +189,38 @@ def fechar(modelo, lista, agora, registro, provas, historico):
     return edicao, pagina
 
 
+def amostra_de_quadros(dias, hoje, pasta, modelo):
+    usados, avisos, registro, provas = {}, [], [], []
+    for n in range(1, dias + 1):
+        dia = hoje + timedelta(days=n)
+        prontos = quadros.do_dia(modelo, dia, usados, avisos, registro, provas, traduzir, no_original)
+        usados |= {q["fonte"]["link"]: dia.isoformat() for q in prontos}
+    tudo = {"custo_em_dolar": round(modelo.custo(), 5), "avisos": avisos, "tentativas": registro, "provas": provas}
+    (pasta / "quadros.amostra.json").write_text(json.dumps(tudo, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"{len(provas)} quadros escritos, US$ {modelo.custo():.4f}", *avisos, sep="\n")
+    return 0 if provas else 3
+
+
 def principal():
     opcoes = argparse.ArgumentParser()
     opcoes.add_argument("--fornecedor", help="nome em ia.json; sem isto, vale a linha 'usar'")
     opcoes.add_argument("--horas", type=int, default=48)
     opcoes.add_argument("--so-coletar", action="store_true")
     opcoes.add_argument("--simular", action="store_true", help="notícias e respostas inventadas, para testar o caminho")
+    opcoes.add_argument("--so-quadros", type=int, metavar="DIAS", help="escreve os quadros dos próximos dias, para ler antes; não faz edição")
     op = opcoes.parse_args()
 
     agora = datetime.now(timezone.utc)
     dia = agora.astimezone(BRASILIA).strftime("%Y-%m-%d")
     pasta = SAIDA / "simulacao" if op.simular else SAIDA
     pasta.mkdir(parents=True, exist_ok=True)
+    if op.so_quadros:
+        return amostra_de_quadros(op.so_quadros, agora.astimezone(BRASILIA).date(), pasta, ia.abrir(op.fornecedor))
     for sobra in pasta.glob(f"{dia}.*"):  # uma edição velha do mesmo dia não pode passar por nova
         sobra.unlink()
     arquivo_historico = pasta / "historico.json"
     historico = json.loads(arquivo_historico.read_text(encoding="utf-8")) if arquivo_historico.exists() else {}
+    usados_nos_quadros = {link: d for link, d in historico.pop("quadros", {}).items() if d != dia}  # a edição refeita pode usar os mesmos
     if not op.simular:
         historico = {"0000-00-00": json.loads(JA_SAIU.read_text(encoding="utf-8")), **historico}
     usados = {link for d, links in historico.items() if d != dia for link in links}
@@ -223,7 +241,8 @@ def principal():
 
     inicio = time.time()
     try:
-        edicao, pagina = fechar(modelo, lista, agora, registro, provas, {d: usado for d, usado in historico.items() if d != dia})
+        edicao, pagina = fechar(modelo, lista, agora, registro, provas, {d: usado for d, usado in historico.items() if d != dia},
+                                *([] if op.simular else [lambda: quadros.do_dia(modelo, agora.astimezone(BRASILIA).date(), usados_nos_quadros, avisos, registro, provas, traduzir, no_original)]))
     finally:  # o relatório sai mesmo quando algo falha
         relatorio = {"simulacao": op.simular, "modelo": modelo.config["modelo"], "segundos": round(time.time() - inicio), "pedidos": modelo.pedidos,
                      "tokens_lidos": modelo.entrada, "tokens_escritos": modelo.saida, "custo_em_dolar": round(modelo.custo(), 5),
@@ -244,7 +263,9 @@ def principal():
     historico[dia] = [f["link"] for n in edicao["noticias"] for f in n["fontes"]] + [edicao["ilustracao"]]
     historico[dia] += [t for n in edicao["noticias"] for t in (n["titulo"], *verificacao.frases_de(n["aconteceu"]))]
     historico.pop("0000-00-00", None)
-    arquivo_historico.write_text(json.dumps(dict(sorted(historico.items())[-30:]), indent=2), encoding="utf-8")
+    usados_nos_quadros |= {q["fonte"]["link"]: dia for q in edicao["quadros"]}
+    arquivo_historico.write_text(json.dumps({**dict(sorted(historico.items())[-30:]), "quadros": usados_nos_quadros}, indent=2), encoding="utf-8")
+    print("\n".join(a for a in avisos if a.startswith("quadros:")))
     print(f"Edição pronta: {pasta / (dia + '.html')}")
     return 0
 

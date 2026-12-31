@@ -21,6 +21,11 @@ jobs:
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: python3 _newsletter/rotina/rotina.py
+      - name: Amostra dos quadros de seis dias
+        if: always()
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: python3 _newsletter/rotina/rotina.py --so-quadros 6
       - name: Guardar a edição e o relatório
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

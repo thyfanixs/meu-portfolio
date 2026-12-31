@@ -11,6 +11,7 @@ import brevo
 import coleta
 import ia
 import montagem
+import quadros
 import rede
 import rotina
 import simulacao
@@ -594,6 +595,85 @@ class Brevo(unittest.TestCase):
         for parte in ("actions/runs/1", "Aprovar ou recusar", "Na fonte: o assistente Zeta", "2 de 30"):
             self.assertIn(parte, html)
         self.assertNotIn("{{", html)
+
+
+PAGINA = ("O Zeta é um programa que resume arquivos. Você pode anexar até 10 arquivos no mesmo pedido, como documentos e imagens. O recurso não está disponível no plano gratuito. "
+          "O Zeta foi criado pela Acme em 1966. ") + "O resumo sai em poucos passos e pode ser copiado para outro lugar. " * 6
+
+
+class Quadros(unittest.TestCase):
+    dica = {"titulo": "Peça ao Zeta o resumo de vários arquivos", "texto": "Anexe até 10 arquivos no mesmo pedido e peça ao Zeta um resumo de tudo. Documentos e imagens servem. O recurso não existe no plano gratuito."}
+    provas = ["O Zeta é um programa que resume arquivos", "Você pode anexar até 10 arquivos no mesmo pedido", "como documentos e imagens", "O recurso não está disponível no plano gratuito"]
+
+    def modelo(self, respostas, situacao="confirma", frases=None):
+        fila, ordem = list(respostas), frases or self.frases
+        class Falso:
+            quadro = lambda _, item, correcao=None: fila.pop(0)
+            revisar = lambda _, item, frases, de_novo=False: [{"frase": f, "prova": self.provas[min(ordem.index(f), 3)], "situacao": situacao} for f in frases]
+        return Falso()
+
+    @property
+    def frases(self):
+        return [self.dica["titulo"], *verificacao.frases_de(self.dica["texto"])]
+
+    def dados(self):
+        return {"titulo": "Zeta", "texto": PAGINA, "link": "https://exemplo.com/zeta", "fonte": "Ajuda do Zeta", "idioma": "pt", "quadro": "Dica de IA"}
+
+    def test_so_passa_o_quadro_com_prova(self):
+        registro = []
+        ruim = {**self.dica, "texto": self.dica["texto"].replace("10", "20")}
+        quadro, provas = quadros.escrever(self.modelo([ruim, self.dica]), self.dados(), registro, None)
+        self.assertEqual(quadro, self.dica)
+        self.assertEqual((len(provas), bool(registro[0]["problemas"]), registro[1]["problemas"]), (4, True, []))
+        for texto in (self.dica["texto"].replace("não existe", "existe"), self.dica["texto"] + " A Microsoft também usa."):
+            self.assertIsNone(quadros.escrever(self.modelo([{**self.dica, "texto": texto}] * 4, frases=[self.dica["titulo"], *verificacao.frases_de(texto)]), self.dados(), [], None)[0])
+        self.assertIsNone(quadros.escrever(self.modelo([self.dica] * 4, "nao_diz"), self.dados(), [], None)[0])
+
+    def test_tema_so_volta_depois_de_todos(self):
+        lista = [{"titulo": t, "link": "https://exemplo.com/" + t} for t in "abcd"]
+        usados, saiu = {}, []
+        for dia in range(1, 9):
+            tema = quadros.fila(lista, usados, ["c"])[0]
+            usados[tema["link"]] = f"2027-01-0{dia}"
+            saiu.append(tema["titulo"])
+        self.assertEqual(saiu[0], "c")
+        self.assertEqual(sorted(saiu[:4]), list("abcd"))
+        self.assertEqual(saiu[:4], saiu[4:])
+
+    def test_falha_num_tema_passa_para_o_proximo_e_nunca_derruba_a_edicao(self):
+        antes = quadros.temas, quadros.baixar, quadros.escrever
+        self.addCleanup(lambda: [setattr(quadros, n, v) for n, v in zip(("temas", "baixar", "escrever"), antes)])
+        quadros.temas = lambda tipo, dados, avisos: [{**self.dados(), "titulo": t, "link": f"https://exemplo.com/{t}.md", "ler": f"https://exemplo.com/{t}.md"} for t in ("fora", "curto", "bom")]
+        def baixar(endereco):
+            if "fora" in endereco:
+                raise OSError
+            return "pouco" if "curto" in endereco else PAGINA
+        quadros.baixar = baixar
+        quadros.escrever = lambda modelo, item, registro, no_original: (self.dica, [])
+        avisos, provas = [], []
+        prontos = quadros.do_dia(None, AGORA.date(), {}, avisos, [], provas, None, None)
+        self.assertEqual([q["fonte"]["link"] for q in prontos], ["https://exemplo.com/bom.md"] * 2)
+        self.assertEqual((prontos[0]["tipo"], len(provas)), ("Dica de IA", 2))
+        quadros.escrever = lambda *_: (None, [])
+        self.assertEqual(quadros.do_dia(None, AGORA.date(), {}, avisos, [], [], None, None), [])
+
+    def test_le_os_tres_tipos_de_pagina(self):
+        wiki = json.dumps({"query": {"pages": {"1": {"extract": "Texto bom.\n\n== História ==\nMais texto.\n\n== Referências ==\nLixo"}}}})
+        self.assertEqual(quadros.texto_da_pagina({"ler": quadros.WIKI + "w/api.php"}, wiki), "Texto bom.\nMais texto.")
+        guia = "---\nlixo\n---\n# Guia\n### Um\nUm **texto** com [link](https://x.com).\n> aviso\n### Dois\nOutro"
+        self.assertEqual(quadros.texto_da_pagina({"ler": "https://x.com/a.md", "secao": "### Um"}, guia), "Um texto com link.")
+        self.assertEqual(quadros.texto_da_pagina({"ler": "https://x.com/a"}, "<p>menu</p><h1>Zeta</h1><p>Corpo</p>\n<p>Isso foi útil?</p>").split("\n")[0], "Corpo")
+        self.assertEqual(quadros.texto_da_pagina({"ler": "https://x.com/a"}, "<p>sem título</p>"), "")
+
+    def test_a_pagina_aceita_um_ou_dois_quadros_e_so_os_links_deles(self):
+        modelo = montagem.MODELO.read_text(encoding="utf-8")
+        um = {"tipo": "Dica de IA", **self.dica, "fonte": {"nome": "Ajuda do Zeta", "link": "https://exemplo.com/zeta"}}
+        for lista in ([], [um], [um, um]):
+            e = {**edicao(3), "quadros": lista}
+            pagina = montagem.montar(e)
+            self.assertEqual(pagina.count(">&#9632; Dica de IA<"), len(lista))
+            self.assertEqual(verificacao.conferir_pagina(pagina, modelo, e, montagem.imagens()), [])
+        self.assertTrue(verificacao.conferir_pagina(pagina, modelo, edicao(3), montagem.imagens()))
 
 
 if __name__ == "__main__":

@@ -20,6 +20,8 @@ Link, nome da fonte e data são copiados do feed. A IA não escreve nenhum deles
 
 Nas fontes em inglês, a IA traduz título e texto, e o código recusa a tradução com número ou nome que não está no original. Depois de escrita, cada frase precisa de duas provas: uma na tradução e outra no texto em inglês. As duas vão no e-mail de aprovação. Outras línguas ficam de fora porque o código não consegue conferir números e nomes nelas.
 
+Depois da manchete há uma faixa com dois **quadros**: uma dica de IA todo dia e, alternando, "O que é" ou "Curiosidade". `quadros.py` escolhe o tema em `temas.json`: páginas de ajuda oficiais, um guia de pedidos e verbetes da Wikipédia. A lista de ajuda do Gemini é lida do site, então páginas novas entram sozinhas. A IA escreve só com o texto da página, e cada frase, inclusive o título, precisa de prova. Um tema só volta depois que todos os outros do mesmo tipo saíram. Se nada passar, a edição sai sem o quadro. Para acrescentar temas, ponha o nome do verbete ou a página em `temas.json`. Para ler uma amostra antes: `rotina.py --so-quadros 6`.
+
 O assunto **Jeitos de usar** traz no máximo um relato por edição sobre formas novas de usar IA (Obsidian, especificação, hooks, skills), de até sete dias atrás. As fontes dele têm `"uso": true` em `fontes.json`.
 
 A IA trabalha em duas etapas: primeiro lê a notícia e anota os fatos; depois escreve só com o título e as anotações, sem ver a notícia. Assim o texto não fica colado no original.

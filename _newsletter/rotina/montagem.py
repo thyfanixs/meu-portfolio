@@ -116,7 +116,7 @@ def noticia(item, manchete=False, desenho=None):
 
 
 def quadro(item):
-    """Dica, explicação ou curiosidade. O texto vem pronto de quadros.json, já conferido; a IA da rotina não escreve nenhum."""
+    """Dica, explicação ou curiosidade. Vem de quadros.py, já conferido."""
     return (f'<p style="margin:0 0 8px;{SERIFA};font-style:italic;font-size:15px;line-height:20px;color:#00f5a0">&#9632; {seguro(item["tipo"])}</p>'
             f'<h2 style="margin:0 0 10px;{TITULO};font-size:19px;line-height:24px;color:#00f5a0;word-wrap:break-word;overflow-wrap:break-word">{seguro(item["titulo"])}</h2>'
             f'<p style="margin:0 0 12px;{SERIFA};font-size:16px;line-height:25px;color:#e8e8f0">{claro(seguro(item["texto"]))}</p>'
@@ -126,7 +126,7 @@ def quadro(item):
 def faixa_de_quadros(par):
     fundo = "background-color:#0f1a1a;background-image:linear-gradient(#0f1a1a,#0f1a1a)"
     celulas = "".join(
-        f'<td class="coluna{" segunda" if n else ""}" width="50%" valign="top" style="width:50%;{"border-left:" + LINHA + ";" if n else ""}padding:0"><div style="padding:18px 18px 20px">{quadro(q)}</div></td>'
+        f'<td class="coluna{" segunda" if n else ""}" width="{100 // len(par)}%" valign="top" style="width:{100 // len(par)}%;{"border-left:" + LINHA + ";" if n else ""}padding:0"><div style="padding:18px 18px 20px">{quadro(q)}</div></td>'
         for n, q in enumerate(par))
     return (f'<tr><td style="padding:26px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0f1a1a" '
             f'style="{fundo};border:1px solid #00f5a0"><tr>{celulas}</tr></table></td></tr>')
