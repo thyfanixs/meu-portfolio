@@ -143,7 +143,7 @@ Fontes: [cobrança](https://docs.github.com/en/billing/concepts/product-billing/
 
 - **Ajustes de 30/12/2026, depois de ler três rodadas reais:** a data é comparada só com o pedaço da frase em que está, e o nome da empresa sozinho não vale como prova. A correção leva o trecho da fonte que contradiz a frase. Um fato não sai em duas notícias, cada empresa aparece no título de no máximo duas, e "e sim" só passa se a fonte disser o mesmo.
 
-- **Fluxo completo, em 30/12/2026:** rascunho no Brevo, aviso, aprovação de Thyfani no GitHub e envio para dois e-mails próprios, com 2 de 2 entregues. O plano grátis do Brevo aceita campanhas pela API. No computador o visual ficou bom; no celular as letras claras apagaram. O modelo passou a protegê-las, o que foi conferido em uma imitação do modo escuro do Gmail, ainda não no aplicativo.
+- **Fluxo completo, em 30/12/2026:** rascunho no Brevo, aviso, aprovação de Thyfani no GitHub e envio para dois e-mails próprios, com 2 de 2 entregues. O plano grátis do Brevo aceita campanhas pela API. No computador o visual ficou bom; no celular as letras claras apagaram. O modelo passou a protegê-las, e Thyfani confirmou no próprio celular que ficou bom.
 
 No teste anterior, com IA local e regras mais fracas, passaram uma data errada, uma ordem de fatos trocada e duas análises de terceiros contadas como fato. As regras de hoje miram esses casos, mas só a fase de aprovação vai mostrar quanto resolvem.
 
