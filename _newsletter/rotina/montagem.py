@@ -17,6 +17,12 @@ COMECO, FIM = "<!-- texto: começo -->", "<!-- texto: fim -->"
 SERIFA = "font-family:Georgia,'Times New Roman',serif"
 TITULO = "font-family:Syne,'Arial Black',Arial,sans-serif;font-weight:800"
 LINHA = "1px solid #2f6f5b"
+SITE = "https://thyfani.com.br/assets/"
+# Ilustrações próprias (veja _newsletter/ilustracoes). Assunto sem desenho usa a geral.
+GERAL = ("newsletter-geral.png", "Ilustração de um jornal aberto, com quadradinhos subindo da página")
+ILUSTRACOES = {
+    "Privacidade": ("newsletter-privacidade.png", "Ilustração de um computador com uma fechadura na tela e uma lupa sobre uma impressão digital"),
+}
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 DIAS = "Segunda-feira Terça-feira Quarta-feira Quinta-feira Sexta-feira Sábado Domingo".split()
 
@@ -47,16 +53,27 @@ def fontes(item):
     )
 
 
+def ilustracao(item):
+    arquivo, descricao = ILUSTRACOES.get(item.get("assunto"), GERAL)
+    # O texto alternativo tem cor e tamanho próprios, para ficar bom quando o e-mail bloqueia imagens.
+    return (f'<img src="{SITE}{arquivo}" width="680" alt="{seguro(descricao)}" style="display:block;width:100%;max-width:680px;height:auto;margin:0 0 18px;border:{LINHA};box-sizing:border-box;'
+            f'{SERIFA};font-style:italic;font-size:14px;line-height:20px;color:#a9a9c2">')
+
+
+def imagens():
+    return {SITE + arquivo for arquivo, _ in (GERAL, *ILUSTRACOES.values())}
+
+
 def noticia(item, manchete=False):
     """Uma notícia. A manchete é maior e começa com letra capitular, como em jornal."""
     letra, entrelinha = (18, 28) if manchete else (16, 25)
     corpo = f"{SERIFA};font-size:{letra}px;line-height:{entrelinha}px;color:#e8e8f0"
     titulo = "font-size:38px;line-height:42px;color:#00f5a0" if manchete else "font-size:20px;line-height:25px;color:#e8e8f0"
-    texto = item["aconteceu"]
-    primeira = seguro(texto)
+    primeiro, *outros = [seguro(p) for p in item["aconteceu"].split("\n")]
     if manchete:
         capitular = f"float:left;{TITULO};font-size:58px;line-height:50px;padding:5px 10px 0 0;color:#00f5a0"
-        primeira = f'<span style="{capitular}">{seguro(texto[0])}</span>{seguro(texto[1:])}'
+        texto = item["aconteceu"].split("\n")[0]
+        primeiro = f'<span style="{capitular}">{seguro(texto[0])}</span>{seguro(texto[1:])}'
     linhas = []
     if item.get("assunto"):
         linhas.append(
@@ -64,36 +81,18 @@ def noticia(item, manchete=False):
             f'<span style="color:#00f5a0;font-style:normal">&#9632;</span> {seguro(item["assunto"])}</p>')
     linhas += [
         f'<h2{" class=" + chr(34) + "manchete" + chr(34) if manchete else ""} style="margin:0 0 14px;{TITULO};{titulo};word-wrap:break-word;overflow-wrap:break-word">{seguro(item["titulo"])}</h2>',
-        f'<p style="margin:0 0 16px;{corpo}">{primeira}</p>',
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px"><tr>'
-        f'<td bgcolor="#0f1a1a" style="background-color:#0f1a1a;border:{LINHA};padding:12px 14px;{corpo}">'
-        f'<strong style="color:#00f5a0">{seguro(item.get("rotulo", "Por que importa."))}</strong> {seguro(item["importa"])}</td></tr></table>',
+        *([ilustracao(item)] if manchete else []),
+        *(f'<p style="margin:0 0 14px;{corpo}">{p}</p>' for p in (primeiro, *outros)),
         f'<p style="margin:0;{SERIFA};font-size:14px;line-height:21px;color:#a9a9c2">Fonte: {fontes(item)} '
         '<span style="color:#00f5a0">&#9632;</span></p>',
     ]
     return "\n".join(linhas)
 
 
-def indice(edicao):
-    itens = "".join(
-        f'<tr><td valign="top" style="padding:4px 10px 4px 0;font-size:12px;line-height:22px;color:#00f5a0">&#9632;</td>'
-        f'<td style="padding:4px 0;{SERIFA};font-size:16px;line-height:22px;color:#e8e8f0">{seguro(n["titulo"])}</td></tr>'
-        for n in edicao["noticias"][1:]
-    )
-    return (
-        '<tr><td style="padding:22px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-        f'<td bgcolor="#0a0a0f" style="background-color:#0a0a0f;border:{LINHA};padding:14px 18px">'
-        f'<p style="margin:0 0 6px;{TITULO};font-size:16px;line-height:22px;color:#00f5a0">Também nesta edição</p>'
-        f'<table role="presentation" cellpadding="0" cellspacing="0" border="0">{itens}</table></td></tr></table></td></tr>'
-    )
-
-
 def montar(edicao):
     pagina = MODELO.read_text(encoding="utf-8")
     manchete, *outras = edicao["noticias"]
     linhas = [f'<tr><td style="padding:26px 0 0">{noticia(manchete, True)}</td></tr>']
-    if outras:
-        linhas.append(indice(edicao))
     for n in range(0, len(outras), 2):
         par = outras[n:n + 2]
         borda = "4px double #00f5a0" if n == 0 else LINHA

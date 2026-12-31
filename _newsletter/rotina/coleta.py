@@ -23,8 +23,8 @@ FALA_DE_IA = re.compile(
     r"Copilot|DeepSeek|\bLLMs?\b|chatbot|modelos? de linguagem|machine learning|aprendizado de m[áa]quina"
 )
 PROPAGANDA = re.compile(r"\bcupom\b|\boferta\b|% OFF|\bmais barato\b|\bpromo[çc][ãa]o\b|\bpatrocinad|\bpubli\b|R\$ ?\d+.*\b(Amazon|Magalu|Mercado Livre)\b", re.I)
-# Retrospectiva, rumor e assunto pesado pedem julgamento de gente; a rotina deixa de fora.
-DEIXAR_DE_FORA = re.compile(r"retrospectiva|\bem 20\d\d:|\brumor|\bvazamento mostra|\bpode ganhar\b|\bpode lan[çc]ar\b|suic[íi]d|estupr|abuso sexual|\bnud[ez]|retardad|\bmorte\b|\bmorre", re.I)
+# Jogos ficam fora do tema. Retrospectiva, rumor e assunto pesado pedem julgamento de gente; a rotina deixa de fora.
+DEIXAR_DE_FORA = re.compile(r"retrospectiva|\bem 20\d\d:|\brumor|\bvazamento mostra|\bpode ganhar\b|\bpode lan[çc]ar\b|suic[íi]d|estupr|abuso sexual|\bnud[ez]|retardad|\bmorte\b|\bmorre|\bjogos\b|\bgames?\b|\bgamer|placas? de v[íi]deo|\bDLSS\b|\bFSR\b|upscaling|PlayStation|\bXbox\b|Nintendo", re.I)
 TRABALHO = re.compile(
     r"\btrabalh|\bempresa|\bemprego|\bprofission|\bplanilha|\bExcel\b|\bWord\b|\bPowerPoint\b|\bDocs\b|\bGmail\b|\bWorkspace\b|"
     r"\bprivacidade|\bdados pessoais|\bLGPD\b|\bseguran[çc]a|\blei\b|\bprojeto de lei|\bgolpe|\bferramenta|\brecurso|\bwork|\bprivacy|\bsecurity|\bjobs?\b", re.I

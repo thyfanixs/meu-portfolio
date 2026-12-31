@@ -2,6 +2,7 @@
 
 Um servidor nesta máquina responde no mesmo formato da API, então a chamada de rede também é testada."""
 import json
+import re
 import threading
 from datetime import timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -28,8 +29,13 @@ def responder(corpo):
         segunda = "A versão anterior foi recusada" in mensagem
         r = dado["respostas"][-1 if segunda else 0]
         return {c: r[c] for c in verificacao.LIMITES}
-    r = next(r for r in dado["respostas"] if all(f in mensagem for _, f in verificacao.frases_do_resumo(r)))
-    return {f"f{n}": {"prova": p, "situacao": "confirma" if p else "conselho"} for n, p in enumerate(r["provas"], 1)}
+    pedidas = re.findall(r"^f\d+\. (.+)$", mensagem, re.M)
+    de_novo = "Na resposta anterior" in mensagem
+    for r in dado["respostas"]:
+        provas = dict(zip(verificacao.frases_de(r["aconteceu"]), r["provas"]))
+        if all(f in provas for f in pedidas):
+            # Repetir a própria frase como prova é o erro que a IA real cometeu.
+            return {f"f{n}": {"prova": f if r.get("prova_ruim") and not de_novo else provas[f], "situacao": "confirma"} for n, f in enumerate(pedidas, 1)}
 
 
 class Servidor(BaseHTTPRequestHandler):

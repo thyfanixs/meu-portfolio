@@ -21,23 +21,27 @@ import verificacao
 
 SAIDA = Path(__file__).resolve().parent / "saida"
 BRASILIA = ZoneInfo("America/Sao_Paulo")
-MINIMO, MAXIMO, POR_FONTE = 3, 4, 2
+MINIMO, MAXIMO, POR_FONTE, CANDIDATAS = 3, 4, 2, 15
 
 
 def data_curta(item):
     return item["data"].astimezone(BRASILIA).strftime("%d/%m")
 
 
-def escrever(modelo, item, registro):
-    """Até duas tentativas. Só volta um texto que passou em todas as conferências, com as provas."""
+def escrever(modelo, item, registro, tentativas=2):
+    """Tenta algumas vezes. Só volta um texto que passou em todas as conferências, com as provas."""
     correcao = None
-    for tentativa in (1, 2):
+    for tentativa in range(1, tentativas + 1):
         resumo, provas = None, []
         try:
             resumo = modelo.resumir(item, correcao)
             problemas = verificacao.conferir(resumo, item)
             if not problemas:
-                provas = modelo.revisar(item, resumo)
+                provas = modelo.revisar(item, verificacao.frases_de(resumo["aconteceu"]))
+                ruins = verificacao.sem_prova(provas, item)
+                if ruins:  # o texto fica igual; só a prova é pedida outra vez
+                    for n, nova in zip(ruins, modelo.revisar(item, [provas[n]["frase"] for n in ruins], True)):
+                        provas[n] = nova
                 problemas = verificacao.conferir_revisao(provas, resumo, item)
         except (ValueError, KeyError, TypeError, IndexError) as erro:
             problemas = [f"resposta inválida ({type(erro).__name__})"]
@@ -49,19 +53,19 @@ def escrever(modelo, item, registro):
 
 
 def produzir(modelo, lista, agora, registro, provas):
-    curtas = [i for i in lista if len(i["titulo"]) <= verificacao.TITULO_MAXIMO and not verificacao.SUSPEITO.search(i["titulo"])][:12]
+    curtas = [i for i in lista if len(i["titulo"]) <= verificacao.TITULO_MAXIMO and not verificacao.SUSPEITO.search(i["titulo"])][:CANDIDATAS]
     if len(curtas) < MINIMO:
         return None
     for item, nota in zip(curtas, modelo.escolher(curtas)):
         item["utilidade"] = nota
     curtas = sorted((i for i in curtas if i["utilidade"] >= 2), key=lambda i: -(i["nota"] + 2 * i["utilidade"]))
     noticias, usadas = [], {}
-    for item in curtas:
+    for posicao, item in enumerate(curtas):
         if len(noticias) == MAXIMO:
             break
         if usadas.get(item["fonte"], 0) >= POR_FONTE:
             continue
-        resumo, achadas = escrever(modelo, item, registro)
+        resumo, achadas = escrever(modelo, item, registro, 3 if posicao < 3 else 2)  # as três melhores ganham uma chance a mais
         if not resumo:
             continue
         usadas[item["fonte"]] = usadas.get(item["fonte"], 0) + 1
@@ -74,7 +78,7 @@ def produzir(modelo, lista, agora, registro, provas):
     return {
         "dia": agora.astimezone(BRASILIA).strftime("%Y-%m-%d"),
         "titulo_email": noticias[0]["titulo"].rstrip("."),
-        "previa": f"Também nesta edição: {noticias[1]['titulo'].rstrip('.')}.",
+        "previa": " ".join(n["titulo"] if n["titulo"][-1] in ".!?" else n["titulo"] + "." for n in noticias[1:3]),
         "noticias": noticias,
     }
 
@@ -86,7 +90,7 @@ def fechar(modelo, lista, agora, registro, provas):
         return None, None
     pagina = montagem.montar(edicao)
     problemas = verificacao.conferir_edicao(edicao, lista, MINIMO, data_curta)
-    problemas += verificacao.conferir_pagina(pagina, montagem.MODELO.read_text(encoding="utf-8"), edicao)
+    problemas += verificacao.conferir_pagina(pagina, montagem.MODELO.read_text(encoding="utf-8"), edicao, montagem.imagens())
     if problemas:
         raise rede.Falha("a conferência final recusou a edição: " + "; ".join(problemas))
     return edicao, pagina

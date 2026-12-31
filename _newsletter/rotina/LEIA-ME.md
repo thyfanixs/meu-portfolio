@@ -6,8 +6,8 @@ Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por códi
 
 1. **Coleta** (`coleta.py`): lê os feeds de `fontes.json` e guarda o que saiu nas últimas 30 horas. Tira propaganda, rumores, repetidas e o que já saiu em outro dia.
 2. **Escolha:** a IA dá nota de 0 a 3 para cada título. Só passa quem tira 2 ou 3.
-3. **Texto** (`ia.py`): a IA recebe uma notícia por vez e escreve só "o que aconteceu" e "por que importa".
-4. **Conferência** (`verificacao.py`): descrita abaixo. Cada notícia tem duas chances; se falhar nas duas, sai da edição.
+3. **Texto** (`ia.py`): a IA recebe uma notícia por vez e escreve só o que aconteceu. Não dá conselho nem opinião.
+4. **Conferência** (`verificacao.py`): descrita abaixo. As três notícias de maior nota têm três chances; as outras, duas. Se falhar em todas, a notícia sai da edição.
 5. **Montagem** (`montagem.py`): preenche `modelo.html`.
 6. **Rascunho e aviso** (`brevo.py`): cria o rascunho no Brevo e manda a edição só para Thyfani.
 7. **Aprovação e envio** (`aprovacao.py` e `brevo.py`): conforme o modo.
@@ -23,20 +23,29 @@ O código recusa o texto quando:
 - um número, uma medida, um mês, um dia da semana ou uma quantidade como "metade" não está na fonte. "5 milhões" não vira "5 bilhões", nem "dias" vira "anos";
 - um nome próprio não está na fonte, ou um nome e um sobrenome não aparecem juntos nela;
 - algo entre aspas não está na fonte com as mesmas palavras;
-- há link, código, trecho copiado, tamanho errado ou texto fora do português.
+- há link, código, 16 palavras seguidas copiadas, frase sobre "o texto" em vez do fato, tamanho errado ou texto fora do português.
 
-Depois, uma segunda chamada à IA aponta, para cada frase, o trecho da notícia que serve de prova. Quem decide é o código: o trecho precisa existir na fonte e conter os números da frase. Se a fonte diz "segundo fulano" ou "não", a frase precisa manter isso. Conselho sem fato novo só é aceito em "por que importa".
+Depois, uma segunda chamada à IA aponta, para cada frase, o trecho da notícia que serve de prova. Quem decide é o código: o trecho precisa existir na fonte e conter os números da frase. Se a fonte diz "segundo fulano" ou "não", a frase precisa manter isso. Toda frase precisa de prova. Se só a prova estiver errada, a rotina pede a prova outra vez, sem mexer no texto.
 
-No fim, a edição pronta é comparada outra vez com os itens do feed, e a página só pode ter os links do modelo e os das notícias.
+No fim, a edição pronta é comparada outra vez com os itens do feed, e a página só pode ter os links do modelo e os das notícias. As imagens também: só entram as do modelo e as ilustrações próprias.
 
 **Isso reduz muito o risco, mas não garante erro zero.** Ainda podem passar:
 
 - erro que já veio da fonte;
 - palavras certas ligadas de um jeito errado, como trocar a ordem de dois acontecimentos;
-- detalhe importante que ficou de fora;
-- conselho ruim, mesmo sem fato inventado.
+- detalhe importante que ficou de fora.
 
 O texto dos feeds é tratado como material de leitura. A IA não abre páginas nem tem acesso ao Brevo, então uma ordem escondida em uma notícia só alcançaria o texto daquela notícia.
+
+## Ilustrações
+
+A manchete leva um desenho próprio, escolhido por código pelo assunto da notícia. Hoje existem dois: privacidade e um geral, que serve para todos os outros assuntos. As fotos dos sites de notícia não são usadas, porque têm direitos autorais. Com as imagens bloqueadas, aparece uma descrição no lugar.
+
+Os desenhos estão em `_newsletter/ilustracoes/desenho.html`. Para criar outro, acrescente o desenho ali, gere o PNG e inclua o assunto em `ILUSTRACOES`, em `montagem.py`:
+
+```bash
+python3 _newsletter/ilustracoes/gerar.py privacidade geral
+```
 
 ## Os dois modos
 
@@ -71,9 +80,9 @@ Escolha de Thyfani em 30/12/2026. O modelo é o `deepseek-flash`, o mais barato 
 |---|---|---|---|
 | Dia comum | R$ 0,04 | R$ 1,25 | 8 meses |
 | Dia comum, com folga | R$ 0,06 | R$ 1,75 | quase 6 meses |
-| Todo dia no pior caso | R$ 0,28 | R$ 8,50 | pouco mais de 1 mês |
+| Todo dia no limite máximo | R$ 0,77 | R$ 23 | 13 dias |
 
-A conta já inclui a segunda chamada, que confere o texto. O dia comum tem 7 textos, com cerca de 28 mil tokens de leitura e 5 mil de escrita; a folga usa 40 mil e 7 mil. O pior caso tem 24 textos no tamanho máximo e é improvável. O tamanho das notícias foi medido em caracteres e convertido pela regra do DeepSeek; o número exato só aparece com a chave, no relatório de cada rodada. Dólar a R$ 5,68, sem impostos nem taxa do cartão.
+A conta já inclui a segunda chamada, que confere o texto. O dia comum tem 7 textos, com cerca de 28 mil tokens de leitura e 5 mil de escrita; a folga usa 40 mil e 7 mil. O limite máximo supõe que tudo falhe em todas as tentativas, com respostas no maior tamanho; é improvável. O teste real de 30/12 custou US$ 0,0044, cerca de R$ 0,03, antes dos ajustes que deixam o texto maior. O tamanho das notícias foi medido em caracteres e convertido pela regra do DeepSeek; o número exato só aparece com a chave, no relatório de cada rodada. Dólar a R$ 5,68, sem impostos nem taxa do cartão.
 
 - **Horário:** de segunda a sexta o preço dobra das 22h à 1h e das 3h às 7h, no horário de Brasília. Por isso o horário previsto é 7h17, que continua barato mesmo se o GitHub atrasar.
 - **Preço por milhão de tokens:** US$ 0,15 para ler e US$ 0,60 para escrever, fora do pico.
@@ -82,7 +91,7 @@ A conta já inclui a segunda chamada, que confere o texto. O dia comum tem 7 tex
 
 **Se o crédito acabar ou o DeepSeek falhar,** a rotina para, nada é enviado e Thyfani recebe o aviso.
 
-A qualidade do português do DeepSeek ainda não foi testada, porque isso exige a chave.
+No primeiro teste real, o português do DeepSeek saiu correto e claro. A segunda chamada às vezes repetiu a frase em vez de copiar a prova.
 
 Para trocar de fornecedor, mude a linha `"usar"` em `ia.json` e cadastre o segredo com o nome que está lá. OpenAI, Mistral e Google já estão preenchidos. No Google, a cota grátis vale no Brasil, mas o limite diário só aparece dentro da conta e o conteúdo enviado pode ser lido por revisores e usado para melhorar os produtos.
 
@@ -104,7 +113,7 @@ Se a chave vazar, apague no DeepSeek e crie outra.
 
 Tudo aqui depende de Thyfani, nesta ordem:
 
-1. Publicar as imagens `newsletter-jornal.png` e `newsletter-quadradinhos.png` com o site.
+1. Publicar com o site as imagens `newsletter-*.png` de `assets/`: o topo, os quadradinhos e as ilustrações.
 2. Criar a chave do DeepSeek e guardar no segredo `DEEPSEEK_API_KEY`, como explicado acima.
 3. Criar uma chave de API no Brevo. Ela dá acesso à conta toda. O bloqueio de endereços desconhecidos do Brevo precisa ficar desligado, porque o endereço das máquinas do GitHub muda.
 4. No GitHub, em Settings > Secrets and variables > Actions, colar também os segredos `BREVO_API_KEY`, `BREVO_LISTA_ID` (número da lista de quem confirmou o cadastro) e `AVISO_EMAIL` (e-mail que recebe os avisos). Nunca colar chave em conversa ou arquivo.
@@ -126,7 +135,9 @@ Fontes: [cobrança](https://docs.github.com/en/billing/concepts/product-billing/
 - **Com servidores de mentira:** formato do pedido às quatro IAs, falta de crédito no meio da edição, aprovação no GitHub, rascunho e envio no Brevo, sem sair desta máquina.
 - **Com notícias reais:** a coleta. As regras de texto também aceitaram três resumos antigos, feitos por uma IA local; a segunda leitura não foi repetida neles.
 
-Não testado: chamada real a uma IA paga, ao Brevo e ao GitHub; e o e-mail no Gmail. Também não foi confirmado se o plano grátis do Brevo libera campanhas pela API.
+- **Com o DeepSeek de verdade, no GitHub, em 30/12/2026:** 13 pedidos, 18.041 tokens lidos, 2.772 escritos, US$ 0,0044 e 19 segundos. De 8 textos, 6 foram recusados e só 2 notícias passaram; não houve edição. As regras foram ajustadas depois disso e ainda não rodaram com a IA real.
+
+Não testado: chamada real ao Brevo, aprovação no GitHub e o e-mail no Gmail. Também não foi confirmado se o plano grátis do Brevo libera campanhas pela API.
 
 No teste anterior, com IA local e regras mais fracas, passaram uma data errada, uma ordem de fatos trocada e duas análises de terceiros contadas como fato. As regras de hoje miram esses casos, mas só a fase de aprovação vai mostrar quanto resolvem.
 

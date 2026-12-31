@@ -20,8 +20,8 @@ AGORA = datetime(2026, 12, 30, 12, tzinfo=timezone.utc)
 FONTE = {"nome": "Teste", "sites": ["exemplo.com"], "texto": "completo", "so_ia": True, "peso": 1, "ignorar_caminhos": []}
 TEXTO = ("A empresa Acme anunciou nesta terça que o assistente Zeta vai deixar de guardar conversas por 90 dias. "
          "A mudança vale para contas pagas e começa em março. Quem usa a versão grátis continua com a regra antiga. ") * 6
-BOM = {"aconteceu": "A Acme informou que o Zeta não vai mais manter por 90 dias o que é conversado nas contas pagas. A regra nova começa em março, e as contas grátis ficam como estão.",
-       "importa": "Se a sua equipe usa a conta grátis, nada muda agora. Evite colar dados de clientes nas conversas."}
+BOM = {"aconteceu": "A Acme informou que o Zeta não vai mais manter por 90 dias o que é conversado nas contas pagas. A regra nova começa em março. "
+                    "As contas grátis ficam como estão, com o mesmo prazo que já valia para todo esse grupo de pessoas antes do anúncio feito pela empresa."}
 
 
 def item(titulo="Acme muda regra do assistente de IA", texto=TEXTO, n=1, fonte="Teste", **mais):
@@ -34,10 +34,9 @@ def edicao(n=4):
         {"titulo": f"Notícia {i}", **BOM, "fontes": [{"nome": "Teste", "link": f"https://exemplo.com/{i}", "data": "30/12"}]} for i in range(n)]}
 
 
-def provas(resumo=BOM, **mudanca):
-    trechos = ["o assistente Zeta vai deixar de guardar conversas por 90 dias", "A mudança vale para contas pagas e começa em março", "", ""]
-    return [{"campo": c, "frase": f, "prova": p, "situacao": "confirma" if p else "conselho", **mudanca}
-            for (c, f), p in zip(verificacao.frases_do_resumo(resumo), trechos)]
+def provas(**mudanca):
+    trechos = ["o assistente Zeta vai deixar de guardar conversas por 90 dias", "A mudança vale para contas pagas e começa em março", "Quem usa a versão grátis continua com a regra antiga"]
+    return [{"frase": f, "prova": p, "situacao": "confirma", **mudanca} for f, p in zip(verificacao.frases_de(BOM["aconteceu"]), trechos)]
 
 
 class ModeloFalso:
@@ -51,8 +50,8 @@ class ModeloFalso:
         self.pedidos += 1
         return dict(self.resumo)
 
-    def revisar(self, item, resumo):
-        return self.revisao or provas()
+    def revisar(self, item, frases, de_novo=False):
+        return [p for p in self.revisao or provas() if p["frase"] in frases]
 
 
 def servir(teste, respostas):
@@ -101,6 +100,11 @@ class Coleta(unittest.TestCase):
         c = item("How to get the AI pop-ups in your Google Docs to go away", "Google Docs shows Gemini pop-ups.", 3, "Outra")
         self.assertEqual(sorted(len(g) for g in coleta.agrupar([a, b, c])), [1, 2])
 
+    def test_jogo_fica_de_fora(self):
+        for titulo in ("Rival chinês do DLSS chega com upscaling por IA", "IA cria jogos sozinha", "Placa de vídeo nova usa IA"):
+            self.assertFalse(coleta.serve(item(titulo=titulo)), titulo)
+        self.assertTrue(coleta.serve(item()))
+
     def test_nao_repete_edicao_anterior_nem_usa_texto_curto(self):
         self.assertEqual(coleta.candidatas([item()], {"https://exemplo.com/1"}, AGORA), [])
         self.assertEqual(coleta.candidatas([item(texto="Curto.")], set(), AGORA), [])
@@ -115,7 +119,7 @@ class Verificacao(unittest.TestCase):
         self.assertEqual(verificacao.conferir(BOM, item()), [])
 
     def test_recusa_invencao(self):
-        mais = lambda frase: self.recusa(importa=BOM["importa"] + " " + frase)
+        mais = lambda frase: self.recusa(aconteceu=BOM["aconteceu"] + " " + frase)
         self.assertIn("números", mais("São 45 dias."))
         self.assertIn("números", mais("São vinte dias."))
         self.assertIn("unidade", mais("Valia por 90 anos."))
@@ -126,31 +130,31 @@ class Verificacao(unittest.TestCase):
         self.assertIn("quantidade", mais("A maioria vai gostar."))
         self.assertIn("hoje", mais("A regra vale hoje."))
         self.assertIn("citação", mais("A empresa falou em “mais respeito”."))
+        self.assertIn("fala do texto", mais("O texto não indica mudança prática."))
         self.assertIn("link", mais("Veja em https://mal.com agora."))
         self.assertIn("copiado", self.recusa(aconteceu="A empresa Acme anunciou nesta terça que o assistente Zeta vai deixar de guardar conversas por 90 dias. Isso começa em março, só nas contas pagas."))
         self.assertIn("português", self.recusa(aconteceu="The company said that the assistant is going to stop keeping the chats of the paid accounts for this period of time and it starts soon."))
-        self.assertIn("formato", " ".join(verificacao.conferir({"aconteceu": "x"}, item())))
+        self.assertIn("formato", " ".join(verificacao.conferir({"outro": "x"}, item())))
 
     def test_aceita_numero_por_extenso_e_citacao_real(self):
         fonte = item(texto=TEXTO + " São três regras e R$ 1,5 milhão. O chefe falou em “regra mais clara”.")
         for frase in ("São 3 regras.", "O gasto é de R$ 1,5 milhão.", "O chefe pediu “regra mais clara”."):
-            self.assertEqual(verificacao.conferir({**BOM, "importa": BOM["importa"] + " " + frase}, fonte), [], frase)
-        self.assertNotEqual(verificacao.conferir({**BOM, "importa": BOM["importa"] + " O gasto é de R$ 15 milhões."}, fonte), [])
+            self.assertEqual(verificacao.conferir({**BOM, "aconteceu": BOM["aconteceu"] + " " + frase}, fonte), [], frase)
+        self.assertNotEqual(verificacao.conferir({**BOM, "aconteceu": BOM["aconteceu"] + " O gasto é de R$ 15 milhões."}, fonte), [])
 
     def test_revisao_so_passa_com_prova_real(self):
         confere = lambda revisao, resumo=BOM, i=None: " ".join(verificacao.conferir_revisao(revisao, resumo, i or item()))
         self.assertEqual(confere(provas()), "")
         self.assertIn("não está na fonte", confere(provas(prova="A empresa vai demitir metade dos funcionários", situacao="confirma")))
         self.assertIn("não confirma", confere(provas(situacao="nao_diz")))
-        self.assertIn("não confirma", confere([{**p, "situacao": "conselho"} for p in provas()]))  # fato não passa como conselho
         self.assertIn("número", confere(provas(prova="A mudança vale para contas pagas e começa em março", situacao="confirma")))
         self.assertIn("não cobriu", confere(provas()[:-1]))
 
     def test_mantem_quem_disse_e_a_negacao(self):
         fonte = item(texto="Segundo a consultoria Sigma, o robô da Beta copiou respostas. A Beta não vai mudar o robô.")
         def testa(frase, prova):
-            resumo = {"aconteceu": frase, "importa": ""}
-            return " ".join(verificacao.conferir_revisao([{"campo": "aconteceu", "frase": frase, "prova": prova, "situacao": "confirma"}], resumo, fonte))
+            resumo = {"aconteceu": frase}
+            return " ".join(verificacao.conferir_revisao([{"frase": frase, "prova": prova, "situacao": "confirma"}], resumo, fonte))
         quem = "Segundo a consultoria Sigma, o robô da Beta copiou respostas"
         self.assertIn("atribui", testa("O robô da Beta copiou respostas.", quem))
         self.assertEqual("", testa("A Sigma diz que o robô da Beta copiou respostas.", quem))
@@ -168,8 +172,11 @@ class Verificacao(unittest.TestCase):
         self.assertTrue(verificacao.conferir_edicao(certa, itens, 3, rotina.data_curta))
         modelo = montagem.MODELO.read_text(encoding="utf-8")
         pagina = montagem.montar(edicao(3))
-        self.assertEqual(verificacao.conferir_pagina(pagina, modelo, edicao(3)), [])
-        self.assertTrue(verificacao.conferir_pagina(pagina + '<a href="https://mal.com">', modelo, edicao(3)))
+        confere = lambda extra="": " ".join(verificacao.conferir_pagina(pagina + extra, modelo, edicao(3), montagem.imagens()))
+        self.assertEqual(confere(), "")
+        self.assertIn("link", confere('<a href="https://mal.com">'))
+        for extra in ('<img src="https://exemplo.com/foto.jpg">', "<img src='https://thyfani.com.br/assets/outra.png'>", '<td style="background:url(https://mal.com/x.png)">', '<img src="https://thyfani.com.br.mal.com/assets/newsletter-geral.png">'):
+            self.assertIn("imagem", confere(extra), extra)
 
     def test_tira_o_resumo_pronto_do_veiculo(self):
         self.assertEqual(coleta.limpar("<p>Resumo IA</p><p>Frase pronta.</p><p>Gerado com IA e revisado pela redação</p><p>Reportagem.</p>"), "Reportagem.")
@@ -187,9 +194,24 @@ class Fluxo(unittest.TestCase):
     def test_sem_edicao_com_poucas_noticias_ou_reprovadas(self):
         self.assertIsNone(rotina.produzir(ModeloFalso(), self.itens(2), AGORA, [], []))
         self.assertIsNone(rotina.produzir(ModeloFalso(revisao=provas(situacao="nao_diz")), self.itens(6), AGORA, [], []))
-        modelo = ModeloFalso({**BOM, "importa": BOM["importa"] + " São 45 dias."})
+        modelo = ModeloFalso({**BOM, "aconteceu": BOM["aconteceu"] + " São 45 dias."})
         self.assertIsNone(rotina.produzir(modelo, self.itens(3), AGORA, [], []))
-        self.assertEqual(modelo.pedidos, 6)  # duas tentativas em cada
+        self.assertEqual(modelo.pedidos, 9)  # as três melhores têm três tentativas
+
+    def test_pede_de_novo_so_a_prova(self):
+        class Distraido(ModeloFalso):
+            def revisar(self, item, frases, de_novo=False):
+                self.leituras = getattr(self, "leituras", []) + [(len(frases), de_novo)]
+                certas = super().revisar(item, frases)
+                return certas if de_novo else [{**certas[0], "prova": certas[0]["frase"]}, *certas[1:]]
+        modelo, registro = Distraido(), []
+        resumo, achadas = rotina.escrever(modelo, item(), registro)
+        self.assertEqual((resumo, modelo.pedidos, modelo.leituras), (BOM, 1, [(3, False), (1, True)]))
+        self.assertTrue(all(verificacao.prova_existe(p["prova"], item()) for p in achadas))
+
+    def test_a_prova_errada_duas_vezes_recusa(self):
+        errada = provas(prova="Isto não está na notícia de jeito nenhum")
+        self.assertEqual(rotina.escrever(ModeloFalso(revisao=errada), item(), []), (None, []))
 
 
 class Pagina(unittest.TestCase):
@@ -199,10 +221,27 @@ class Pagina(unittest.TestCase):
             e["noticias"][0] = {**e["noticias"][0], "titulo": "<script>{{ unsubscribe }}</script>"}
             pagina = montagem.montar(e)
             self.assertNotIn("<script", pagina)
+            self.assertNotIn("Também nesta edição", pagina)
+            for noticia in e["noticias"][1:]:
+                self.assertEqual(pagina.count(noticia["titulo"]), 1)
             self.assertEqual(pagina.count("{{"), 2)
             self.assertEqual(pagina.count("<table"), pagina.count("</table>"))
         with self.assertRaises(ValueError):
             montagem.link("javascript:alert(1)")
+
+
+class Ilustracoes(unittest.TestCase):
+    def test_uma_imagem_leve_na_manchete_com_reserva(self):
+        for assunto, arquivo in (("Privacidade", "privacidade"), ("Assunto novo", "geral")):
+            e = edicao(4)
+            for n in e["noticias"]:
+                n["assunto"] = assunto
+            pagina = montagem.montar(e)
+            self.assertEqual(sum(pagina.count(u) for u in montagem.imagens()), 1)
+            self.assertRegex(pagina, rf'<img src="https://thyfani.com.br/assets/newsletter-{arquivo}.png" width="680" alt="Ilustração [^"]+"')
+        for endereco in montagem.imagens():
+            arquivo = montagem.MODELO.parent.parent / "assets" / endereco.rsplit("/", 1)[1]
+            self.assertLess(arquivo.stat().st_size, 100_000, arquivo.name)
 
 
 class Fornecedor(unittest.TestCase):
