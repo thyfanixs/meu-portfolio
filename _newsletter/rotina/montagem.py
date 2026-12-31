@@ -52,11 +52,11 @@ def noticia(item, manchete=False):
     letra, entrelinha = (18, 28) if manchete else (16, 25)
     corpo = f"{SERIFA};font-size:{letra}px;line-height:{entrelinha}px;color:#e8e8f0"
     titulo = "font-size:38px;line-height:42px;color:#00f5a0" if manchete else "font-size:20px;line-height:25px;color:#e8e8f0"
-    texto = item["aconteceu"]
-    primeira = seguro(texto)
+    primeiro, *outros = [seguro(p) for p in item["aconteceu"].split("\n")]
     if manchete:
         capitular = f"float:left;{TITULO};font-size:58px;line-height:50px;padding:5px 10px 0 0;color:#00f5a0"
-        primeira = f'<span style="{capitular}">{seguro(texto[0])}</span>{seguro(texto[1:])}'
+        texto = item["aconteceu"].split("\n")[0]
+        primeiro = f'<span style="{capitular}">{seguro(texto[0])}</span>{seguro(texto[1:])}'
     linhas = []
     if item.get("assunto"):
         linhas.append(
@@ -64,10 +64,7 @@ def noticia(item, manchete=False):
             f'<span style="color:#00f5a0;font-style:normal">&#9632;</span> {seguro(item["assunto"])}</p>')
     linhas += [
         f'<h2{" class=" + chr(34) + "manchete" + chr(34) if manchete else ""} style="margin:0 0 14px;{TITULO};{titulo};word-wrap:break-word;overflow-wrap:break-word">{seguro(item["titulo"])}</h2>',
-        f'<p style="margin:0 0 16px;{corpo}">{primeira}</p>',
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px"><tr>'
-        f'<td bgcolor="#0f1a1a" style="background-color:#0f1a1a;border:{LINHA};padding:12px 14px;{corpo}">'
-        f'<strong style="color:#00f5a0">{seguro(item.get("rotulo", "Por que importa."))}</strong> {seguro(item["importa"])}</td></tr></table>',
+        *(f'<p style="margin:0 0 14px;{corpo}">{p}</p>' for p in (primeiro, *outros)),
         f'<p style="margin:0;{SERIFA};font-size:14px;line-height:21px;color:#a9a9c2">Fonte: {fontes(item)} '
         '<span style="color:#00f5a0">&#9632;</span></p>',
     ]

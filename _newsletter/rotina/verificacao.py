@@ -7,13 +7,13 @@ from html import unescape
 
 from coleta import sem_acento
 
-LIMITES = {"aconteceu": (120, 620), "importa": (60, 380)}
+LIMITES = {"aconteceu": (200, 1000)}
 TITULO_MAXIMO = 140
 PERMITIDOS = {"ia", "brasil", "internet", "lgpd"}
-COPIA = 11  # palavras seguidas iguais às da fonte
+COPIA = 16  # palavras seguidas iguais às da fonte; com menos, um fato simples já parecia cópia
 
 SUSPEITO = re.compile(r"https?:|www\.|\S+@\S+\.\S+|[<>{}\[\]`*#|]|\b(system|prompt|assistant|ignore|ignorar as instru)", re.I)
-VAZIO = re.compile(r"como (uma )?(IA|intelig[êe]ncia artificial|modelo de linguagem),? (eu|n[ãa]o)|n[ãa]o (h[áa]|tenho) informa[çc][õo]es suficientes|o texto (diz|fornecido|informa|n[ãa]o)", re.I)
+VAZIO = re.compile(r"como (uma )?(IA|intelig[êe]ncia artificial|modelo de linguagem),? (eu|n[ãa]o)|n[ãa]o (h[áa]|tenho) informa[çc][õo]es suficientes|\b(o texto|a not[íi]cia|a reportagem|a mat[ée]ria) (n[ãa]o )?(diz|fornecid|inform|indic|apont|mencion|traz|permit|detalh|cit|explic|esclarec|suger)", re.I)
 PORTUGUES = set("de a o que e do da em um uma para com não os as no na por mais dos das se ao ou como pode são é foi".split())
 INGLES = set("the of and to in is that for with was are this from by".split())
 
@@ -29,28 +29,21 @@ ASPAS = re.compile(r"[\"“”«»„]([^\"“”«»„]+)[\"“”«»„]|(?<
 
 RESSALVA = re.compile(r"\b(segundo|de acordo com|conforme|alega\w*|acusa\w*|investiga\w*|suspeit\w*|supost\w*|estima\w*|preve\w*|planeja\w*|pretende\w*|"
                       r"poderia\w*|poderao?|teria\w*|seria\w*|estaria\w*|haveria|rumor\w*|acredita\w*|sugere\w*|indica\w*|possivel\w*|provavel\w*|em testes?|testa\w*)\b")
-MANTEM_RESSALVA = re.compile(RESSALVA.pattern[:-3] + r"|para (o|a|os|as) \w+,|diz\w*|disse\w*|afirm\w*|inform\w*|declar\w*|relat\w*|apont\w*|pode\w*|deve\w*|plano\w*|teste\w*|"
+MANTEM_RESSALVA = re.compile(RESSALVA.pattern[:-3] + r"|para (o|a|os|as) \w+,|diz\w*|disse\w*|afirm\w*|inform\w*|declar\w*|relat\w*|apont\w*|pode\w*|deve\w*|plano\w*|teste\w*|previ\w*|alert\w*|contou|"
                              r"previs\w*|opini\w*|analise\w*|avali\w*|cogita\w*|estud\w*)\b")
 NEGACAO = re.compile(r"\b(nao|sem|nem|nenhum\w*|nunca|jamais|deix\w*|par(ou|ar|aram)|imped\w*|evit\w*|proib\w*|desativ\w*|desligad\w*|suspen\w*|ainda|encerr\w*|cancel\w*|recus\w*|neg(ou|a|am|aram))\b")
-CONSELHO = re.compile(r"\b(se|caso|vale|convem|evite|confira|verifique|revise|cuidado|prefira|guarde|use|teste|avalie|considere|pergunte|desconfie|mantenha|combine|peca|leia|acompanhe|"
-                      r"observe|nada muda|nao muda|nao ha mudanca|recomend\w*|precis\w*|import\w*|dev\w*|ajud\w*|quem)\b")
-
 # Palavras comuns que podem abrir uma frase. Qualquer outra precisa estar na fonte: pode ser um nome inventado.
 COMECOS = set(sem_acento("""a o as os um uma uns umas ao aos à às de do da dos das em no na nos nas num numa por pelo pela pelos pelas para com sem sob sobre entre até desde
 após antes depois durante contra segundo conforme como quando onde enquanto porque pois se caso embora mas porém e ou nem também ainda já agora então assim isso isto esse essa
 esses essas este esta estes estas aquele aquela ele ela eles elas quem que qual quais cada todo toda todos todas outro outra outros outras muitos muitas alguns algumas nenhum
-nenhuma não sim é são foi foram há houve será serão está estão era eram tem têm vai vão pode podem deve devem precisa precisam cabe vale convém evite confira verifique revise
-prefira guarde use teste avalie considere pergunte desconfie mantenha combine peça leia acompanhe observe tome nada tudo ninguém alguém seu sua seus suas empresa empresas
+nenhuma não sim é são foi foram há houve será serão está estão era eram tem têm vai vão pode podem deve devem precisa precisam cabe vale convém
+nada tudo ninguém alguém seu sua seus suas empresa empresas
 usuário usuários pessoas trabalhadores profissionais equipes medida mudança recurso ferramenta ferramentas decisão novidade sistema regra regras projeto companhia pesquisadores
 estudo dados especialistas funcionários clientes atualmente além apesar mesmo só apenas parte ambos ambas dois duas três""").split())
 
 
 def frases_de(texto):
     return [f for f in re.split(r"(?<=[.!?])\s+|\n", texto) if len(f) > 3]
-
-
-def frases_do_resumo(resumo):
-    return [(campo, frase) for campo in LIMITES for frase in frases_de(resumo[campo])]
 
 
 def simples(texto):
@@ -148,8 +141,10 @@ def conferir(resumo, item):
     for campo, (menor, maior) in LIMITES.items():
         if not menor <= len(resumo[campo]) <= maior:
             problemas.append(f"{campo} com {len(resumo[campo])} caracteres; o certo é de {menor} a {maior}")
-    if SUSPEITO.search(tudo) or VAZIO.search(tudo):
-        problemas.append("texto com link, código ou frase de robô")
+    if SUSPEITO.search(tudo):
+        problemas.append("texto com link ou código")
+    if VAZIO.search(tudo):
+        problemas.append("fala do texto ou de si, em vez de contar o fato")
     fora = numeros(tudo) - numeros(fonte)
     if fora:
         problemas.append("números que não estão na fonte: " + ", ".join(sorted(fora)))
@@ -178,29 +173,36 @@ def conferir(resumo, item):
     return problemas
 
 
+SEM_PROVA = "a prova apontada não está na fonte"
+SEM_NUMERO = "o número da frase não está no trecho que serve de prova"
+
+
+def falha(r, item):
+    """O que há de errado com uma frase e a prova dela. None quer dizer que passou."""
+    frase, prova = sem_acento(r["frase"]), sem_acento(r["prova"])
+    if r["situacao"] != "confirma":
+        return "a fonte não confirma"
+    if not prova_existe(r["prova"], item):
+        return SEM_PROVA
+    if numeros(r["frase"]) - numeros(r["prova"]):
+        return SEM_NUMERO
+    if RESSALVA.search(prova) and not MANTEM_RESSALVA.search(frase):
+        return "a fonte atribui a alguém ou não dá como certo, e a frase dá"
+    if bool(NEGACAO.search(prova)) != bool(NEGACAO.search(frase)):
+        return "uma nega e a outra não"
+    return None
+
+
+def sem_prova(revisao, item):
+    """Posições em que só a prova está ruim. Vale pedir a prova outra vez, sem mexer no texto."""
+    return [n for n, r in enumerate(revisao) if falha(r, item) in (SEM_PROVA, SEM_NUMERO)]
+
+
 def conferir_revisao(revisao, resumo, item):
-    """A segunda leitura aponta as provas; aqui o código confere cada uma."""
-    if [(r["campo"], r["frase"]) for r in revisao] != frases_do_resumo(resumo):
+    """A segunda leitura aponta as provas; aqui o código confere cada uma. Toda frase precisa de prova."""
+    if [r["frase"] for r in revisao] != frases_de(resumo["aconteceu"]):
         return ["a revisão não cobriu todas as frases"]
-    problemas = []
-    for r in revisao:
-        frase, prova = sem_acento(r["frase"]), sem_acento(r["prova"])
-        if r["situacao"] == "conselho" and r["campo"] == "importa" and CONSELHO.search(frase) and not numeros(r["frase"]):
-            continue
-        if r["situacao"] != "confirma":
-            motivo = "a fonte não confirma"
-        elif not prova_existe(r["prova"], item):
-            motivo = "a prova apontada não está na fonte"
-        elif numeros(r["frase"]) - numeros(r["prova"]):
-            motivo = "o número da frase não está no trecho que serve de prova"
-        elif RESSALVA.search(prova) and not MANTEM_RESSALVA.search(frase):
-            motivo = "a fonte atribui a alguém ou não dá como certo, e a frase dá"
-        elif bool(NEGACAO.search(prova)) != bool(NEGACAO.search(frase)):
-            motivo = "uma nega e a outra não"
-        else:
-            continue
-        problemas.append(f"{motivo}: {r['frase']}")
-    return problemas
+    return [f"{motivo}: {r['frase']}" for r in revisao if (motivo := falha(r, item))]
 
 
 def conferir_edicao(edicao, itens, minimo, data_curta):

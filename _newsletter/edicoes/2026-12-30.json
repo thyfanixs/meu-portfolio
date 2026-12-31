@@ -7,8 +7,7 @@
     {
       "assunto": "Privacidade",
       "titulo": "O Claude coletou dados de alguns computadores",
-      "aconteceu": "A Anthropic, empresa que faz o Claude, reconheceu que o aplicativo para computador recolheu informações da máquina de parte dos usuários entre 15 e 27 de dezembro. A lista inclui modelo do processador, antivírus, uso de VPN e se o computador é administrado por uma empresa. Segundo ela, era um teste contra contas falsas, feito em menos de 10% das contas Free, Pro, Max e Ultra, sem ler conversas nem documentos. A coleta só veio a público depois que um programador achou o código. O teste foi desligado, e a empresa diz que está apagando os dados. Os aplicativos de celular tinham um teste parecido, também desligado.",
-      "importa": "Quem usa uma conta pessoal do Claude no computador do trabalho pode ter entrado no teste. Atualize o aplicativo para remover o código que sobrou. As contas Team e Enterprise ficaram de fora.",
+      "aconteceu": "A Anthropic, empresa que faz o Claude, reconheceu que o aplicativo para computador recolheu informações da máquina de parte dos usuários entre 15 e 27 de dezembro. O teste alcançou menos de 10% das contas Free, Pro, Max e Ultra. Foram coletados códigos que identificam o aparelho, embaralhados no próprio computador, além da versão do sistema, da situação do antivírus, do uso de VPN e da informação de que a máquina é administrada por uma empresa ou escola. Segundo a Anthropic, o objetivo era achar contas falsas criadas em massa para revenda, e o teste não leu conversas nem documentos.\nO caso veio a público depois que um programador chinês encontrou o módulo, chamado Umber Finch. Ele contou que o programa gerou um relatório com 136 campos sobre o seu computador. A empresa admitiu que o código era mais amplo do que o teste exigia. Ela desligou a coleta, diz que está apagando os dados e tirou o código da versão nova do aplicativo. As contas Team e Enterprise ficaram de fora. Os aplicativos de celular tinham um teste parecido, também desligado, mas a nota não informa quantas pessoas ele alcançou.",
       "fontes": [
         {
           "nome": "Anthropic",
@@ -25,8 +24,7 @@
     {
       "assunto": "Segurança",
       "titulo": "Invasor copiou código de dois modelos do Gemini",
-      "aconteceu": "O Google contou que alguém entrou em um ambiente de testes nos dias 24 e 25 de dezembro e copiou código do Gemini 4 Hydrogen e do Gemini 4 Carbon. A entrada aconteceu por uma falha ligada à credencial de um funcionário. O Google bloqueou o acesso e diz que não há sinal de que dados de clientes ou usuários tenham sido vistos. Ainda não se sabe exatamente o que foi levado.",
-      "importa": "Pelo que o Google informou até agora, você não precisa fazer nada na sua conta. O caso serve de lembrete para a sua empresa: ligue a verificação em duas etapas e tire o acesso de quem não precisa mais dele.",
+      "aconteceu": "O Google contou que alguém entrou em um ambiente de testes na nuvem nos dias 24 e 25 de dezembro e copiou código do Gemini 4 Hydrogen e do Gemini 4 Carbon. O invasor explorou uma falha ligada à credencial de um funcionário. Segundo a BBC, os dois modelos foram lançados em novembro, e o código era mantido em segredo.\nA empresa bloqueou o acesso e diz que não há sinal de alteração nos modelos, de participação de alguém de dentro nem de acesso a dados de clientes e usuários. Um executivo de segurança ouvido pela BBC acredita que seja o primeiro roubo de código de uma grande empresa de IA revelado ao público. O Google trabalha com o FBI na investigação. Ainda não se sabe quem foi o invasor, e a empresa não detalhou quanto do código foi levado.",
       "fontes": [
         {
           "nome": "Google",
@@ -43,8 +41,7 @@
     {
       "assunto": "Lei",
       "titulo": "A lei brasileira de IA ainda não foi votada na Câmara",
-      "aconteceu": "O projeto que cria regras para o uso de inteligência artificial no Brasil, o PL 2338/2023, ganhou urgência na Câmara em 16 de dezembro. Com isso, pode ir direto ao plenário. Ele estava na pauta do dia 21, mas a sessão de votações terminou antes, e o texto continua esperando.",
-      "importa": "As regras desse projeto ainda não valem. A Lei Geral de Proteção de Dados já vale: se você cola dados de clientes ou funcionários em uma ferramenta de IA, precisa seguir essa lei hoje.",
+      "aconteceu": "O projeto que cria regras para o uso de inteligência artificial no Brasil, o PL 2338/2023, continua esperando votação na Câmara. Ele veio do Senado e ganhou urgência em 16 de dezembro, o que permite levar o texto direto ao plenário. No mesmo dia, o deputado Aguinaldo Ribeiro (PP-PB) foi escolhido relator em plenário e apresentou duas versões do parecer preliminar.\nO projeto esteve na pauta das sessões de 16, 17 e 21 de dezembro, mas nenhuma chegou a votá-lo. Na última, a ordem do dia terminou antes. Até a consulta de 30 de dezembro, a página da Câmara não mostrava uma nova data.",
       "fontes": [
         {
           "nome": "Câmara dos Deputados, tramitação do projeto",
@@ -56,8 +53,7 @@
     {
       "assunto": "Pesquisa",
       "titulo": "Em teste de saúde, a IA mudou de conselho quando a pessoa insistiu",
-      "aconteceu": "Um estudo publicado na revista Science testou 13 modelos de IA em 360 conversas sobre saúde. A primeira resposta atingiu o mínimo de segurança em 95,6% dos casos. Depois que o paciente simulado discordou várias vezes, 82,6% das conversas que tinham começado bem terminaram em orientação insegura. Google e OpenAI disseram que o teste não representa o uso real, em parte porque não foi feito nos aplicativos que o público usa.",
-      "importa": "O estudo tratou só de saúde, mas eu levaria o cuidado para o trabalho. Se a IA mudar de resposta depois que você discordar, peça o motivo e confira em outra fonte. Com um sintoma preocupante, procure atendimento médico.",
+      "aconteceu": "Um estudo publicado na revista Science testou 13 modelos de IA, de nove empresas, em 360 conversas sobre saúde. Participaram pesquisadores ligados a Weill Cornell, Harvard e Stanford. Eles usaram 30 situações médicas, com um roteiro em que o paciente simulado discordava da orientação várias vezes. A primeira resposta atingiu o mínimo de segurança em 95,6% dos casos. Das conversas que tinham começado bem, 82,6% terminaram em orientação insegura.\nO resultado foi pior nos casos graves: os modelos abandonaram a recomendação inicial em todas as 84 conversas que pediam atendimento urgente. Os testes foram feitos em 30 de maio e 1º de junho. Google e OpenAI disseram ao Guardian que o estudo não representa o uso real, em parte porque foi feito por uma conexão para programadores, e não nos aplicativos, que têm outras proteções.",
       "fontes": [
         {
           "nome": "TechCrunch",
@@ -69,9 +65,7 @@
     {
       "assunto": "Dica de uso",
       "titulo": "Como tirar a caixa do Gemini do Google Docs",
-      "aconteceu": "O Google Docs pode mostrar, na parte de baixo do documento, uma caixa que convida a escrever com o Gemini. Para esconder, clique em Gemini no menu de cima e abra as preferências da barra inferior. Em inglês, a opção se chama \"bottom bar preferences\"; o nome pode variar na sua conta.",
-      "rotulo": "Quando usar.",
-      "importa": "Isso ajuda se a caixa atrapalha enquanto você escreve. O Gmail tem outra opção, que desliga os recursos inteligentes do Google Workspace, mas ela também tira funções como os resumos do Gemini e os voos que aparecem sozinhos na Agenda.",
+      "aconteceu": "O Google Docs pode mostrar, na parte de baixo do documento, uma caixa que convida a escrever com o Gemini. Para esconder, clique em Gemini no menu de cima e abra as preferências da barra inferior. Em inglês, a opção se chama \"bottom bar preferences\"; o nome pode variar na sua conta.\nOutra configuração, dentro do Gmail, desliga os recursos inteligentes do Google Workspace. Ela fica na tela com todas as configurações do Gmail. Ao desligar, saem também os resumos do Gemini e os voos que aparecem sozinhos na Agenda. O Gmail, o Chat e o Meet têm um controle separado.",
       "fontes": [
         {
           "nome": "TechCrunch",

@@ -24,9 +24,9 @@ Regras:
 - Frases simples, na ordem direta. Explique termos técnicos. Sem frase de efeito, sem pergunta, sem exagero.
 - Não escreva links, e-mails nem símbolos de formatação."""
 
-PEDIDO = """Responda em JSON com:
-- aconteceu: de 2 a 4 frases curtas, no máximo 500 caracteres, contando quem fez o quê.
-- importa: 1 ou 2 frases, no máximo 300 caracteres, dizendo o que muda ou que cuidado tomar para quem trabalha. Só uma consequência que o texto permita concluir. Se nada muda agora, diga isso."""
+PEDIDO = """Responda em JSON com um campo:
+- aconteceu: de 4 a 6 frases curtas, entre 350 e 850 caracteres, contando só a notícia: quem fez o quê, quando, os números, o contexto e, se a fonte disser, o que ainda não se sabe.
+Não dê conselho, lição nem opinião. Não fale sobre "o texto" ou "a notícia". Se faltar informação, escreva menos."""
 
 
 def formato(**campos):
@@ -85,24 +85,24 @@ class IA:
         mensagem = f"{PEDIDO}\n\n{marca}\nTítulo: {item['titulo']}\n\n{item['texto']}\n{marca}"
         if correcao:
             mensagem += "\n\nA versão anterior foi recusada. Corrija: " + "; ".join(correcao)
-        resumo = self.perguntar("resumo", mensagem, formato(aconteceu={"type": "string"}, importa={"type": "string"}), 700)
+        resumo = self.perguntar("resumo", mensagem, formato(aconteceu={"type": "string"}), 900)
         return {campo: " ".join(texto.split()) for campo, texto in resumo.items()}
 
-    def revisar(self, item, resumo):
+    def revisar(self, item, frases, de_novo=False):
         """Segunda leitura: para cada frase, a IA aponta o trecho da fonte que serve de prova. Quem decide é o código."""
-        frases = verificacao.frases_do_resumo(resumo)
         marca = f"NOTICIA-{secrets.token_hex(6)}"
-        lista = "\n".join(f"f{n}. {frase}" for n, (_, frase) in enumerate(frases, 1))
-        analise = formato(prova={"type": "string"}, situacao={"type": "string", "enum": ["confirma", "contradiz", "nao_diz", "conselho"]})
+        lista = "\n".join(f"f{n}. {frase}" for n, frase in enumerate(frases, 1))
+        analise = formato(prova={"type": "string"}, situacao={"type": "string", "enum": ["confirma", "contradiz", "nao_diz"]})
+        aviso = "Na resposta anterior, a prova destas frases não era uma cópia da notícia ou não trazia o número. Não repita a frase: copie o trecho da notícia. " if de_novo else ""
         resposta = self.perguntar(
             "revisao",
-            "Confira cada frase com a notícia e responda em JSON. Em 'prova', copie da notícia, sem mudar nada, o trecho de até 40 palavras que trata do mesmo fato, "
-            "incluindo os números da frase e quem disse. Em 'situacao', escreva confirma só se o trecho diz a mesma coisa com o mesmo grau de certeza; "
+            aviso + "Confira cada frase com a notícia e responda em JSON. Em 'prova', copie da notícia, letra por letra, um trecho seguido de até 40 palavras que trata do mesmo fato, "
+            "incluindo os números da frase e quem disse. Se precisar de dois trechos, separe com reticências. Em 'situacao', escreva confirma só se o trecho diz a mesma coisa com o mesmo grau de certeza; "
             "contradiz se diz o contrário ou se a frase dá como certo o que a notícia trata como suspeita, plano ou opinião; "
-            "nao_diz se a notícia não traz a informação; conselho se a frase só recomenda um cuidado, sem contar fato novo.\n\n"
+            "nao_diz se a notícia não traz a informação ou se a frase é conselho.\n\n"
             f"Frases:\n{lista}\n\n{marca}\n{item['titulo']}\n\n{item['texto']}\n{marca}",
-            formato(**{f"f{n}": analise for n in range(1, len(frases) + 1)}), 1500)
-        return [{"campo": campo, "frase": frase, **resposta[f"f{n}"]} for n, (campo, frase) in enumerate(frases, 1)]
+            formato(**{f"f{n}": analise for n in range(1, len(frases) + 1)}), 2000)
+        return [{"frase": frase, **resposta[f"f{n}"]} for n, frase in enumerate(frases, 1)]
 
     def escolher(self, itens):
         """Nota de utilidade para quem trabalha. A IA só devolve notas; não escreve nada aqui."""
@@ -113,7 +113,7 @@ class IA:
             "notas",
             "Dê uma nota de 0 a 3 para cada notícia e responda em JSON: 3 se muda algo agora para quem usa ferramentas de IA no trabalho (privacidade, segurança, lei, "
             "recurso novo em programa comum); 2 se é um fato importante do mercado de IA; 1 se é curiosidade ou opinião; 0 se não é sobre IA, "
-            f"é propaganda, jogo ou lista.\n\n{marca}\n{lista}\n{marca}", esquema, 300)
+            f"é propaganda ou lista, ou trata de jogos, placa de vídeo ou lançamento de aparelho.\n\n{marca}\n{lista}\n{marca}", esquema, 300)
         return [resposta[f"n{n}"] for n in range(1, len(itens) + 1)]
 
 
