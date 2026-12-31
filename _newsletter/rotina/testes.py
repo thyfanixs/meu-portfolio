@@ -26,7 +26,7 @@ BOM = {"aconteceu": "A Acme informou que o Zeta não vai mais manter por 90 dias
 
 def item(titulo="Acme muda regra do assistente de IA", texto=TEXTO, n=1, fonte="Teste", **mais):
     return {"titulo": titulo, "texto": texto, "link": f"https://exemplo.com/{n}", "data": AGORA - timedelta(hours=2), "fonte": fonte,
-            "completo": True, "peso": 1, "so_ia": True, "ignorar": [], **mais}
+            "completo": True, "peso": 1, "so_ia": True, "uso": False, "so_modelos": False, "ignorar": [], **mais}
 
 
 def edicao(n=4):
@@ -69,7 +69,7 @@ def servir(teste, respostas):
             if codigo != 204:
                 self.wfile.write(json.dumps(volta).encode())
 
-        do_GET = do_POST = tratar
+        do_GET = do_POST = do_PUT = tratar
 
         def log_message(self, *args):
             pass
@@ -183,8 +183,19 @@ class Verificacao(unittest.TestCase):
         original = {"titulo": "Acme releases Zeta 2.5 model", "texto": "Acme released Zeta 2.5 on Monday. It cost $5 billion and has 12,000 users, two of them in South Korea. Ana Lima did not say when it ends."}
         certa = {"titulo": "Acme lança o modelo Zeta 2.5", "texto": "A Acme lançou o Zeta 2.5 na segunda-feira. Ele custou US$ 5 bilhões e tem 12 mil usuários, dois deles na Coreia do Sul. Ana Lima não disse quando ele acaba."}
         self.assertEqual(verificacao.conferir_traducao(certa, original), [])
-        for de, para in (("5 bilhões", "5 milhões"), ("12 mil", "12"), ("Ana Lima", "Ana Souza"), ("na Coreia", "na Rússia"), ("US$", "R$"), ("2.5 na", "2.6 na")):
+        for de, para in (("5 bilhões", "5 milhões"), ("12 mil", "12"), ("US$", "R$"), ("2.5 na", "2.6 na")):
             self.assertTrue(verificacao.conferir_traducao({**certa, "texto": certa["texto"].replace(de, para)}, original), para)
+        self.assertTrue(verificacao.conferir_traducao({**certa, "titulo": "Acme lança na Rússia o modelo Zeta 2.5"}, original))
+        for de, para in (("Ana Lima", "Ana Souza"), ("na Coreia", "na Rússia")):  # o nome trocado vira minúscula, e a frase que o usar é recusada
+            modelo = ModeloFalso()
+            modelo.traduzir = lambda *_: {**certa, "texto": certa["texto"].replace(de, para)}
+            lida = item(**original)
+            self.assertTrue(rotina.traduzir(modelo, lida, []))
+            nome = para.split()[1]
+            self.assertIn(nome.lower(), lida["texto"])
+            self.assertTrue(verificacao.nomes_de_fora(f"A Acme falou com {nome}.", lida["titulo"] + "\n" + lida["texto"]))
+        ki = {"titulo": "Zeta", "texto": "It handles 8K images and 1,000,000 files."}
+        self.assertEqual(verificacao.grandezas("Lida com imagens 8K e 1.000.000 de arquivos."), verificacao.grandezas(ki["texto"], True))
         self.assertTrue(verificacao.conferir_traducao({**certa, "texto": "A Acme lançou o Zeta 2.5."}, original))
 
     def test_a_frase_tambem_precisa_de_prova_em_ingles(self):
@@ -515,7 +526,7 @@ class Brevo(unittest.TestCase):
             return 200, {"status": self.estado, "recipients": {"lists": self.listas}}
         if metodo == "GET":
             return 200, {"totalSubscribers": 0, "uniqueSubscribers": self.pessoas}
-        return (204, None) if caminho.endswith("/sendNow") else (self.codigo, {"id": 7})
+        return (204, None) if metodo == "PUT" or caminho.endswith("/sendNow") else (self.codigo, {"id": 7})
 
     def enviados(self):
         return [p for m, p, _ in self.pedidos if m == "POST"]
@@ -531,7 +542,11 @@ class Brevo(unittest.TestCase):
         self.assertEqual(corpo["recipients"], {"listIds": [3]})
 
     def test_nao_duplica_nao_usa_simulacao_e_nao_mostra_a_chave(self):
-        self.existentes = ["Newsletter 2026-12-30"]
+        self.existentes, self.estado = ["Newsletter 2026-12-30"], "sent"
+        with self.assertRaises(rede.Falha):
+            brevo.criar_rascunho(edicao(), "chave-falsa", "3", self.api)
+        self.existentes *= 2
+        self.estado = "draft"
         with self.assertRaises(rede.Falha):
             brevo.criar_rascunho(edicao(), "chave-falsa", "3", self.api)
         with self.assertRaises(rede.Falha):
@@ -541,6 +556,12 @@ class Brevo(unittest.TestCase):
         with self.assertRaises(rede.Falha) as erro:
             brevo.criar_rascunho(edicao(), "chave-falsa", "3", self.api)
         self.assertNotIn("chave-falsa", str(erro.exception))
+
+    def test_refaz_o_rascunho_do_dia_sem_criar_outro(self):
+        self.existentes = ["Newsletter 2026-12-30"]
+        self.assertEqual(brevo.criar_rascunho(edicao(), "chave-falsa", "3", self.api), 7)
+        self.assertEqual(self.enviados(), [])
+        self.assertEqual([(m, p) for m, p, _ in self.pedidos if m == "PUT"], [("PUT", "/emailCampaigns/7")])
 
     def test_envia_so_com_aprovacao_ou_no_automatico(self):
         self.existentes = ["Newsletter 2026-12-30"]

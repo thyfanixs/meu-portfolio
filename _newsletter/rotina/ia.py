@@ -31,7 +31,7 @@ ANOTAR = """Leia a notícia e faça anotações em JSON. São notas soltas, de p
 - quem: empresas e pessoas envolvidas, com o cargo se a notícia disser.
 - quando: só datas escritas na notícia, cada uma com o fato a que ela se refere. Data de publicação de um material não é a data do fato.
 - numeros: até 3 números importantes, cada um com a unidade e o que ele mede.
-- contexto: até 2 fatos que ajudam a entender, em até 30 palavras.
+- contexto: até 2 fatos que ajudam a entender, em até 30 palavras, e o que quer dizer cada termo técnico que a notícia explica.
 - quem_disse: o que é afirmação, suspeita, plano ou teste, e de quem.
 - nao_se_sabe: só o que a notícia diz, com todas as letras, que não foi confirmado ou informado, e por quem. Até 15 palavras suas.
 Deixe o campo vazio quando a notícia não trouxer a informação."""
@@ -39,7 +39,7 @@ Deixe o campo vazio quando a notícia não trouxer a informação."""
 PEDIDO = """Escreva a notícia a partir das anotações abaixo. Responda em JSON com um campo:
 - aconteceu: de 3 a 5 frases, com 300 a 600 caracteres no total. Cada frase tem um fato só e no máximo 22 palavras.
 Comece pelo fato principal, dizendo quem fez o quê. Repita o nome da empresa ou da pessoa em vez de começar a frase com ele, ela ou isso.
-Na primeira vez que citar uma pessoa, diga quem ela é. Quem lê não viu a notícia: ligue cada termo técnico ao fato principal e explique-o na mesma frase, e não escreva os episódios ou os casos sem dizer quais. Só conte o que falta saber se estiver em nao_se_sabe, e só diga que alguém não informou ou não confirmou se a anotação disser isso.
+Na primeira vez que citar uma pessoa, diga quem ela é. Quem lê não viu a notícia: ligue cada termo técnico ao fato principal e, se as anotações explicarem o termo, explique-o na mesma frase. Não escreva os episódios ou os casos sem dizer quais. Só conte o que falta saber se estiver em nao_se_sabe, e só diga que alguém não informou ou não confirmou se a anotação disser isso. Com nao_se_sabe vazio, não escreva que algo não se sabe.
 Não precisa usar todas as anotações: escolha as mais importantes, mas sempre conte o que é suspeita ou não foi confirmado.
 Não dê conselho, lição nem opinião. Não fale sobre "o texto", "a notícia" ou "as anotações"."""
 
@@ -108,7 +108,7 @@ class IA:
         """Devolve título e texto em português. Quem confere a tradução é o código, em verificacao.py."""
         marca = f"NOTICIA-{secrets.token_hex(6)}"
         mensagem = ("Traduza o título e o texto para o português do Brasil e responda em JSON. Aqui a tarefa é só traduzir: não resuma, não explique e não acrescente nada. "
-                    "Mantenha iguais os nomes de pessoas, empresas e produtos e todos os números, com a mesma unidade. Mantenha o que é dúvida, negação ou fala de alguém. "
+                    "Escreva os números no formato do Brasil (1.000.000 e 2,5). Mantenha iguais os nomes de pessoas, empresas e produtos e todos os números, com a mesma unidade. Mantenha o que é dúvida, negação ou fala de alguém. "
                     "Use maiúscula só em nomes e no começo das frases. Pule trechos de código."
                     f"\n\n{marca}\nTítulo: {item['titulo']}\n\n{item['texto'][:4500]}\n{marca}")
         if correcao:

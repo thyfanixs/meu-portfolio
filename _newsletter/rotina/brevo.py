@@ -58,8 +58,13 @@ def do_dia(dia, chave, api=API):
 
 def criar_rascunho(edicao, chave, lista, api=API):
     corpo = campanha(edicao, lista)
-    if do_dia(edicao["dia"], chave, api):
-        raise Falha("já existe uma campanha deste dia no Brevo; não criei outra")
+    antigas = do_dia(edicao["dia"], chave, api)
+    if antigas:  # Thyfani recusou e a edição foi refeita: troca o conteúdo do rascunho. Campanha enviada não é mexida.
+        numero = antigas[0]["id"]
+        if len(antigas) != 1 or pedir("GET", f"/emailCampaigns/{numero}", chave, api=api)["status"] != "draft":
+            raise Falha("a edição deste dia já foi enviada, ou há mais de uma no Brevo; não criei outra")
+        pedir("PUT", f"/emailCampaigns/{numero}", chave, corpo, api)
+        return numero
     return pedir("POST", "/emailCampaigns", chave, corpo, api)["id"]
 
 

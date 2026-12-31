@@ -36,6 +36,8 @@ FORA_DA_INOVACAO = re.compile(r"guerra|bombarde|m[íi]ssil|\barmas?\b|\bmilitar|
 SAIU = r"\b(lan[çc]a\w*|lan[çc]ou|apresent\w+|anunci\w+|liber\w+|estrei\w+|cheg\w+|disponibiliz\w+|revel\w+|nov[oa]s?|abre|abriu|releas\w+|launch\w*|unveil\w*|introduc\w+|open-sourc\w+|debuts?|new)\b"
 MODELO = (r"\bmodelos? (de (IA|linguagem|intelig[êe]ncia|racioc[íi]nio|v[íi]deo|imagem|voz)|abertos?|open)|\b(AI|language|reasoning|image|video|open(-source)?) models?\b|\bLLMs?\b|\bGPT-?\d|\bGemini \d|\bGemma\b|\bClaude (Opus|Sonnet|Haiku|Fable|\d)|"
           r"\b(Opus|Sonnet|Haiku) \d|\bGrok \d|\bLlama \d|\bMistral\b|\bDeepSeek\b|\bQwen|\bKimi\b|\bGLM\b|\bErnie\b|\bMiniMax\b|\bHunyuan\b|\bDoubao\b|\bExaone\b|\bSolar Pro\b|\bPhi-?\d")
+# Relato que existe para vender o produto de quem escreve.
+VENDE = re.compile(r"disclosure|\bwe (make|sell)\b|\bour (product|tool|platform|app|extension|pricing|customers)\b|sign up|free trial|Chrome Web Store|\$\d+ ?(/|per |a )mo", re.I)
 TRABALHO = re.compile(
     r"\btrabalh|\bempresa|\bemprego|\bprofission|\bplanilha|\bExcel\b|\bWord\b|\bPowerPoint\b|\bDocs\b|\bGmail\b|\bWorkspace\b|"
     r"\bprivacidade|\bdados pessoais|\bLGPD\b|\bseguran[çc]a|\blei\b|\bprojeto de lei|\bgolpe|\bferramenta|\brecurso|\bwork|\bprivacy|\bsecurity|\bjobs?\b", re.I
@@ -141,7 +143,7 @@ def ler_feed(conteudo, fonte):
         data = ler_data(campos.get("pubDate") or campos.get("published") or campos.get("updated") or campos.get("date"))
         if titulo and link and data:
             itens.append({"titulo": titulo, "texto": max(textos, key=len)[:MAXIMO_TEXTO], "link": link, "data": data, "fonte": fonte["nome"],
-                          "completo": fonte["texto"] == "completo", "peso": fonte["peso"], "so_ia": fonte["so_ia"], "idioma": fonte.get("idioma", "pt"), "uso": fonte.get("uso", False), "ignorar": fonte["ignorar_caminhos"]})
+                          "completo": fonte["texto"] == "completo", "peso": fonte["peso"], "so_ia": fonte["so_ia"], "idioma": fonte.get("idioma", "pt"), "uso": fonte.get("uso", False), "so_modelos": fonte.get("so_modelos", False), "ignorar": fonte["ignorar_caminhos"]})
     return itens
 
 
@@ -211,6 +213,10 @@ def serve(item):
     if any(p in urlsplit(item["link"]).path for p in item["ignorar"]):
         return False
     if PROPAGANDA.search(item["titulo"]) or DEIXAR_DE_FORA.search(item["titulo"]):
+        return False
+    if item["so_modelos"] and not e_modelo(item):  # o resto do que este site publica é assunto local
+        return False
+    if item["uso"] and VENDE.search(item["texto"]):
         return False
     return item["so_ia"] or fala_de_ia(item) or e_inovacao(item)
 

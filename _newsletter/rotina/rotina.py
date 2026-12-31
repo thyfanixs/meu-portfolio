@@ -115,7 +115,10 @@ def traduzir(modelo, item, registro, tentativas=3):
         except (ValueError, KeyError, TypeError, IndexError) as erro:
             traducao, problemas = None, [f"resposta inválida ({type(erro).__name__})"]
         if not problemas:
-            item.update(titulo=" ".join(traducao["titulo"].split()).rstrip("."), texto=coleta.limpar(traducao["texto"]), original=original)
+            texto = coleta.limpar(traducao["texto"])
+            for nome in verificacao.nomes_so_da_traducao(texto, original["titulo"] + "\n" + original["texto"]):
+                texto = re.sub(rf"\b{re.escape(nome)}\b", nome.lower(), texto)
+            item.update(titulo=" ".join(traducao["titulo"].split()).rstrip("."), texto=texto, original=original)
             return True
         registro.append({"titulo": item["titulo"], "fonte": item["fonte"], "tentativa": f"tradução {tentativa}", "resumo": traducao, "cortadas": [], "problemas": problemas})
     return False

@@ -15,7 +15,7 @@ COPIA = 12  # palavras seguidas iguais às da fonte
 
 SUSPEITO = re.compile(r"https?:|www\.|\S+@\S+\.\S+|[<>{}\[\]`*#|]|\b(system|prompt|assistant|ignore|ignorar as instru)", re.I)
 VAGO = re.compile(r"\b(os|dos|nos|aos) (episodios|casos|incidentes)\b")
-VAZIO = re.compile(r"como (uma )?(IA|intelig[êe]ncia artificial|modelo de linguagem),? (eu|n[ãa]o)|n[ãa]o (h[áa]|tenho) informa[çc][õo]es suficientes|\b(o texto|a not[íi]cia|a reportagem|a mat[ée]ria) (n[ãa]o )?(diz|fornecid|inform|indic|apont|mencion|traz|permit|detalh|cit|explic|esclarec|suger)", re.I)
+VAZIO = re.compile(r"como (uma )?(IA|intelig[êe]ncia artificial|modelo de linguagem),? (eu|n[ãa]o)|n[ãa]o (h[áa]|tenho) informa[çc][õo]es suficientes|\b(o texto|o artigo|a fonte|a not[íi]cia|a reportagem|a mat[ée]ria) (n[ãa]o )?(diz|trata|confirm|afirm|fornecid|inform|indic|apont|mencion|traz|permit|detalh|cit|explic|esclarec|suger)", re.I)
 PORTUGUES = set("de a o que e do da em um uma para com não os as no na por mais dos das se ao ou como pode são é foi".split())
 INGLES = set("the of and to in is that for with was are this from by".split())
 
@@ -161,7 +161,7 @@ def conferir_frases(tudo, item):
     if SUSPEITO.search(tudo):
         problemas.append("texto com link ou código")
     if VAZIO.search(tudo):
-        problemas.append("fala do texto ou de si, em vez de contar o fato")
+        problemas.append("fala do texto em vez de contar o fato: não escreva o texto, o artigo, a fonte nem a notícia; diga quem fez ou afirmou")
     if VAGO.search(sem_acento(tudo)):
         problemas.append("fala em 'os episódios' ou 'os casos'; diga quais são, pelo nome")
     fora = numeros(tudo) - numeros(fonte)
@@ -185,7 +185,7 @@ def conferir_frases(tudo, item):
         problemas.append("nomes que não estão na fonte (se for palavra comum, comece a frase de outro jeito): " + ", ".join(sorted(estranhos)))
     copia = trecho_copiado(tudo, fonte)
     if copia:
-        problemas.append(f"trecho copiado da fonte: {copia}")
+        problemas.append(f"trecho copiado da fonte (diga com outras palavras e em outra ordem, ou deixe esse fato de fora): {copia}")
     for frase in frases_de(tudo):
         if data := data_de_outro_fato(frase, fonte):
             problemas.append(f"a data {data} é de outro fato na fonte: {frase}" + na_fonte(" ".join(frases_com_data(data, fonte))))
@@ -277,7 +277,7 @@ ESCALA = {"mil": 1e3, "milh": 1e6, "bilh": 1e9, "trilh": 1e12, "thousand": 1e3, 
 PARES = {"ia": "ai", "ias": "ai", "us": r"\$|dollars?", "estados": r"us|u\.s\.|united states|america", "unidos": r"us|u\.s\.|united states|america", "eua": r"us|u\.s\.|united states|america",
          "china": "china|chinese", "coreia": "korean?", "sul": "south", "norte": "north", "japao": "japan|japanese", "reino": "uk|united kingdom|britain", "unido": "uk|united kingdom|britain",
          "uniao": "eu|european union", "europeia": "eu|european", "ue": "eu|european union", "europa": "europe|european", "alemanha": "german|germany", "franca": "france|french", "india": "indian?",
-         "singapura": "singapore", "pequim": "beijing", "xangai": "shanghai", "vale": "valley", "silicio": "silicon", "congresso": "congress", "senado": "senate", "universidade": "university",
+         "singapura": "singapore", "pequim": "beijing", "xangai": "shanghai", "vale": "valley", "silicio": "silicon", "congresso": "congress", "senado": "senate", "universidade": "university", "ti": "it",
          "inglaterra": "england", "canada": "canada", "russia": "russian?", "israel": "israeli?", "italia": "italy|italian", "espanha": "spain|spanish", "brasil": "brazil|brazilian"}
 NEGA_INGLES = re.compile(r"\b(not|never|cannot|without|none|neither|no longer)\b|n['’]t\b")
 DUVIDA_INGLES = re.compile(r"\b(reportedly|allegedly|may|might|could|claims?|claimed|plans? to|expects?|expected|rumou?red|according to)\b")
@@ -290,7 +290,8 @@ def grandezas(texto, ingles=False):
         texto = re.sub(r"[a-z]+", lambda p: str(INGLES_NUMERO.get(p.group(), p.group())), texto)
         achados = re.findall(r"(\d+(?:\.\d+)*)(?:[\s-]*(thousand|million|billion|trillion|bn|[kmbt])\b)?", texto)
     else:
-        achados = [(valor(n), u) for n, u in re.findall(r"(\d+(?:[.,]\d+)*)(?:\s*(mil(?=\b)|milh|bilh|trilh))?", simples(texto))]
+        texto = re.sub(r"\b\d{1,3}(?:,\d{3}){2,}\b", lambda p: p.group().replace(",", ""), simples(texto))
+        achados = [(valor(n), u or letra) for n, u, letra in re.findall(r"(\d+(?:[.,]\d+)*)(?:\s*(mil(?=\b)|milh|bilh|trilh)|([kmb])\b)?", texto)]
     saida = set()
     for numero, escala in achados:
         try:
@@ -298,6 +299,12 @@ def grandezas(texto, ingles=False):
         except ValueError:  # versão com dois pontos, como 2.1.3
             saida.add(numero)
     return saida
+
+
+def nomes_so_da_traducao(portugues, ingles):
+    conhecidas = set(palavras(ingles)) | {pt for pt, en in PARES.items() if re.search(rf"(?<!\w)({en})(?!\w)", ingles.lower()) or (pt == "us" and "$" in ingles)}
+    nomes = {p for frase in re.split(r"(?<=[.!?:;])\s+|\n", portugues) for p in re.findall(r"(?<=[\wÀ-ÿ,] )[A-ZÀ-Ý][\wÀ-ÿ]+", frase)}
+    return {n for n in nomes if sem_acento(n) not in conhecidas}
 
 
 def conferir_traducao(traducao, original):
@@ -309,10 +316,10 @@ def conferir_traducao(traducao, original):
         problemas.append("números que não estão no original: " + ", ".join(sorted(map(str, fora))))
     if re.search(r"R\$", portugues) and not re.search(r"R\$", ingles):
         problemas.append("a moeda mudou")
-    conhecidas = set(palavras(ingles)) | {pt for pt, en in PARES.items() if re.search(rf"(?<!\w)({en})(?!\w)", ingles.lower()) or (pt == "us" and "$" in ingles)}
-    nomes = {p for frase in re.split(r"(?<=[.!?:;])\s+|\n", portugues) for p in re.findall(r"(?<=[\wÀ-ÿ,] )[A-ZÀ-Ý][\wÀ-ÿ]+", frase)}
-    if estranhos := {n for n in nomes if sem_acento(n) not in conhecidas}:
-        problemas.append("nomes que não estão no original (se não for nome, use minúscula): " + ", ".join(sorted(estranhos)))
+    # Só o título é publicado como veio da tradução. No texto, traduzir() põe em minúscula o nome que o original não tem,
+    # e a conferência seguinte recusa a frase que usar esse nome.
+    if estranhos := nomes_so_da_traducao(traducao["titulo"], ingles):
+        problemas.append("nomes do título que não estão no original (se não for nome, use minúscula): " + ", ".join(sorted(estranhos)))
     lista = re.findall(r"[\wÀ-ÿ]+", traducao["texto"].lower())
     if sum(p in PORTUGUES for p in lista) < 0.15 * len(lista):
         problemas.append("não parece português")
