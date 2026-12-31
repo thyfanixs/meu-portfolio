@@ -221,6 +221,9 @@ class Pagina(unittest.TestCase):
             e["noticias"][0] = {**e["noticias"][0], "titulo": "<script>{{ unsubscribe }}</script>"}
             pagina = montagem.montar(e)
             self.assertNotIn("<script", pagina)
+            self.assertNotIn("Também nesta edição", pagina)
+            for noticia in e["noticias"][1:]:
+                self.assertEqual(pagina.count(noticia["titulo"]), 1)
             self.assertEqual(pagina.count("{{"), 2)
             self.assertEqual(pagina.count("<table"), pagina.count("</table>"))
         with self.assertRaises(ValueError):

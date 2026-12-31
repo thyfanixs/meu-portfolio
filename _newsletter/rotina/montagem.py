@@ -89,26 +89,10 @@ def noticia(item, manchete=False):
     return "\n".join(linhas)
 
 
-def indice(edicao):
-    itens = "".join(
-        f'<tr><td valign="top" style="padding:4px 10px 4px 0;font-size:12px;line-height:22px;color:#00f5a0">&#9632;</td>'
-        f'<td style="padding:4px 0;{SERIFA};font-size:16px;line-height:22px;color:#e8e8f0">{seguro(n["titulo"])}</td></tr>'
-        for n in edicao["noticias"][1:]
-    )
-    return (
-        '<tr><td style="padding:22px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-        f'<td bgcolor="#0a0a0f" style="background-color:#0a0a0f;border:{LINHA};padding:14px 18px">'
-        f'<p style="margin:0 0 6px;{TITULO};font-size:16px;line-height:22px;color:#00f5a0">Também nesta edição</p>'
-        f'<table role="presentation" cellpadding="0" cellspacing="0" border="0">{itens}</table></td></tr></table></td></tr>'
-    )
-
-
 def montar(edicao):
     pagina = MODELO.read_text(encoding="utf-8")
     manchete, *outras = edicao["noticias"]
     linhas = [f'<tr><td style="padding:26px 0 0">{noticia(manchete, True)}</td></tr>']
-    if outras:
-        linhas.append(indice(edicao))
     for n in range(0, len(outras), 2):
         par = outras[n:n + 2]
         borda = "4px double #00f5a0" if n == 0 else LINHA

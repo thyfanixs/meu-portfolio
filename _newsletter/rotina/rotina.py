@@ -78,7 +78,7 @@ def produzir(modelo, lista, agora, registro, provas):
     return {
         "dia": agora.astimezone(BRASILIA).strftime("%Y-%m-%d"),
         "titulo_email": noticias[0]["titulo"].rstrip("."),
-        "previa": f"Também nesta edição: {noticias[1]['titulo'].rstrip('.')}.",
+        "previa": " ".join(n["titulo"] if n["titulo"][-1] in ".!?" else n["titulo"] + "." for n in noticias[1:3]),
         "noticias": noticias,
     }
 
