@@ -1,0 +1,157 @@
+# Rotina da newsletter diária
+
+Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por código e monta a edição no visual de jornal. Roda no GitHub. Está desligada: não há horário ativo, chave cadastrada nem envio.
+
+## O que acontece em cada rodada
+
+1. **Coleta** (`coleta.py`): lê os feeds de `fontes.json` e guarda o que saiu nas últimas 30 horas. Tira propaganda, rumores, repetidas e o que já saiu em outro dia.
+2. **Escolha:** a IA dá nota de 0 a 3 para cada título. Só passa quem tira 2 ou 3.
+3. **Texto** (`ia.py`): a IA recebe uma notícia por vez e escreve só "o que aconteceu" e "por que importa".
+4. **Conferência** (`verificacao.py`): descrita abaixo. Cada notícia tem duas chances; se falhar nas duas, sai da edição.
+5. **Montagem** (`montagem.py`): preenche `modelo.html`.
+6. **Rascunho e aviso** (`brevo.py`): cria o rascunho no Brevo e manda a edição só para Thyfani.
+7. **Aprovação e envio** (`aprovacao.py` e `brevo.py`): conforme o modo.
+
+Com menos de três notícias aprovadas, nada é enviado e Thyfani recebe um aviso.
+
+## Como a rotina evita invenção
+
+Título, link, nome da fonte e data são copiados do feed. A IA não escreve nenhum deles. Por isso só fontes em português viram notícia; as estrangeiras servem para confirmar.
+
+O código recusa o texto quando:
+
+- um número, uma medida, um mês, um dia da semana ou uma quantidade como "metade" não está na fonte. "5 milhões" não vira "5 bilhões", nem "dias" vira "anos";
+- um nome próprio não está na fonte, ou um nome e um sobrenome não aparecem juntos nela;
+- algo entre aspas não está na fonte com as mesmas palavras;
+- há link, código, trecho copiado, tamanho errado ou texto fora do português.
+
+Depois, uma segunda chamada à IA aponta, para cada frase, o trecho da notícia que serve de prova. Quem decide é o código: o trecho precisa existir na fonte e conter os números da frase. Se a fonte diz "segundo fulano" ou "não", a frase precisa manter isso. Conselho sem fato novo só é aceito em "por que importa".
+
+No fim, a edição pronta é comparada outra vez com os itens do feed, e a página só pode ter os links do modelo e os das notícias.
+
+**Isso reduz muito o risco, mas não garante erro zero.** Ainda podem passar:
+
+- erro que já veio da fonte;
+- palavras certas ligadas de um jeito errado, como trocar a ordem de dois acontecimentos;
+- detalhe importante que ficou de fora;
+- conselho ruim, mesmo sem fato inventado.
+
+O texto dos feeds é tratado como material de leitura. A IA não abre páginas nem tem acesso ao Brevo, então uma ordem escondida em uma notícia só alcançaria o texto daquela notícia.
+
+## Os dois modos
+
+O modo fica em uma linha só, em `envio.json`. Só Thyfani muda.
+
+- `"rascunho"` (padrão): a edição espera a aprovação.
+- `"automatico"` (desligado): a edição que passar em tudo é enviada. Uma palavra escrita errada para a rotina, sem enviar.
+
+### Aprovar pelo celular
+
+1. Chega um e-mail com o jornal pronto, o botão "Aprovar ou recusar" e, no fim, cada frase ao lado do trecho da fonte.
+2. O botão abre a rodada no GitHub. Toque em **Review deployments**, marque `newsletter-aprovar` e escolha **Approve and deploy** ou **Reject**.
+3. Sem erro, aprove sem comentário. Com erro, escreva qual foi no comentário e recuse; ou corrija o rascunho no Brevo e depois aprove.
+
+A edição sem resposta é cancelada quando a do dia seguinte começa. O envio também confere se a aprovação veio da conta dona do repositório, se é a edição do dia, se ainda é rascunho, se a lista é a certa e se ela tem até 280 pessoas.
+
+O endereço da página de aprovação funciona no navegador do celular. A documentação não diz se o aplicativo do GitHub mostra esse botão.
+
+### Registro de erros e quando ligar o automático
+
+O registro é o histórico do GitHub: cada resposta guarda data, decisão e comentário. `aprovacao.py` lê esse histórico e conta as edições seguidas sem correção. O número aparece no e-mail de cada dia. Os comentários são públicos.
+
+**Critério proposto:** 30 edições seguidas aprovadas sem nenhuma correção de fato, número, nome, data ou sentido. Um erro volta a contagem para zero. Trocar a IA, as regras de texto ou a conferência também: atualize `contar_desde` em `envio.json`.
+
+Trinta edições sem erro ainda são compatíveis com um erro a cada dez edições; sessenta, com um a cada vinte. É uma conta de estatística, não uma previsão. E só vale se a leitura for feita de verdade todos os dias. Depois de ligar, um erro percebido é motivo para voltar ao modo rascunho.
+
+## A IA: DeepSeek
+
+Escolha de Thyfani em 30/12/2026. O modelo é o `deepseek-flash`, o mais barato da empresa. Só vai para lá o texto público das notícias, nunca dados de inscritos.
+
+| Gasto fora do horário de pico | Por edição | Por mês | R$ 10 duram |
+|---|---|---|---|
+| Dia comum | R$ 0,04 | R$ 1,25 | 8 meses |
+| Dia comum, com folga | R$ 0,06 | R$ 1,75 | quase 6 meses |
+| Todo dia no pior caso | R$ 0,28 | R$ 8,50 | pouco mais de 1 mês |
+
+A conta já inclui a segunda chamada, que confere o texto. O dia comum tem 7 textos, com cerca de 28 mil tokens de leitura e 5 mil de escrita; a folga usa 40 mil e 7 mil. O pior caso tem 24 textos no tamanho máximo e é improvável. O tamanho das notícias foi medido em caracteres e convertido pela regra do DeepSeek; o número exato só aparece com a chave, no relatório de cada rodada. Dólar a R$ 5,68, sem impostos nem taxa do cartão.
+
+- **Horário:** de segunda a sexta o preço dobra das 22h à 1h e das 3h às 7h, no horário de Brasília. Por isso o horário previsto é 7h17, que continua barato mesmo se o GitHub atrasar.
+- **Preço por milhão de tokens:** US$ 0,15 para ler e US$ 0,60 para escrever, fora do pico.
+- **Pagamento:** PayPal, cartão, Alipay ou WeChat Pay. Pix e boleto não aparecem. O saldo não vence. A recarga mínima e a aceitação de cartões brasileiros não estão na ajuda; só dá para ver na página de recarga.
+- **Dados:** ficam em servidores na China. A política permite usar dados para treinar os modelos e prevê o direito de recusar. Como só vai notícia pública, o risco é baixo. Os dados da conta, como e-mail e pagamento, seguem a mesma política.
+
+**Se o crédito acabar ou o DeepSeek falhar,** a rotina para, nada é enviado e Thyfani recebe o aviso.
+
+A qualidade do português do DeepSeek ainda não foi testada, porque isso exige a chave.
+
+Para trocar de fornecedor, mude a linha `"usar"` em `ia.json` e cadastre o segredo com o nome que está lá. OpenAI, Mistral e Google já estão preenchidos. No Google, a cota grátis vale no Brasil, mas o limite diário só aparece dentro da conta e o conteúdo enviado pode ser lido por revisores e usado para melhorar os produtos.
+
+Fontes: [preços](https://api-docs.deepseek.com/quick_start/pricing), [recarga](https://static.deepseek.com/faq/index.html?lang=en#/question/top-up), [validade](https://static.deepseek.com/faq/index.html?lang=en#/question/balance-validity), [privacidade](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html), [erros](https://api-docs.deepseek.com/quick_start/error_codes).
+
+### Criar a chave e guardar no GitHub
+
+Esta parte é de Thyfani. A chave funciona como uma senha: não mande em conversa nem salve em arquivo.
+
+1. Entre em [platform.deepseek.com](https://platform.deepseek.com) e crie a conta.
+2. Abra **Top up** e coloque o menor valor que a página aceitar.
+3. Abra **API keys**, crie uma chave com o nome `newsletter` e copie. Ela costuma aparecer uma vez só.
+4. No GitHub, abra o repositório `meu-portfolio` e vá em **Settings > Secrets and variables > Actions**.
+5. Toque em **New repository secret**. Em **Name**, escreva `DEEPSEEK_API_KEY`. Em **Secret**, cole a chave. Toque em **Add secret**.
+
+Se a chave vazar, apague no DeepSeek e crie outra.
+
+## Para ligar
+
+Tudo aqui depende de Thyfani, nesta ordem:
+
+1. Publicar as imagens `newsletter-jornal.png` e `newsletter-quadradinhos.png` com o site.
+2. Criar a chave do DeepSeek e guardar no segredo `DEEPSEEK_API_KEY`, como explicado acima.
+3. Criar uma chave de API no Brevo. Ela dá acesso à conta toda. O bloqueio de endereços desconhecidos do Brevo precisa ficar desligado, porque o endereço das máquinas do GitHub muda.
+4. No GitHub, em Settings > Secrets and variables > Actions, colar também os segredos `BREVO_API_KEY`, `BREVO_LISTA_ID` (número da lista de quem confirmou o cadastro) e `AVISO_EMAIL` (e-mail que recebe os avisos). Nunca colar chave em conversa ou arquivo.
+5. Em Settings > Environments, criar `newsletter-aprovar`, marcar **Required reviewers** com a própria conta e deixar **Prevent self-review** desmarcado. Sem isso, o envio é recusado.
+6. Autorizar a cópia de `agendar/github-actions.yml.desligado` para `.github/workflows/newsletter.yml`, na `main`, e rodar uma vez pelo botão **Run workflow**, com a lista só com e-mails próprios.
+7. Se der certo, autorizar o horário, tirando o `#` das três linhas.
+
+## GitHub
+
+O repositório é público, então as máquinas são grátis e sem limite de minutos. O horário pode atrasar ou, raramente, falhar, e o agendamento é pausado após 60 dias sem atividade no repositório. O relatório e a edição ficam visíveis para quem abrir a rodada, mesmo antes da aprovação.
+
+Os termos dizem que o Actions é para desenvolver e testar o software do repositório. Uma newsletter diária pode ser vista como outro uso. O risco parece pequeno, mas existe, e a punição prevista é perder o acesso às máquinas.
+
+Fontes: [cobrança](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [agendamento](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), [aprovação](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments), [termos](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features).
+
+## O que foi testado
+
+- **Com resposta simulada, sem IA:** o caminho inteiro. Cinco notícias inventadas; a que trazia número e nome falsos saiu da edição, e a que perdeu o "segundo a consultoria" foi recusada e corrigida na segunda tentativa.
+- **Com servidores de mentira:** formato do pedido às quatro IAs, falta de crédito no meio da edição, aprovação no GitHub, rascunho e envio no Brevo, sem sair desta máquina.
+- **Com notícias reais:** a coleta. As regras de texto também aceitaram três resumos antigos, feitos por uma IA local; a segunda leitura não foi repetida neles.
+
+Não testado: chamada real a uma IA paga, ao Brevo e ao GitHub; e o e-mail no Gmail. Também não foi confirmado se o plano grátis do Brevo libera campanhas pela API.
+
+No teste anterior, com IA local e regras mais fracas, passaram uma data errada, uma ordem de fatos trocada e duas análises de terceiros contadas como fato. As regras de hoje miram esses casos, mas só a fase de aprovação vai mostrar quanto resolvem.
+
+## Rodar neste computador
+
+```bash
+python3 _newsletter/rotina/testes.py
+```
+
+```bash
+python3 _newsletter/rotina/rotina.py --simular
+```
+
+```bash
+python3 _newsletter/rotina/rotina.py --so-coletar
+```
+
+Para ver o e-mail de aprovação da simulação, sem enviar nada:
+
+```bash
+python3 _newsletter/rotina/brevo.py avisar --pasta _newsletter/rotina/saida/simulacao
+```
+
+Uma edição escrita à mão fica em `_newsletter/edicoes/AAAA-MM-DD.json`. Para montar o HTML:
+
+```bash
+python3 _newsletter/rotina/montagem.py _newsletter/edicoes/2026-12-30.json
+```

@@ -1,0 +1,144 @@
+"""Preenche o modelo.html com uma edição guardada em JSON.
+
+Uso: python3 _newsletter/rotina/montagem.py _newsletter/edicoes/2026-12-30.json
+"""
+import base64
+import html
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlsplit
+
+MODELO = Path(__file__).resolve().parent.parent / "modelo.html"
+COMECO, FIM = "<!-- texto: começo -->", "<!-- texto: fim -->"
+
+SERIFA = "font-family:Georgia,'Times New Roman',serif"
+TITULO = "font-family:Syne,'Arial Black',Arial,sans-serif;font-weight:800"
+LINHA = "1px solid #2f6f5b"
+MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
+DIAS = "Segunda-feira Terça-feira Quarta-feira Quinta-feira Sexta-feira Sábado Domingo".split()
+
+
+def seguro(texto):
+    # As chaves duplas são códigos do Brevo: um texto de fora não pode criar códigos novos.
+    texto = html.escape(texto, quote=True)
+    return texto.replace("{", "&#123;").replace("}", "&#125;")
+
+
+def link(url):
+    partes = urlsplit(url)
+    if partes.scheme != "https" or not partes.netloc or re.search(r"[\s<>\"'{}]", url):
+        raise ValueError(f"link recusado: {url!r}")
+    return html.escape(url, quote=True)
+
+
+def data_por_extenso(iso):
+    dia = date.fromisoformat(iso)
+    return f"{DIAS[dia.weekday()]}, {dia.day} de {MESES[dia.month - 1]} de {dia.year}"
+
+
+def fontes(item):
+    return ", ".join(
+        f'<a href="{link(f["link"])}" style="color:#00f5a0;text-decoration:underline">{seguro(f["nome"])}</a>'
+        + (f' ({seguro(f["data"])})' if f.get("data") else "")
+        for f in item["fontes"]
+    )
+
+
+def noticia(item, manchete=False):
+    """Uma notícia. A manchete é maior e começa com letra capitular, como em jornal."""
+    letra, entrelinha = (18, 28) if manchete else (16, 25)
+    corpo = f"{SERIFA};font-size:{letra}px;line-height:{entrelinha}px;color:#e8e8f0"
+    titulo = "font-size:38px;line-height:42px;color:#00f5a0" if manchete else "font-size:20px;line-height:25px;color:#e8e8f0"
+    texto = item["aconteceu"]
+    primeira = seguro(texto)
+    if manchete:
+        capitular = f"float:left;{TITULO};font-size:58px;line-height:50px;padding:5px 10px 0 0;color:#00f5a0"
+        primeira = f'<span style="{capitular}">{seguro(texto[0])}</span>{seguro(texto[1:])}'
+    linhas = []
+    if item.get("assunto"):
+        linhas.append(
+            f'<p style="margin:0 0 8px;{SERIFA};font-style:italic;font-size:15px;line-height:20px;color:#c9c9da">'
+            f'<span style="color:#00f5a0;font-style:normal">&#9632;</span> {seguro(item["assunto"])}</p>')
+    linhas += [
+        f'<h2{" class=" + chr(34) + "manchete" + chr(34) if manchete else ""} style="margin:0 0 14px;{TITULO};{titulo};word-wrap:break-word;overflow-wrap:break-word">{seguro(item["titulo"])}</h2>',
+        f'<p style="margin:0 0 16px;{corpo}">{primeira}</p>',
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px"><tr>'
+        f'<td bgcolor="#0f1a1a" style="background-color:#0f1a1a;border:{LINHA};padding:12px 14px;{corpo}">'
+        f'<strong style="color:#00f5a0">{seguro(item.get("rotulo", "Por que importa."))}</strong> {seguro(item["importa"])}</td></tr></table>',
+        f'<p style="margin:0;{SERIFA};font-size:14px;line-height:21px;color:#a9a9c2">Fonte: {fontes(item)} '
+        '<span style="color:#00f5a0">&#9632;</span></p>',
+    ]
+    return "\n".join(linhas)
+
+
+def indice(edicao):
+    itens = "".join(
+        f'<tr><td valign="top" style="padding:4px 10px 4px 0;font-size:12px;line-height:22px;color:#00f5a0">&#9632;</td>'
+        f'<td style="padding:4px 0;{SERIFA};font-size:16px;line-height:22px;color:#e8e8f0">{seguro(n["titulo"])}</td></tr>'
+        for n in edicao["noticias"][1:]
+    )
+    return (
+        '<tr><td style="padding:22px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+        f'<td bgcolor="#0a0a0f" style="background-color:#0a0a0f;border:{LINHA};padding:14px 18px">'
+        f'<p style="margin:0 0 6px;{TITULO};font-size:16px;line-height:22px;color:#00f5a0">Também nesta edição</p>'
+        f'<table role="presentation" cellpadding="0" cellspacing="0" border="0">{itens}</table></td></tr></table></td></tr>'
+    )
+
+
+def montar(edicao):
+    pagina = MODELO.read_text(encoding="utf-8")
+    manchete, *outras = edicao["noticias"]
+    linhas = [f'<tr><td style="padding:26px 0 0">{noticia(manchete, True)}</td></tr>']
+    if outras:
+        linhas.append(indice(edicao))
+    for n in range(0, len(outras), 2):
+        par = outras[n:n + 2]
+        borda = "4px double #00f5a0" if n == 0 else LINHA
+        if len(par) == 2:
+            celulas = (
+                f'<td class="coluna" width="50%" valign="top" style="width:50%;padding:22px 18px 24px 0;border-right:{LINHA}">{noticia(par[0])}</td>'
+                f'<td class="coluna segunda" width="50%" valign="top" style="width:50%;padding:22px 0 24px 18px">{noticia(par[1])}</td>')
+        else:
+            celulas = f'<td valign="top" style="padding:22px 0 24px">{noticia(par[0])}</td>'
+        margem = "26px" if n == 0 else "0"
+        linhas.append(
+            f'<tr><td style="padding:{margem} 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
+            f'style="border-top:{borda}"><tr>{celulas}</tr></table></td></tr>')
+    antes, resto = pagina.split(COMECO)
+    depois = resto.split(FIM)[1]
+    pagina = antes + "\n".join(linhas) + depois
+    trocas = {
+        "<title>Assunto da edição</title>": f'<title>{seguro(edicao["titulo_email"])}</title>',
+        "Uma frase que aparece ao lado do assunto na caixa de entrada.": seguro(edicao["previa"]),
+        "Dia da edição": data_por_extenso(edicao["dia"]),
+        "Número da edição": f'Edição nº {int(edicao["numero"])}' if edicao.get("numero") else "Edição diária",
+    }
+    for velho, novo in trocas.items():
+        if pagina.count(velho) != 1:
+            raise ValueError(f"o modelo mudou; não achei: {velho}")
+        pagina = pagina.replace(velho, novo)
+    for codigo in ("{{ unsubscribe }}", "{{ mirror }}"):
+        if pagina.count(codigo) != 1:
+            raise ValueError(f"falta o código {codigo}")
+    return pagina
+
+
+def previa(pagina):
+    """Cópia para olhar no computador, com as imagens dentro do arquivo. Não serve para enviar."""
+    def embutir(achado):
+        arquivo = MODELO.parent.parent / "assets" / achado.group(1)
+        return "data:image/png;base64," + base64.b64encode(arquivo.read_bytes()).decode()
+    return re.sub(r"https://thyfani\.com\.br/assets/([\w-]+\.png)", embutir, pagina)
+
+
+if __name__ == "__main__":
+    origem = Path(sys.argv[1])
+    pagina = montar(json.loads(origem.read_text(encoding="utf-8")))
+    destino = origem.with_suffix(".html")
+    destino.write_text(pagina, encoding="utf-8")
+    copia = origem.with_name(origem.stem + "-previa.html")
+    copia.write_text(previa(pagina), encoding="utf-8")
+    print(destino, copia, sep="\n")

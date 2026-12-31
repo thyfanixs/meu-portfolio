@@ -1,0 +1,99 @@
+# DESLIGADO. O GitHub só lê arquivos dentro de .github/workflows/.
+# Para ligar: siga "Para ligar" em _newsletter/rotina/LEIA-ME.md, com o "sim" de Thyfani.
+# Depois, copie para .github/workflows/newsletter.yml, na main. O nome do arquivo importa: aprovacao.py procura por ele.
+name: Newsletter diária
+on:
+  workflow_dispatch:
+  # Tire o # das três linhas para rodar todo dia. O DeepSeek cobra o dobro das 22h à 1h e das 3h às 7h
+  # (de segunda a sexta, pelo relógio UTC). Às 7h17 o preço já é o menor, mesmo se o GitHub atrasar.
+  # schedule:
+  #   - cron: "17 7 * * *"
+  #     timezone: "America/Sao_Paulo"
+permissions:
+  contents: read
+# A edição de hoje derruba a de ontem que ficou sem resposta. Notícia velha não é enviada.
+concurrency:
+  group: newsletter
+  cancel-in-progress: true
+jobs:
+  edicao:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      modo: ${{ steps.modo.outputs.modo }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: modo
+        run: python3 -c "import sys; sys.path.insert(0, '_newsletter/rotina'); import aprovacao; print('modo=' + aprovacao.configuracao()['modo'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _newsletter/rotina/saida/historico.json
+          key: historico-${{ github.run_id }}
+          restore-keys: historico-
+      - name: Testes
+        run: python3 _newsletter/rotina/testes.py
+      # Só o segredo do fornecedor escolhido em ia.json precisa existir.
+      - name: Montar e conferir a edição
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 _newsletter/rotina/rotina.py
+      - name: Guardar a edição e o relatório
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: edicao
+          path: _newsletter/rotina/saida/
+          retention-days: 30
+      - name: Criar o rascunho no Brevo
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_LISTA_ID: ${{ secrets.BREVO_LISTA_ID }}
+        run: python3 _newsletter/rotina/brevo.py rascunho --fazer
+      - name: Mandar a edição para Thyfani conferir
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          AVISO_EMAIL: ${{ secrets.AVISO_EMAIL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 _newsletter/rotina/brevo.py avisar --fazer
+      - name: Avisar Thyfani que não há edição
+        if: failure()
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          AVISO_EMAIL: ${{ secrets.AVISO_EMAIL }}
+        run: python3 _newsletter/rotina/brevo.py sem-edicao --fazer
+  # Fica parado até Thyfani aprovar. No modo automático, é pulado.
+  aprovar:
+    needs: edicao
+    if: needs.edicao.outputs.modo != 'automatico'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: newsletter-aprovar
+    steps:
+      - run: echo "Resposta recebida"
+  enviar:
+    needs: [edicao, aprovar]
+    if: ${{ !cancelled() && needs.edicao.result == 'success' && (needs.aprovar.result == 'success' || (needs.edicao.outputs.modo == 'automatico' && needs.aprovar.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # O código confere outra vez, no GitHub, se Thyfani aprovou esta rodada.
+      - name: Enviar para a lista
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_LISTA_ID: ${{ secrets.BREVO_LISTA_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 _newsletter/rotina/brevo.py enviar --fazer

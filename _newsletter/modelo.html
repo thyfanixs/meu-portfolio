@@ -10,44 +10,52 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;family=Syne:wght@800&amp;display=swap" rel="stylesheet">
 <style>
 a:hover { color: #00f5a0; }
-@media only screen and (max-width: 480px) {
-  .lado { padding-left: 20px !important; padding-right: 20px !important; }
-  .titulo { font-size: 28px !important; line-height: 33px !important; }
+@media only screen and (max-width: 560px) {
+  .folha { padding-left: 12px !important; padding-right: 12px !important; }
+  .coluna { display: block !important; width: auto !important; border-left: 0 !important; border-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+  .segunda { border-top: 1px solid #2f6f5b !important; }
+  .manchete { font-size: 27px !important; line-height: 32px !important; }
+}
+@media only screen and (max-width: 360px) {
+  .manchete { font-size: 22px !important; line-height: 27px !important; }
 }
 </style>
 </head>
 <body bgcolor="#0a0a0f" style="margin:0;padding:0;background-color:#0a0a0f">
 <div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#0a0a0f">Uma frase que aparece ao lado do assunto na caixa de entrada.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0a0a0f" style="background-color:#0a0a0f">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0a0a0f" background="https://thyfani.com.br/assets/newsletter-quadradinhos.png" style="background-color:#0a0a0f;background-image:url('https://thyfani.com.br/assets/newsletter-quadradinhos.png');background-repeat:repeat;background-position:center top">
   <tr>
-    <td align="center">
-      <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px">
+    <td class="folha" align="center" style="padding:20px 20px 40px">
+      <!--[if mso]><table role="presentation" width="680" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:680px">
         <tr>
-          <td style="border-bottom:1px solid #2a2a3a"><a href="https://thyfani.com.br" style="font-family:Syne,'Arial Black',Arial,sans-serif;font-weight:800;font-size:28px;color:#00f5a0;text-decoration:none"><img src="https://thyfani.com.br/assets/newsletter-topo.png" width="600" alt="Thyfani Xavier, newsletter de IA e dados" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td>
-        </tr>
-        <tr>
-          <td class="lado" align="left" style="padding:36px 32px 26px">
-              <h1 class="titulo" style="margin:0 0 22px;font-family:Syne,'Arial Black',Arial,sans-serif;font-weight:800;font-size:34px;line-height:39px;color:#e8e8f0">Título da edição</h1>
-              <p style="margin:0 0 18px;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:17px;line-height:27px;color:#e8e8f0">Abra dizendo qual problema esta edição resolve e para quem ela serve. Duas ou três frases bastam.</p>
-              <h2 style="margin:34px 0 12px;font-family:Syne,'Arial Black',Arial,sans-serif;font-weight:800;font-size:23px;line-height:29px;color:#00f5a0">Primeiro passo</h2>
-              <p style="margin:0 0 18px;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:17px;line-height:27px;color:#e8e8f0">Explique o passo e mostre um exemplo.</p>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px"><tr><td bgcolor="#12121a" style="background-color:#12121a;border-left:4px solid #00f5a0;padding:16px 18px;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:26px;color:#e8e8f0;word-break:break-word">Use esta caixa para um pedido que a pessoa pode copiar e colar na IA.</td></tr></table>
-              <h2 style="margin:34px 0 12px;font-family:Syne,'Arial Black',Arial,sans-serif;font-weight:800;font-size:23px;line-height:29px;color:#00f5a0">Segundo passo</h2>
-              <p style="margin:0 0 18px;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:17px;line-height:27px;color:#e8e8f0">Continue a explicação.</p>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px"><tr><td bgcolor="#12121a" style="background-color:#12121a;border-left:4px solid #00f5a0;padding:16px 18px;font-family:'Courier New',Courier,monospace;font-size:15px;line-height:24px;color:#e8e8f0;word-break:break-word">=FORMULA(aqui)</td></tr></table>
-              <p style="margin:0 0 0px;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:17px;line-height:27px;color:#e8e8f0">Feche contando como conferir o resultado.</p>
+          <td style="border-top:1px solid #00f5a0;border-bottom:1px solid #2f6f5b">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td align="left" style="padding:8px 0;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:18px;color:#c9c9da">Dia da edição</td>
+              <td align="right" style="padding:8px 0 8px 12px;white-space:nowrap;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:18px;color:#c9c9da">Número da edição</td>
+            </tr></table>
           </td>
         </tr>
         <tr>
-          <td class="lado" align="left" style="padding:32px;border-top:1px solid #2a2a3a">
+          <td align="center" style="padding:14px 0 10px"><a href="https://thyfani.com.br" style="font-family:Syne,'Arial Black',Arial,sans-serif;font-weight:800;font-size:36px;line-height:42px;color:#00f5a0;text-decoration:none"><img src="https://thyfani.com.br/assets/newsletter-jornal.png" width="640" alt="Thyfani Xavier" style="display:block;width:100%;max-width:640px;height:auto;border:0"></a></td>
+        </tr>
+        <tr>
+          <td align="center" style="border-top:1px solid #2f6f5b;border-bottom:4px double #00f5a0;padding:8px 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15px;line-height:21px;color:#e8e8f0">Notícias de inteligência artificial para quem trabalha com ela</td>
+        </tr>
+<!-- texto: começo -->
+<!-- texto: fim -->
+        <tr>
+          <td style="padding:26px 0 0">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#0a0a0f" style="background-color:#0a0a0f;border:4px double #00f5a0;padding:24px 20px 26px">
+              <p style="margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;line-height:20px;color:#a9a9c2">Anúncio</p>
               <h2 style="margin:0 0 12px;font-family:Syne,'Arial Black',Arial,sans-serif;font-weight:800;font-size:23px;line-height:29px;color:#00f5a0">Precisa de ajuda com isso?</h2>
-              <p style="margin:0 0 22px;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:17px;line-height:27px;color:#e8e8f0">Eu também faço por encomenda: planilhas, bancos de dados, painéis, automações com IA, robô de prospecção, sites, Instagram, identidade visual e workshops de IA.</p>
+              <p style="margin:0 0 20px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:26px;color:#e8e8f0">Eu também faço por encomenda: planilhas, bancos de dados, painéis, automações com IA, robô de prospecção, sites, Instagram, identidade visual e workshops de IA.</p>
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#00f5a0" style="background-color:#00f5a0"><a href="https://thyfani.com.br/#contato" style="display:inline-block;padding:14px 24px;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#0a0a0f;text-decoration:none">Me conte o que você precisa</a></td></tr></table>
+            </td></tr></table>
           </td>
         </tr>
         <tr>
-          <td class="lado" align="left" style="padding:24px 32px 40px;border-top:1px solid #2a2a3a;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:14px;line-height:23px;color:#a9a9c2">
+          <td align="center" style="padding:24px 0 0;font-family:'Instrument Sans',Arial,Helvetica,sans-serif;font-size:14px;line-height:23px;color:#a9a9c2">
             Você recebeu este e-mail porque se cadastrou em thyfani.com.br e confirmou o cadastro.<br>
             <a href="{{ unsubscribe }}" style="color:#e8e8f0;text-decoration:underline">Sair da lista</a> &nbsp;|&nbsp; <a href="{{ mirror }}" style="color:#e8e8f0;text-decoration:underline">Ver no navegador</a> &nbsp;|&nbsp; <a href="https://thyfani.com.br/newsletter/" style="color:#e8e8f0;text-decoration:underline">Seus dados</a><br>
             Thyfani Xavier, <a href="https://thyfani.com.br" style="color:#e8e8f0;text-decoration:underline">thyfani.com.br</a>

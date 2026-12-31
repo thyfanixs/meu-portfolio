@@ -1,0 +1,46 @@
+{
+  "aviso": "Tudo aqui é inventado: empresas, produtos e fatos. Só serve para testar o caminho da rotina.",
+  "noticias": [
+    {
+      "fonte": "Exemplo A", "titulo": "FICTÍCIO: Assistente Zeta deixa de guardar conversas de contas pagas",
+      "texto": "A empresa Acme anunciou nesta terça-feira que o assistente Zeta vai deixar de guardar conversas por 90 dias. A mudança vale para as contas pagas e começa em março. Quem usa a versão grátis continua com a regra antiga. O prazo menor era um pedido de escritórios de advocacia e de contabilidade.",
+      "respostas": [{"aconteceu": "A Acme informou que o Zeta não vai mais manter por 90 dias o que é conversado nas contas pagas. A regra nova começa em março. As contas grátis ficam como estão.",
+        "importa": "Se a sua equipe usa a conta grátis, nada muda agora. Evite colar dados de clientes nas conversas.",
+        "provas": ["o assistente Zeta vai deixar de guardar conversas por 90 dias", "A mudança vale para as contas pagas e começa em março", "Quem usa a versão grátis continua com a regra antiga", "", ""]}]
+    },
+    {
+      "fonte": "Exemplo A", "titulo": "FICTÍCIO: Planilha Delta ganha botão que explica fórmulas",
+      "texto": "O programa de planilhas Delta recebeu um botão que explica fórmulas em português. A função lê a fórmula da célula e mostra o que cada parte faz. Ela chega primeiro aos computadores e deve aparecer nos celulares em abril. A empresa avisa que a explicação pode ter erros.",
+      "respostas": [{"aconteceu": "O Delta agora tem um botão que descreve, em português, o que faz cada pedaço de uma fórmula. O recurso já está nos computadores. A previsão para os celulares é abril.",
+        "importa": "A função ajuda a entender uma planilha feita por outra pessoa. Confira o resultado antes de mudar a fórmula.",
+        "provas": ["A função lê a fórmula da célula e mostra o que cada parte faz", "Ela chega primeiro aos computadores", "deve aparecer nos celulares em abril", "", ""]}]
+    },
+    {
+      "fonte": "Exemplo B", "titulo": "FICTÍCIO: Empresa Ômega investe em centro de dados",
+      "texto": "A Ômega vai investir R$ 5 milhões em um centro de dados no interior. A obra deve durar dois anos. O prédio vai abrigar computadores usados por programas de inteligência artificial. A empresa não informou quantas vagas serão abertas.",
+      "respostas": [
+        {"aconteceu": "A Ômega vai aplicar R$ 5 bilhões na construção de um centro de dados. O prédio terá máquinas para programas de inteligência artificial. A obra foi anunciada por Carlos Menezes.",
+         "importa": "Nada muda agora para quem trabalha com essas ferramentas, porque a obra ainda não começou.", "provas": []},
+        {"aconteceu": "A Ômega vai aplicar R$ 5 bilhões na construção de um centro de dados. O prédio terá máquinas para programas de inteligência artificial. A empresa prevê 300 vagas.",
+         "importa": "Nada muda agora para quem trabalha com essas ferramentas, porque a obra ainda não começou.", "provas": []}]
+    },
+    {
+      "fonte": "Exemplo B", "titulo": "FICTÍCIO: Consultoria diz que robô de atendimento copiou respostas",
+      "texto": "Segundo a consultoria Sigma, o robô de atendimento da Beta pode ter copiado respostas de um concorrente. A Beta nega e diz que usou apenas textos próprios. O caso foi levado ao órgão de defesa do consumidor, que abriu uma análise.",
+      "respostas": [
+        {"aconteceu": "O robô de atendimento da Beta copiou respostas de um concorrente. A Beta nega e diz que os textos são dela. O órgão de defesa do consumidor vai analisar o caso.",
+         "importa": "Se a sua empresa usa um robô de atendimento, confira de onde vêm as respostas dele.",
+         "provas": ["Segundo a consultoria Sigma, o robô de atendimento da Beta pode ter copiado respostas de um concorrente", "A Beta nega e diz que usou apenas textos próprios", "O caso foi levado ao órgão de defesa do consumidor, que abriu uma análise", ""]},
+        {"aconteceu": "A consultoria Sigma afirma que o atendimento automático da Beta pode ter reproduzido textos de um concorrente. A Beta nega e diz que os textos são dela. O órgão de defesa do consumidor vai analisar o caso.",
+         "importa": "Se a sua empresa usa um robô de atendimento, confira de onde vêm as respostas dele.",
+         "provas": ["Segundo a consultoria Sigma, o robô de atendimento da Beta pode ter copiado respostas de um concorrente", "A Beta nega e diz que usou apenas textos próprios", "O caso foi levado ao órgão de defesa do consumidor, que abriu uma análise", ""]}]
+    },
+    {
+      "fonte": "Exemplo C", "titulo": "FICTÍCIO: Tradutor Gama passa a funcionar sem internet",
+      "texto": "O tradutor Gama passou a funcionar sem internet nos celulares. A pessoa precisa baixar um pacote de 200 MB para cada idioma. Por enquanto há pacotes para português, inglês e espanhol. O texto traduzido não sai do aparelho.",
+      "respostas": [{"aconteceu": "O Gama agora traduz textos no celular sem conexão. Cada idioma exige um pacote de 200 MB. Já existem opções em português, inglês e espanhol.",
+        "importa": "O texto fica no aparelho, sem ir para fora. Vale para quem viaja ou trabalha em lugar com sinal ruim.",
+        "provas": ["O tradutor Gama passou a funcionar sem internet nos celulares", "A pessoa precisa baixar um pacote de 200 MB para cada idioma", "Por enquanto há pacotes para português, inglês e espanhol", "O texto traduzido não sai do aparelho", ""]}]
+    }
+  ]
+}

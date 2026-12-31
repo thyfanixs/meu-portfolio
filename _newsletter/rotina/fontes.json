@@ -1,0 +1,20 @@
+{
+  "explicacao": "texto=completo: em português e com texto suficiente para resumir; o título é copiado daqui. texto=curto: em inglês ou com pouco texto, só confirma que outro veículo deu a mesma notícia.",
+  "fontes": [
+    {"nome": "Tecnoblog", "url": "https://tecnoblog.net/feed/", "sites": ["tecnoblog.net"], "texto": "completo", "so_ia": false, "peso": 2, "ignorar_caminhos": ["/achados/", "/publieditoriais/", "/guias/", "/responde/"]},
+    {"nome": "Canaltech", "url": "https://canaltech.com.br/rss/", "sites": ["canaltech.com.br"], "texto": "completo", "so_ia": false, "peso": 1, "ignorar_caminhos": ["/ofertas/", "/games/", "/entretenimento/", "/carros/", "/esports/"]},
+    {"nome": "Agência Brasil", "url": "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml", "sites": ["agenciabrasil.ebc.com.br"], "texto": "completo", "so_ia": false, "peso": 3, "ignorar_caminhos": []},
+    {"nome": "Olhar Digital", "url": "https://olhardigital.com.br/feed/", "sites": ["olhardigital.com.br"], "texto": "completo", "so_ia": false, "peso": 1, "ignorar_caminhos": ["/ofertas/", "/games-e-consoles/"]},
+    {"nome": "MIT Technology Review Brasil", "url": "https://mittechreview.com.br/feed/", "sites": ["mittechreview.com.br"], "texto": "completo", "so_ia": false, "peso": 1, "ignorar_caminhos": []},
+    {"nome": "Convergência Digital", "url": "https://convergenciadigital.com.br/feed/", "sites": ["convergenciadigital.com.br"], "texto": "completo", "so_ia": false, "peso": 2, "ignorar_caminhos": []},
+    {"nome": "Startups", "url": "https://startups.com.br/feed/", "sites": ["startups.com.br"], "texto": "completo", "so_ia": false, "peso": 1, "ignorar_caminhos": []},
+    {"nome": "Microsoft", "url": "https://blogs.microsoft.com/feed/", "sites": ["microsoft.com"], "texto": "curto", "so_ia": false, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "MIT Technology Review", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed/", "sites": ["technologyreview.com"], "texto": "curto", "so_ia": true, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "The Verge", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "sites": ["theverge.com"], "texto": "curto", "so_ia": true, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "Ars Technica", "url": "https://arstechnica.com/ai/feed/", "sites": ["arstechnica.com"], "texto": "curto", "so_ia": true, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "TechCrunch", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "sites": ["techcrunch.com"], "texto": "curto", "so_ia": true, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "BBC", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml", "sites": ["bbc.co.uk", "bbc.com"], "texto": "curto", "so_ia": false, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "Google", "url": "https://blog.google/technology/ai/rss/", "sites": ["blog.google"], "texto": "curto", "so_ia": true, "peso": 0, "ignorar_caminhos": []},
+    {"nome": "OpenAI", "url": "https://openai.com/news/rss.xml", "sites": ["openai.com"], "texto": "curto", "so_ia": true, "peso": 0, "ignorar_caminhos": []}
+  ]
+}

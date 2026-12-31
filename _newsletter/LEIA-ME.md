@@ -2,8 +2,10 @@
 
 Esta pasta começa com `_`, então o GitHub Pages não a coloca no site. Se o repositório for público, ela ainda pode ser lida no GitHub. Não guarde aqui lista de contatos nem chaves.
 
-- `modelo.html`: base para as próximas edições
-- `edicao-01.html`: primeira edição de exemplo
+- `modelo.html`: base das edições, com visual de jornal e os quadradinhos do site
+- `edicoes/`: edições prontas. A primeira real é `2026-12-30`, à espera da aprovação de Thyfani
+- `rotina/`: protótipo que monta, confere e prepara o envio da edição do dia pelo GitHub, desligado. Veja `rotina/LEIA-ME.md`
+- `edicao-01.html`: exemplo antigo, ainda no visual anterior
 
 ## Onde pode rodar
 
@@ -55,11 +57,14 @@ Falta autenticar o domínio no DNS e testar com um e-mail próprio: cadastro, co
 
 ## Para montar uma edição
 
-1. Copie `modelo.html` e troque o assunto (`<title>`), a frase de prévia, o título e o texto.
-2. Não apague `{{ unsubscribe }}` nem `{{ mirror }}`: o Brevo troca esses códigos pelos links de saída e de leitura no navegador.
-3. Cole no editor de HTML e mande um teste para você. Abra no Gmail do computador e do celular.
+1. Copie um arquivo de `edicoes/`, como `2026-12-30.json`, e troque os textos, os links e a data. A primeira notícia é a manchete.
+2. Rode `python3 _newsletter/rotina/montagem.py _newsletter/edicoes/AAAA-MM-DD.json`. Ele cria o HTML para o Brevo e uma prévia para olhar no computador.
+3. Não apague `{{ unsubscribe }}` nem `{{ mirror }}`: o Brevo troca esses códigos pelos links de saída e de leitura no navegador.
+4. Cole no editor de HTML e mande um teste para você. Abra no Gmail do computador e do celular.
 
-A imagem do topo só aparece depois que `assets/newsletter-topo.png` estiver no site. O Gmail costuma trocar as fontes do site por Arial; por isso o nome no topo é uma imagem.
+O nome no topo e os quadradinhos são as imagens `newsletter-jornal.png` e `newsletter-quadradinhos.png`, em `assets/`. Elas só aparecem no e-mail depois de publicadas no site. O Gmail costuma trocar as fontes do site por outras; por isso o nome é uma imagem e o texto usa Georgia, que já vem na maioria dos aparelhos.
+
+O remetente só envia e não recebe. Não peça para a pessoa responder o e-mail.
 
 ## Frequência e primeiros temas
 
