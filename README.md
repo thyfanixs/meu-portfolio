@@ -4,8 +4,9 @@ Portfólio pessoal de Thyfani Xavier, organizado como site estático.
 
 ## Estrutura
 
-- `index.html`: a página principal (abertura, sobre, workshops, projetos, artigos e contato)
+- `index.html`: a página principal (abertura, sobre, projetos, artigos e contato)
 - `curriculo.html`: currículo completo
+- `workshops/index.html`: níveis, preços e práticas dos workshops; os links antigos `/#workshops`, `/#inscricao` e `/#perguntas` vêm para cá
 - `perguntas.html`: perguntas frequentes sobre os workshops
 - `inscricao.html`: inscrição nos workshops; `?nivel=` já escolhe o nível
 - `sobre.html`, `projetos.html`, `laboratorio.html`, `artigos.html`, `contato.html`: redirecionam links antigos para a seção certa
