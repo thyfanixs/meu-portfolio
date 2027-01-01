@@ -1,10 +1,12 @@
-# Chama a newsletter todo dia às 7h17 de Brasília. O GitHub às vezes atrasa ou pula um horário, por isso há três de reserva:
-# 7h47, 8h47 e 9h47. Cada um só chama se a newsletter ainda não rodou no dia, com ou sem edição.
+# Chama a newsletter todo dia às 7h23 de Brasília, com reservas às 7h47, 8h47 e 9h47. Em 31/12/2026 e 1/1/2027 o GitHub não
+# disparou nenhum horário, sem dizer por quê. Por isso o Mac também chama: veja _newsletter/rotina/mac/.
+# Cada um só chama se a newsletter ainda não rodou no dia, com ou sem edição.
 name: Horário da newsletter
 on:
-  # Em UTC: 10h17 é 7h17 em Brasília. O DeepSeek cobra o dobro até as 7h, de segunda a sexta.
+  workflow_dispatch:
+  # Em UTC: 10h23 é 7h23 em Brasília. O DeepSeek cobra o dobro até as 7h, de segunda a sexta.
   schedule:
-    - cron: "17 10 * * *"
+    - cron: "23 10 * * *"
     - cron: "47 10 * * *"
     - cron: "47 11 * * *"
     - cron: "47 12 * * *"

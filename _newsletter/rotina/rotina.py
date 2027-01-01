@@ -140,30 +140,40 @@ def produzir(modelo, lista, agora, registro, provas, ditas=()):
         item["utilidade"] = nota
     curtas = sorted((i for i in curtas if i["utilidade"] >= 2), key=lambda i: (bool(i.get("inovacao")), bool(i.get("uso")), -(i["nota"] + 2 * i["utilidade"])))
     noticias, usadas, nomes, vaga_de_uso = [], {}, [], any(i.get("uso") for i in curtas)
-    for item in curtas:
-        if len(noticias) == MAXIMO:
-            break
-        if usadas.get(item["fonte"], 0) >= POR_FONTE or (item.get("inovacao") and sum(n["assunto"] == "Inovação" for n in noticias) >= INOVACOES):
-            continue
-        if item.get("uso"):
-            if any(n["assunto"] == "Jeitos de usar" for n in noticias):
+    recusadas = []
+    for rodada in (1, 2):
+        fila = curtas if rodada == 1 else list(recusadas)
+        if rodada == 2:  # dia fraco: quem foi recusada tem mais uma rodada, com anotações novas e a mesma conferência
+            if len(noticias) >= MINIMO:
+                break
+            for item in fila:
+                modelo.notas.pop(item["link"], None)
+        for item in fila:
+            if len(noticias) == MAXIMO:
+                break
+            if usadas.get(item["fonte"], 0) >= POR_FONTE or (item.get("inovacao") and sum(n["assunto"] == "Inovação" for n in noticias) >= INOVACOES):
                 continue
-        elif len(noticias) == MAXIMO - 1 and vaga_de_uso and not any(n["assunto"] == "Jeitos de usar" for n in noticias):
-            continue  # guarda o último lugar para um jeito de usar IA
-        if item.get("idioma", "pt") != "pt" and (not traduzir(modelo, item, registro) or ja_saiu(item["titulo"])):
-            continue
-        if any(nomes.count(n) >= POR_NOME for n in nomes_do_titulo(item)):
-            continue
-        resumo, achadas = escrever(modelo, item, registro, 4, ditas)
-        if not resumo:
-            continue
-        nomes += nomes_do_titulo(item)
-        ditas += verificacao.frases_de(resumo["aconteceu"])
-        usadas[item["fonte"]] = usadas.get(item["fonte"], 0) + 1
-        provas.append({"titulo": item["titulo"], "link": item["link"], "frases": achadas})
-        # Título, link, nome da fonte e data são copiados do feed. A IA não escreve nenhum deles.
-        noticias.append({"assunto": coleta.assunto(item), "titulo": item["titulo"], **resumo,
-                         "fontes": [{"nome": item["fonte"], "link": item["link"], "data": data_curta(item)}]})
+            if item.get("uso"):
+                if any(n["assunto"] == "Jeitos de usar" for n in noticias):
+                    continue
+            elif len(noticias) == MAXIMO - 1 and vaga_de_uso and not any(n["assunto"] == "Jeitos de usar" for n in noticias):
+                continue  # guarda o último lugar para um jeito de usar IA
+            if item.get("idioma", "pt") != "pt" and "original" not in item and (not traduzir(modelo, item, registro) or ja_saiu(item["titulo"])):
+                continue
+            if any(nomes.count(n) >= POR_NOME for n in nomes_do_titulo(item)):
+                continue
+            resumo, achadas = escrever(modelo, item, registro, 4, ditas)
+            if not resumo:
+                recusadas.append(item)
+                continue
+            nomes += nomes_do_titulo(item)
+            ditas += verificacao.frases_de(resumo["aconteceu"])
+            usadas[item["fonte"]] = usadas.get(item["fonte"], 0) + 1
+            provas.append({"titulo": item["titulo"], "link": item["link"], "frases": achadas})
+            # Título, link, nome da fonte e data são copiados do feed. A IA não escreve nenhum deles.
+            noticias.append({"assunto": coleta.assunto(item), "titulo": item["titulo"], **resumo,
+                             "fontes": [{"nome": item["fonte"], "link": item["link"], "data": data_curta(item)}]})
+    noticias.sort(key=lambda n: (n["assunto"] == "Inovação", n["assunto"] == "Jeitos de usar"))
     if len(noticias) < MINIMO:
         return None
     return {
@@ -219,7 +229,7 @@ def principal():
     for sobra in pasta.glob(f"{dia}.*"):  # uma edição velha do mesmo dia não pode passar por nova
         sobra.unlink()
     arquivo_historico = pasta / "historico.json"
-    historico = json.loads(arquivo_historico.read_text(encoding="utf-8")) if arquivo_historico.exists() else {}
+    historico = json.loads(arquivo_historico.read_text(encoding="utf-8")) if arquivo_historico.exists() and not op.simular else {}
     usados_nos_quadros = {link: d for link, d in historico.pop("quadros", {}).items() if d != dia}  # a edição refeita pode usar os mesmos
     if not op.simular:
         historico = {"0000-00-00": json.loads(JA_SAIU.read_text(encoding="utf-8")), **historico}

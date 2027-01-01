@@ -19,7 +19,7 @@ Regras:
 - Use apenas o que está no texto. Não acrescente nomes, números, datas nem fatos que você já sabia.
 - Se a fonte atribui algo a alguém, ou diz que é suspeita, plano, teste ou opinião, diga isso na mesma frase.
 - Escreva números em algarismos, com a mesma unidade da fonte. Não faça contas nem arredonde, e mantenha cerca de, mais de, até e pelo menos quando a fonte usar.
-- Não use hoje, ontem nem amanhã. Não use aspas.
+- Não use hoje, ontem, amanhã, este mês nem semana passada. Não use aspas.
 - Escreva com as suas palavras. Não copie frases.
 - Frases simples, na ordem direta. Explique termos técnicos. Sem frase de efeito, sem pergunta, sem exagero.
 - Não escreva links, e-mails nem símbolos de formatação."""

@@ -26,7 +26,7 @@ UNIDADE = r"mil\b|milh\w+|bilh\w+|trilh\w+|%|por cento|pontos|segundos?|minutos?
 # Só valem se a fonte também usar a palavra.
 TEMPO_E_CONTA = re.compile(r"\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|segunda-feira|terca-feira|quarta-feira|quinta-feira|"
                            r"sexta-feira|sabado|domingo|metade|dobro|triplo|terco|dezenas?|centenas?|milhares|maioria|primeir[oa]|maior|menor|unic[oa]|todos|todas|sempre|nunca)\b")
-RELATIVO = re.compile(r"\b(hoje|ontem|amanha)\b")
+RELATIVO = re.compile(r"\b(?:hoje|ontem|amanha|[nd]?est[ea] (?:mes|semana)|(?:mes|semana) passad[oa]|proxim[oa] (?:mes|semana)|(?:mes|semana) que vem)\b")
 ASPAS = re.compile(r"[\"“”«»„]([^\"“”«»„]+)[\"“”«»„]|(?<!\w)['‘]([^'‘’]+)['’](?!\w)")
 
 RESSALVA = re.compile(r"\b(segundo|de acordo com|conforme|alega\w*|acusa\w*|investiga\w*|suspeit\w*|supost\w*|estima\w*|preve\w*|planeja\w*|pretende\w*|"
@@ -184,7 +184,7 @@ def conferir_frases(tudo, item):
     if termos:
         problemas.append("data ou quantidade que não está na fonte: " + ", ".join(sorted(termos)))
     if RELATIVO.search(sem_acento(tudo)):
-        problemas.append("usa hoje, ontem ou amanhã, que mudam de sentido no dia da leitura")
+        problemas.append("usa hoje, ontem, este mês, semana passada ou parecido, que mudam de sentido no dia da leitura; deixe o tempo de fora ou use a data da fonte")
     for achado in ASPAS.finditer(tudo):
         citacao = achado.group(1) or achado.group(2)
         if not contem(citacao, fonte):
@@ -194,7 +194,7 @@ def conferir_frases(tudo, item):
         problemas.append("nomes que não estão na fonte (se for palavra comum, comece a frase de outro jeito): " + ", ".join(sorted(estranhos)))
     copia = trecho_copiado(tudo, fonte)
     if copia:
-        problemas.append(f"trecho copiado da fonte (diga com outras palavras e em outra ordem, ou deixe esse fato de fora): {copia}")
+        problemas.append(f"trecho copiado da fonte (troque o verbo e a ordem, divida em duas frases curtas ou deixe esse fato de fora): {copia}")
     for frase in frases_de(tudo):
         if data := data_de_outro_fato(frase, fonte):
             problemas.append(f"a data {data} é de outro fato na fonte: {frase}" + na_fonte(" ".join(frases_com_data(data, fonte))))

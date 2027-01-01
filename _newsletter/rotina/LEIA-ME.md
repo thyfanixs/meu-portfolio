@@ -2,12 +2,21 @@
 
 Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por código e monta a edição no visual de jornal. Roda no GitHub. Roda todo dia às 7h17 e só envia depois que Thyfani aprova.
 
+## Quem chama todo dia
+
+Dois relógios, que não se atrapalham, porque cada um só chama se a newsletter ainda não rodou no dia:
+
+- **O Mac** (`mac/`): às 7h17, com reservas até 11h47. Se o Mac estiver dormindo, chama quando ele acordar; se estiver desligado, quando alguém entrar na conta. O registro fica em `~/Library/Logs/newsletter.log`.
+- **O GitHub** (`.github/workflows/newsletter-horario.yml`): às 7h23, com três reservas. Nos dois primeiros dias não disparou nenhuma vez.
+
+Para desligar o do Mac: `launchctl bootout gui/$(id -u)/com.thyfanixs.newsletter` e apague `~/Library/LaunchAgents/com.thyfanixs.newsletter.plist`.
+
 ## O que acontece em cada rodada
 
 1. **Coleta** (`coleta.py`): lê os feeds de `fontes.json` e guarda o que saiu nas últimas 48 horas. Lançamentos de modelos de IA e inovações valem por 72 horas, e os modelos têm prioridade na escolha. Tira propaganda, rumores, repetidas e o que já saiu em outro dia, mesmo com outro título ou em outro site: a rotina lembra dos títulos e das frases dos últimos sete dias. O que não pode voltar nunca fica em `ja_saiu.json`.
 2. **Escolha:** a IA dá nota de 0 a 3 para cada título. Só passa quem tira 2 ou 3.
 3. **Texto** (`ia.py`): a IA lê uma notícia por vez, anota os fatos e escreve a partir das anotações. Não dá conselho nem opinião.
-4. **Conferência** (`verificacao.py`): descrita abaixo. Cada notícia tem quatro chances. Se falhar em todas, a notícia sai da edição.
+4. **Conferência** (`verificacao.py`): descrita abaixo. Cada notícia tem quatro chances. Se falhar em todas, a notícia sai da edição. Em dia fraco, com menos de quatro aprovadas, as recusadas passam por mais uma rodada, com a mesma conferência.
 5. **Montagem** (`montagem.py`): preenche `modelo.html`.
 6. **Rascunho e aviso** (`brevo.py`): cria o rascunho no Brevo e manda a edição só para Thyfani.
 7. **Aprovação e envio** (`aprovacao.py` e `brevo.py`): conforme o modo.

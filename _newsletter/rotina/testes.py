@@ -299,12 +299,39 @@ class Fluxo(unittest.TestCase):
         pronta = rotina.produzir(ModeloFalso(), itens, AGORA, [], [])
         self.assertEqual([n["assunto"] == "Inovação" for n in pronta["noticias"]], [False] * 3 + [True] * 2)
 
+    def test_dia_fraco_da_segunda_chance_sem_afrouxar(self):
+        class Teimoso(ModeloFalso):
+            vezes, alvo, falhas = None, "", 0
+
+            def resumir(self, item, correcao=None):
+                self.vezes = self.vezes or {}
+                self.vezes[item["link"]] = n = self.vezes.get(item["link"], 0) + 1
+                ruim = item["link"] == self.alvo and n <= self.falhas
+                return {**BOM, "aconteceu": BOM["aconteceu"].replace("90", "80")} if ruim else dict(BOM)
+
+        def rodar(quantas, falhas):
+            itens, modelo = self.itens(quantas), Teimoso()
+            modelo.alvo, modelo.falhas = itens[1]["link"], falhas
+            pronta = rotina.produzir(modelo, itens, AGORA, [], [])
+            return pronta and len(pronta["noticias"]), modelo.vezes[modelo.alvo]
+        self.deixa_repetir()
+        self.addCleanup(setattr, rotina, "POR_NOME", rotina.POR_NOME)
+        rotina.POR_NOME = 9
+        self.assertEqual(rodar(4, 4), (4, 5))
+        self.assertEqual(rodar(4, 99), (None, 8))
+        self.assertEqual(rodar(5, 99), (4, 4))  # com quatro boas, não gasta a segunda rodada
+
+    def test_tempo_que_muda_de_sentido(self):
+        for frase in ("lançado no início deste mês", "saiu na semana passada", "chega no mês que vem"):
+            self.assertTrue(verificacao.RELATIVO.search(verificacao.sem_acento(frase)), frase)
+        self.assertFalse(verificacao.RELATIVO.search("custa 10 por mes"))
+
     def test_sem_edicao_com_poucas_noticias_ou_reprovadas(self):
         self.assertIsNone(rotina.produzir(ModeloFalso(), self.itens(2), AGORA, [], []))
         self.assertIsNone(rotina.produzir(ModeloFalso(revisao=provas(situacao="nao_diz")), self.itens(6), AGORA, [], []))
         modelo = ModeloFalso({"aconteceu": BOM["aconteceu"].replace("90", "45")})  # erro na abertura: não dá para cortar
         self.assertIsNone(rotina.produzir(modelo, self.itens(4), AGORA, [], []))
-        self.assertEqual(modelo.pedidos, 16)  # quatro tentativas para cada uma
+        self.assertEqual(modelo.pedidos, 32)  # quatro tentativas para cada uma, em duas rodadas
 
     def test_pede_de_novo_so_a_prova(self):
         class Distraido(ModeloFalso):
