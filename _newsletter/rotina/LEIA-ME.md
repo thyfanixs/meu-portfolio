@@ -4,7 +4,9 @@ Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por códi
 
 ## Quem chama todo dia
 
-O GitHub (`.github/workflows/newsletter-horario.yml`): às 7h23, com três reservas. Cada horário só chama se a newsletter ainda não rodou no dia. Nos dois primeiros dias, 31/12/2026 e 1/1/2027, ele não disparou nenhuma vez.
+O agendamento normal do GitHub nunca disparou neste repositório, então a rotina tem um relógio próprio, também no GitHub: `newsletter-relogio.yml`. Cada rodada dele espera até as 7h17, deixa a do dia seguinte esperando e chama `newsletter-horario.yml`, que só chama a newsletter se ela ainda não rodou no dia.
+
+Sempre deve haver uma rodada de "Relógio da newsletter" esperando, na aba Actions. Se não houver, a corrente parou: abra esse fluxo e clique em "Run workflow", sem mudar a hora. Para desligar tudo, cancele a rodada que está esperando e desative "Relógio da newsletter" e "Horário da newsletter".
 
 ## O que acontece em cada rodada
 
@@ -126,9 +128,9 @@ Se a chave vazar, apague no DeepSeek e crie outra.
 
 ## Ligada desde 30/12/2026
 
-Thyfani autorizou o horário das 7h17 no modo com aprovação. Quem chama é `.github/workflows/newsletter-horario.yml`: em 31/12 o GitHub pulou o horário, então há mais três, às 7h47, 8h47 e 9h47, que só valem se a newsletter ainda não rodou no dia. Os segredos `DEEPSEEK_API_KEY`, `BREVO_API_KEY`, `BREVO_LISTA_ID` e `AVISO_EMAIL` ficam em Settings > Secrets and variables > Actions. Nunca colar chave em conversa ou arquivo. O bloqueio de endereços desconhecidos do Brevo precisa continuar desligado, porque o endereço das máquinas do GitHub muda.
+Thyfani autorizou o horário das 7h17 no modo com aprovação. Quem chama está em "Quem chama todo dia", no começo deste arquivo.
 
-Para parar: no GitHub, em Actions > Horário da newsletter, abrir o menu de três pontos e escolher **Disable workflow**. Ou não aprovar: sem aprovação no mesmo dia, nada é enviado.
+Para parar: no GitHub, em Actions, cancele a rodada de "Relógio da newsletter" que está esperando e desative esse fluxo e o "Horário da newsletter" (menu de três pontos, **Disable workflow**). Ou não aprovar: sem aprovação no mesmo dia, nada é enviado.
 
 ## GitHub
 

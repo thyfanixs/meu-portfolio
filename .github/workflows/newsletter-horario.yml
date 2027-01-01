@@ -1,5 +1,5 @@
-# Chama a newsletter todo dia às 7h23 de Brasília, com reservas às 7h47, 8h47 e 9h47. Cada horário só chama se ela ainda não
-# rodou no dia, com ou sem edição. O GitHub liga o agendamento a quem fez o último commit que mexe aqui: use o e-mail da conta dele.
+# Chama a newsletter se ela ainda não rodou no dia, com ou sem edição. Quem chama este arquivo às 7h17 é newsletter-relogio.yml.
+# Os horários abaixo ficam de reserva: até 1/1/2027 o GitHub não disparou nenhum, nem num teste de 35 minutos com um a cada 5.
 name: Horário da newsletter
 on:
   workflow_dispatch:
@@ -9,7 +9,6 @@ on:
     - cron: "47 10 * * *"
     - cron: "47 11 * * *"
     - cron: "47 12 * * *"
-    - cron: "*/5 15-23 1 1 *"  # teste de 1/1/2027, para ver o relógio disparar; pode sair
 permissions:
   actions: write
 concurrency:

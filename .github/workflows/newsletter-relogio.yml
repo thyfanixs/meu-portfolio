@@ -1,0 +1,109 @@
+# Relógio próprio, porque o agendamento do GitHub não dispara neste repositório (31/12/2026 e 1/1/2027, sem explicação).
+# Uma rodada por dia: espera até 7h17 de Brasília, deixa a rodada do dia seguinte esperando e chama newsletter-horario.yml, que só
+# chama a newsletter se ela ainda não rodou no dia. A espera usa o "wait timer" dos ambientes relogio-*, que não ocupa máquina.
+# Se a corrente parar, comece outra pelo botão "Run workflow". Para desligar: cancele a rodada que está esperando.
+name: Relógio da newsletter
+on:
+  workflow_dispatch:
+    inputs:
+      hora:
+        description: "Hora de Brasília, só para teste (HH:MM)"
+        default: "07:17"
+permissions:
+  actions: write
+concurrency:
+  group: newsletter-relogio
+jobs:
+  calcular:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      alvo: ${{ steps.conta.outputs.alvo }}
+      esperas: ${{ steps.conta.outputs.esperas }}
+    steps:
+      - id: conta
+        env:
+          HORA: ${{ inputs.hora }}
+        run: |
+          set -euo pipefail
+          [[ "$HORA" =~ ^[0-2][0-9]:[0-5][0-9]$ ]]
+          export TZ=America/Sao_Paulo
+          agora=$(date +%s); alvo=$(date -d "today $HORA" +%s)
+          [ "$alvo" -gt "$agora" ] || alvo=$(date -d "tomorrow $HORA" +%s)
+          falta=$(( (alvo - agora) / 60 )); esperas=" "
+          for m in 720 360 180 90 45 20 10; do if [ "$falta" -ge "$m" ]; then esperas="$esperas$m "; falta=$((falta - m)); fi; done
+          echo "Próxima chamada: $(date -d "@$alvo" '+%d/%m %H:%M'). Esperas:$esperas"
+          echo "alvo=$alvo" >> "$GITHUB_OUTPUT"; echo "esperas=$esperas" >> "$GITHUB_OUTPUT"
+  espera-720:
+    needs: [calcular]
+    if: ${{ !cancelled() && !failure() && contains(needs.calcular.outputs.esperas, ' 720 ') }}
+    environment: relogio-720
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: date
+  espera-360:
+    needs: [calcular, espera-720]
+    if: ${{ !cancelled() && !failure() && contains(needs.calcular.outputs.esperas, ' 360 ') }}
+    environment: relogio-360
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: date
+  espera-180:
+    needs: [calcular, espera-720, espera-360]
+    if: ${{ !cancelled() && !failure() && contains(needs.calcular.outputs.esperas, ' 180 ') }}
+    environment: relogio-180
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: date
+  espera-90:
+    needs: [calcular, espera-720, espera-360, espera-180]
+    if: ${{ !cancelled() && !failure() && contains(needs.calcular.outputs.esperas, ' 90 ') }}
+    environment: relogio-90
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: date
+  espera-45:
+    needs: [calcular, espera-720, espera-360, espera-180, espera-90]
+    if: ${{ !cancelled() && !failure() && contains(needs.calcular.outputs.esperas, ' 45 ') }}
+    environment: relogio-45
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: date
+  espera-20:
+    needs: [calcular, espera-720, espera-360, espera-180, espera-90, espera-45]
+    if: ${{ !cancelled() && !failure() && contains(needs.calcular.outputs.esperas, ' 20 ') }}
+    environment: relogio-20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: date
+  espera-10:
+    needs: [calcular, espera-720, espera-360, espera-180, espera-90, espera-45, espera-20]
+    if: ${{ !cancelled() && !failure() && contains(needs.calcular.outputs.esperas, ' 10 ') }}
+    environment: relogio-10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: date
+  chamar:
+    needs: [calcular, espera-720, espera-360, espera-180, espera-90, espera-45, espera-20, espera-10]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ALVO: ${{ needs.calcular.outputs.alvo }}
+    steps:
+      - name: Esperar os minutos que faltam
+        run: falta=$((ALVO + 5 - $(date +%s))); [ "$falta" -le 0 ] || sleep "$falta"
+      - name: Deixar o dia seguinte esperando
+        run: for n in 1 2 3; do gh workflow run newsletter-relogio.yml --ref main && exit 0; sleep 20; done; exit 1
+      - name: Chamar a newsletter
+        if: ${{ !cancelled() }}
+        run: for n in 1 2 3; do gh workflow run newsletter-horario.yml --ref main && exit 0; sleep 20; done; exit 1
