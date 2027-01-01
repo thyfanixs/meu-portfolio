@@ -15,9 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Space+Mono&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&text=0123456789%2B%3D%3F%20Acertou!Quase.Tentevz&display=swap" rel="stylesheet" />
   <link rel="icon" href="/assets/icone.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/assets/icone.png" />
-  <link rel="stylesheet" href="assets/styles.css?v=20261231a" />
+  <link rel="stylesheet" href="assets/styles.css?v=20270101a" />
   <script>
     // Links antigos para a seção dos workshops, que agora tem página própria.
     if (["#workshops", "#inscricao", "#perguntas"].includes(location.hash)) {
@@ -117,18 +118,51 @@
 
     <section id="projetos">
       <h2>Projetos</h2>
+      <div class="destaques">
+        <article class="destaque largo">
+          <a class="tela" href="https://github.com/thyfanixs/meu-portfolio/blob/main/_newsletter/rotina/LEIA-ME.md" tabindex="-1"><img src="assets/projetos/newsletter.jpg" width="1140" height="1110" loading="lazy" alt="Edição nº 1 da newsletter, com visual de jornal em preto e verde" /></a>
+          <div class="sobre-projeto"><h3><a href="https://github.com/thyfanixs/meu-portfolio/blob/main/_newsletter/rotina/LEIA-ME.md">Newsletter de IA</a></h3><p>Rotina que busca notícias todo dia, resume com IA, confere cada frase com a fonte e só envia depois que eu aprovo.</p><span>Python, API do DeepSeek, GitHub Actions, Brevo</span></div>
+        </article>
+        <article class="destaque">
+          <div class="tela finly" data-finly>
+            <div class="perguntas-finly" role="group" aria-label="Pergunte aos dados" hidden>
+              <button type="button" data-pergunta="destino" aria-pressed="true">Para onde foi o dinheiro?</button>
+              <button type="button" data-pergunta="delivery" aria-pressed="false">Em que dia o delivery pesa mais?</button>
+              <button type="button" data-pergunta="mes" aria-pressed="false">Em que mês gastei mais?</button>
+            </div>
+            <p class="resposta" aria-live="polite">Transporte levou 35% de tudo no ano.</p>
+            <ul class="barras">
+              <li class="maior" style="--v: 1"><span>Transporte</span><b>R$ 21.826</b></li>
+              <li style="--v: .772"><span>Alimentação</span><b>R$ 16.843</b></li>
+              <li style="--v: .447"><span>Delivery</span><b>R$ 9.763</b></li>
+              <li style="--v: .264"><span>Lazer</span><b>R$ 5.762</b></li>
+              <li style="--v: .172"><span>Casa</span><b>R$ 3.761</b></li>
+            </ul>
+          </div>
+          <div class="sobre-projeto"><h3><a href="https://github.com/thyfanixs/finly">Finly</a></h3><p>Analista financeiro pessoal com LLM local: categoriza extratos e responde perguntas em português sem enviar dados para a nuvem.</p><span>Python, Ollama, Streamlit</span><small>Exemplo com os dados simulados do projeto.</small></div>
+        </article>
+        <article class="destaque">
+          <div class="tela jogo" data-jogo>
+            <p class="conta" aria-live="polite">4 + 3 = ?</p>
+            <div class="teclas" role="group" aria-label="Escolha a resposta" hidden></div>
+            <p class="retorno" role="status"></p>
+          </div>
+          <div class="sobre-projeto"><h3><a href="https://thyfanixs.github.io/conta-comigo/">Conta Comigo</a></h3><p>Jogo de matemática para crianças que respondem mostrando os dedos para a câmera. Roda direto no navegador.</p><span>Visão computacional</span><small>Aqui você responde clicando. No jogo, com os dedos na câmera.</small></div>
+        </article>
+        <article class="destaque largo">
+          <a class="tela" href="https://quintaldaspretas.com.br" tabindex="-1"><img src="assets/projetos/quintal.jpg" width="1440" height="810" loading="lazy" alt="Página inicial do site Quintal das Pretas, com a frase Onde a ancestralidade vira arte" /></a>
+          <div class="sobre-projeto"><h3><a href="https://quintaldaspretas.com.br">Quintal das Pretas</a></h3><p>Site de um espaço de cultura, ancestralidade e arte no interior de Minas Gerais.</p><span>Site</span></div>
+        </article>
+      </div>
+      <h3 class="sub">Mais projetos</h3>
       <ul class="projetos">
-        <li><h3><a href="https://github.com/thyfanixs/meu-portfolio/blob/main/_newsletter/rotina/LEIA-ME.md">Newsletter de IA</a></h3><p>Rotina que busca notícias todo dia, resume com IA, confere cada frase com a fonte e só envia depois que eu aprovo.</p><span>Python, API do DeepSeek, GitHub Actions, Brevo</span></li>
-        <li><h3><a href="https://github.com/thyfanixs/finly">Finly</a></h3><p>Analista financeiro pessoal com LLM local: categoriza extratos e responde perguntas em português sem enviar dados para a nuvem.</p><span>Python, Ollama, Streamlit</span></li>
-        <li><h3><a href="https://github.com/thyfanixs/IA-SQL">IA-SQL</a></h3><p>Dashboard de faturamento que junta SQL Server e Streamlit, com análise feita por um LLM local.</p><span>SQL Server, Python, Llama 3</span></li>
-        <li><h3><a href="https://github.com/thyfanixs/Matriz_RFM">Matriz RFM</a></h3><p>Segmentação de clientes por recência, frequência e valor monetário. Também virou artigo no Medium.</p><span>Power BI</span></li>
-        <li><h3>Power BI DAX Agent</h3><p>Agente especializado em DAX e modelagem semântica, integrado ao Power BI Modeling MCP para inspecionar e validar modelos.</p><span>Power BI, DAX, MCP</span></li>
-        <li><h3><a href="https://quintaldaspretas.com.br">Quintal das Pretas</a></h3><p>Site de um espaço de cultura, ancestralidade e arte no interior de Minas Gerais.</p><span>Site</span></li>
-        <li><h3><a href="https://github.com/thyfanixs/obsidian-project-os">Obsidian Project OS</a></h3><p>Método para organizar projetos no Obsidian e entregar contexto confiável a agentes de IA.</p><span>Obsidian, PARA</span></li>
-        <li><h3><a href="https://github.com/thyfanixs/pipeline-de-prospeccao">Pipeline de Prospecção</a></h3><p>Automação para organizar, priorizar e analisar leads comerciais.</p><span>Python</span></li>
-        <li><h3><a href="https://github.com/thyfanixs/fluxo-aprovacao-investimento">Aprovação de Investimento</a></h3><p>Sistema de análise e aprovação de investimentos com regras de negócio estruturadas.</p><span>JavaScript</span></li>
-        <li><h3><a href="https://github.com/thyfanixs/Performance-Ranking">Performance Ranking</a></h3><p>Ranking visual para comparar métricas de equipes ou produtos.</p><span>Power BI</span></li>
-        <li><h3><a href="https://thyfanixs.github.io/conta-comigo/">Conta Comigo</a></h3><p>Jogo de matemática para crianças que respondem mostrando os dedos para a câmera. Roda direto no navegador.</p><span>Visão computacional</span></li>
+        <li><h4><a href="https://github.com/thyfanixs/IA-SQL">IA-SQL</a></h4><p>Dashboard de faturamento que junta SQL Server e Streamlit, com análise feita por um LLM local.</p><span>SQL Server, Python, Llama 3</span></li>
+        <li><h4><a href="https://github.com/thyfanixs/Matriz_RFM">Matriz RFM</a></h4><p>Segmentação de clientes por recência, frequência e valor monetário. Também virou artigo no Medium.</p><span>Power BI</span></li>
+        <li><h4>Power BI DAX Agent</h4><p>Agente especializado em DAX e modelagem semântica, integrado ao Power BI Modeling MCP para inspecionar e validar modelos.</p><span>Power BI, DAX, MCP</span></li>
+        <li><h4><a href="https://github.com/thyfanixs/obsidian-project-os">Obsidian Project OS</a></h4><p>Método para organizar projetos no Obsidian e entregar contexto confiável a agentes de IA.</p><span>Obsidian, PARA</span></li>
+        <li><h4><a href="https://github.com/thyfanixs/pipeline-de-prospeccao">Pipeline de Prospecção</a></h4><p>Automação para organizar, priorizar e analisar leads comerciais.</p><span>Python</span></li>
+        <li><h4><a href="https://github.com/thyfanixs/fluxo-aprovacao-investimento">Aprovação de Investimento</a></h4><p>Sistema de análise e aprovação de investimentos com regras de negócio estruturadas.</p><span>JavaScript</span></li>
+        <li><h4><a href="https://github.com/thyfanixs/Performance-Ranking">Performance Ranking</a></h4><p>Ranking visual para comparar métricas de equipes ou produtos.</p><span>Power BI</span></li>
       </ul>
     </section>
 
@@ -230,6 +264,6 @@
     <p>“Eu sou o caminho, a verdade e a vida.” João 14:6</p>
     <p>© 2026 Thyfani Xavier</p>
   </footer>
-  <script src="assets/site.js?v=20261230d"></script>
+  <script src="assets/site.js?v=20270101a"></script>
 </body>
 </html>

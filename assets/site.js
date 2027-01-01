@@ -69,6 +69,70 @@ document.querySelectorAll("form[data-newsletter]").forEach((form) => {
   });
 });
 
+// Finly: três perguntas respondidas com os dados simulados do projeto (dados_completos.csv).
+const finly = document.querySelector("[data-finly]");
+if (finly) {
+  const reais = (valor) => `R$ ${valor.toLocaleString("pt-BR")}`;
+  const respostas = {
+    destino: ["Transporte levou 35% de tudo no ano.", [["Transporte", 21826], ["Alimentação", 16843], ["Delivery", 9763], ["Lazer", 5762], ["Casa", 3761]]],
+    delivery: ["Na sexta, cada pedido sai por R$ 101 em média. Na segunda, R$ 54.", [["Sexta", 101], ["Sábado", 98], ["Quarta", 66], ["Segunda", 54], ["Domingo", 52]]],
+    mes: ["Novembro foi o mês mais caro, com dezembro logo atrás.", [["Novembro", 6737], ["Dezembro", 6697], ["Julho", 6213], ["Setembro", 5719], ["Fevereiro", 5390]]],
+  };
+  const grupo = finly.querySelector(".perguntas-finly");
+  const barras = [...finly.querySelectorAll(".barras li")];
+  grupo.hidden = false;
+  grupo.addEventListener("click", ({ target }) => {
+    const [frase, dados] = respostas[target.dataset.pergunta] ?? [];
+    if (!frase) return;
+    const maior = Math.max(...dados.map(([, valor]) => valor));
+    grupo.querySelectorAll("button").forEach((botao) => botao.setAttribute("aria-pressed", botao === target));
+    finly.querySelector(".resposta").textContent = frase;
+    barras.forEach((barra, i) => {
+      const [nome, valor] = dados[i];
+      barra.style.setProperty("--v", valor / maior);
+      barra.classList.toggle("maior", valor === maior);
+      barra.querySelector("span").textContent = nome;
+      barra.querySelector("b").textContent = reais(valor);
+    });
+  });
+}
+
+// Conta Comigo: uma amostra do jogo, com somas de resultado até 10.
+const jogo = document.querySelector("[data-jogo]");
+if (jogo) {
+  const conta = jogo.querySelector(".conta");
+  const teclas = jogo.querySelector(".teclas");
+  const retorno = jogo.querySelector(".retorno");
+  let a = 4;
+  let b = 3;
+  let espera = false;
+  for (let n = 1; n <= 10; n += 1) {
+    const tecla = document.createElement("button");
+    tecla.type = "button";
+    tecla.textContent = n;
+    teclas.append(tecla);
+  }
+  teclas.hidden = false;
+  teclas.addEventListener("click", ({ target }) => {
+    if (espera || target.tagName !== "BUTTON") return;
+    if (Number(target.textContent) !== a + b) {
+      retorno.textContent = "Quase! Tente outra vez.";
+      return;
+    }
+    espera = true;
+    conta.textContent = `${a} + ${b} = ${a + b}`;
+    retorno.textContent = "Acertou!";
+    setTimeout(() => {
+      const anterior = a;
+      do a = 1 + Math.floor(Math.random() * 8); while (a === anterior);
+      b = 1 + Math.floor(Math.random() * (10 - a));
+      conta.textContent = `${a} + ${b} = ?`;
+      retorno.textContent = "";
+      espera = false;
+    }, 1400);
+  });
+}
+
 // Pontinhos que se ligam e fogem do mouse na abertura.
 function initDataCanvas() {
   const canvas = document.getElementById("dataCanvas");

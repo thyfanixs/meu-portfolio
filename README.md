@@ -11,7 +11,8 @@ Portfólio pessoal de Thyfani Xavier, organizado como site estático.
 - `inscricao.html`: inscrição nos workshops; `?nivel=` já escolhe o nível
 - `sobre.html`, `projetos.html`, `laboratorio.html`, `artigos.html`, `contato.html`: redirecionam links antigos para a seção certa
 - `assets/styles.css`: estilos
-- `assets/site.js`: seção ativa no menu e contagem de visitas
+- `assets/site.js`: seção ativa no menu, demonstrações do Finly e do Conta Comigo, formulários e contagem de visitas
+- `assets/projetos/`: imagens dos projetos em destaque
 - `newsletter/index.html`: como sair da newsletter e como os dados são usados
 - `_newsletter/`: modelo de e-mail, edições e guia da newsletter (a pasta começa com `_`, então não vai para o site)
 - `CNAME`: domínio customizado para GitHub Pages
