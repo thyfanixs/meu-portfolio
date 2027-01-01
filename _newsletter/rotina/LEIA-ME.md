@@ -4,12 +4,7 @@ Busca notícias em feeds, resume com uma IA paga por uso, confere tudo por códi
 
 ## Quem chama todo dia
 
-Dois relógios, que não se atrapalham, porque cada um só chama se a newsletter ainda não rodou no dia:
-
-- **O Mac** (`mac/`): às 7h17, com reservas até 11h47. Se o Mac estiver dormindo, chama quando ele acordar; se estiver desligado, quando alguém entrar na conta. O registro fica em `~/Library/Logs/newsletter.log`.
-- **O GitHub** (`.github/workflows/newsletter-horario.yml`): às 7h23, com três reservas. Nos dois primeiros dias não disparou nenhuma vez.
-
-Para desligar o do Mac: `launchctl bootout gui/$(id -u)/com.thyfanixs.newsletter` e apague `~/Library/LaunchAgents/com.thyfanixs.newsletter.plist`.
+O GitHub (`.github/workflows/newsletter-horario.yml`): às 7h23, com três reservas. Cada horário só chama se a newsletter ainda não rodou no dia. Nos dois primeiros dias, 31/12/2026 e 1/1/2027, ele não disparou nenhuma vez.
 
 ## O que acontece em cada rodada
 
