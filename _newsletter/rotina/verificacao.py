@@ -435,6 +435,6 @@ def conferir_pagina(pagina, modelo, edicao, imagens):
         return {unquote(unescape(u)).strip() for u in re.findall(padrao, texto, re.I)}
     href = r"""href\s*=\s*["']([^"']*)"""
     figura = r"""(?:(?:src|srcset|background|poster)\s*=\s*["']|url\(\s*["']?)([^"')]*)"""
-    links = achar(href, pagina) - achar(href, modelo) - {unquote(f["link"]) for n in edicao["noticias"] for f in n["fontes"]} - {q["fonte"]["link"] for q in edicao.get("quadros", [])}
+    links = achar(href, pagina) - achar(href, modelo) - {unquote(f["link"]) for n in edicao["noticias"] for f in n["fontes"]} - {unquote(q["fonte"]["link"]) for q in edicao.get("quadros", [])}
     figuras = achar(figura, pagina) - achar(figura, modelo) - imagens
     return [f"link desconhecido na página: {u}" for u in sorted(links)] + [f"imagem desconhecida na página: {u}" for u in sorted(figuras)]

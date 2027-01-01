@@ -321,6 +321,19 @@ class Fluxo(unittest.TestCase):
         self.assertEqual(rodar(4, 99), (None, 8))
         self.assertEqual(rodar(5, 99), (4, 4))  # com quatro boas, não gasta a segunda rodada
 
+    def test_quadro_com_defeito_nao_derruba_as_noticias(self):
+        self.deixa_repetir()
+        self.addCleanup(setattr, rotina, "POR_NOME", rotina.POR_NOME)
+        rotina.POR_NOME = 9
+        quadro = {"tipo": "Curiosidade", "titulo": "Um título", "texto": "Um texto.", "fonte": {"nome": "Wikipédia", "link": "https://exemplo.com/quadro"}}
+        original = verificacao.conferir_pagina
+        self.addCleanup(setattr, verificacao, "conferir_pagina", original)
+        verificacao.conferir_pagina = lambda pagina, modelo, e, imagens: ["link desconhecido"] if e["quadros"] else original(pagina, modelo, e, imagens)
+        provas_do_dia = [{"titulo": "Curiosidade", "link": "https://exemplo.com/quadro", "frases": []}]
+        pronta, pagina = rotina.fechar(ModeloFalso(), self.itens(4), AGORA, [], provas_do_dia, {}, lambda: [quadro])
+        self.assertEqual((len(pronta["noticias"]), pronta["quadros"], len(provas_do_dia)), (4, [], 4))
+        self.assertNotIn("exemplo.com/quadro", pagina)
+
     def test_tempo_que_muda_de_sentido(self):
         for frase in ("lançado no início deste mês", "saiu na semana passada", "chega no mês que vem"):
             self.assertTrue(verificacao.RELATIVO.search(verificacao.sem_acento(frase)), frase)
@@ -714,6 +727,11 @@ class Quadros(unittest.TestCase):
             pagina = montagem.montar(e)
             self.assertEqual(pagina.count(">&#9632; Dica de IA<"), len(lista))
             self.assertEqual(verificacao.conferir_pagina(pagina, modelo, e, montagem.imagens()), [])
+        nomes = [t for lista in json.loads(quadros.TEMAS.read_text(encoding="utf-8"))["verbetes"].values() for t in lista]
+        for nome in nomes:  # acentos e parênteses mudam o endereço
+            link = quadros.WIKI + "wiki/" + quadros.quote(nome.replace(" ", "_"))
+            e = {**edicao(3), "quadros": [{**um, "fonte": {"nome": "Wikipédia", "link": link}}]}
+            self.assertEqual(verificacao.conferir_pagina(montagem.montar(e), modelo, e, montagem.imagens()), [], nome)
         self.assertTrue(verificacao.conferir_pagina(pagina, modelo, edicao(3), montagem.imagens()))
 
 

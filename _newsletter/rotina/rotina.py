@@ -191,9 +191,18 @@ def fechar(modelo, lista, agora, registro, provas, historico, quadros_do_dia=lam
         return None, None
     edicao["quadros"] = quadros_do_dia()
     edicao["ilustracao"] = montagem.proxima_ilustracao(edicao["noticias"][0]["assunto"], historico)
-    pagina = montagem.montar(edicao)
-    problemas = verificacao.conferir_edicao(edicao, lista, MINIMO, data_curta)
-    problemas += verificacao.conferir_pagina(pagina, montagem.MODELO.read_text(encoding="utf-8"), edicao, montagem.imagens())
+
+    def montar_e_conferir():
+        pagina = montagem.montar(edicao)
+        return pagina, verificacao.conferir_edicao(edicao, lista, MINIMO, data_curta) + verificacao.conferir_pagina(
+            pagina, montagem.MODELO.read_text(encoding="utf-8"), edicao, montagem.imagens())
+    pagina, problemas = montar_e_conferir()
+    if problemas and edicao["quadros"]:  # um quadro com defeito não pode derrubar as notícias: a edição sai sem a faixa
+        print("quadros: tirados da edição; " + "; ".join(problemas))
+        links = {q["fonte"]["link"] for q in edicao["quadros"]}
+        provas[:] = [p for p in provas if p["link"] not in links]
+        edicao["quadros"] = []
+        pagina, problemas = montar_e_conferir()
     if problemas:
         raise rede.Falha("a conferência final recusou a edição: " + "; ".join(problemas))
     return edicao, pagina
